@@ -469,7 +469,7 @@
           tag: `英语气球 · ${item.category}`,
           prompt: `听声音/看单词，戳中正确的气球：`,
           bigDisplay: item.en,
-          colorSwatch: item.color || null,
+          colorSwatch: null, // 不提前剧透颜色，让孩子真正读/听英文单词选气球
           emoji: '🎈',
           speakText: item.en,
           speakLang: 'en-US',
@@ -500,7 +500,7 @@
         options: choices.map((c) => ({
           value: c.en,
           label: c.en,
-          swatch: c.color || null,
+          swatch: null, // 不在英文选项旁标色，避免直接看颜色蒙对
         })),
         answer: item.en,
         topicLabel: `英语·单词「${item.en}」`,
