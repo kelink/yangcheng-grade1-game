@@ -1138,6 +1138,1456 @@ html, body {
   color: #0e6f51;
 }
 
+/* ==================== v3 顶部栏与按钮增强 ==================== */
+.topbar-brand {
+  border: none;
+  background: transparent;
+  padding: 2px 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 900;
+  font-size: 16px;
+  color: var(--gz-kapok-dark);
+}
+
+.pill.coin-pill {
+  border: 1.5px solid #f0b429;
+  background: linear-gradient(135deg, #fff6cc 0%, #ffe599 100%);
+  color: #7c4d00;
+  cursor: pointer;
+  font-family: inherit;
+  padding: 5px 10px;
+  gap: 5px;
+  transition: transform 0.12s ease;
+}
+
+.pill.coin-pill:active {
+  transform: scale(0.95);
+}
+
+.pill.coin-pill .sep {
+  opacity: 0.45;
+  font-weight: 600;
+}
+
+.btn-sm {
+  min-height: 40px !important;
+  padding: 8px 14px !important;
+  font-size: 14px !important;
+  border-radius: 13px !important;
+}
+
+.progress-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 72%;
+}
+
+/* ==================== v3 四级课程导航 ==================== */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.crumb-btn {
+  border: 1.5px solid var(--gz-line);
+  background: #fff;
+  color: var(--gz-sub);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.crumb-btn:hover {
+  background: var(--gz-paper);
+  color: var(--gz-ink);
+}
+
+.crumb-sep {
+  color: #c2a785;
+  font-weight: 900;
+}
+
+.crumb-cur {
+  color: var(--gz-kapok-dark);
+  padding: 4px 8px;
+}
+
+.step-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 2px 10px;
+}
+
+.step-heading h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 900;
+  color: var(--gz-ink);
+}
+
+.step-badge {
+  background: var(--gz-kapok);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.shortcut-pill {
+  margin-top: 10px;
+  border: 2px solid #f2b76b;
+  background: #fff;
+  color: #a94f00;
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 0 3px 10px rgba(133, 86, 36, 0.1);
+}
+
+.shortcut-pill:hover {
+  background: #fff5e3;
+}
+
+/* Step 1: 年级卡片网格 */
+.grade-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 560px) {
+  .grade-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .grade-card.locked:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.grade-card {
+  border: 2.5px solid var(--gz-line);
+  border-radius: 20px;
+  padding: 12px 10px;
+  background: #fff;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  color: var(--gz-ink);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.grade-card.locked .grade-title {
+  font-size: 17px;
+}
+
+.grade-card.locked .grade-status.soon {
+  font-size: 10px;
+  padding: 2px 6px;
+}
+
+.grade-card.unlocked {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, #fff5eb 0%, #ffe6d3 55%, #e3f8ef 100%);
+  border-color: #f08f7b;
+  box-shadow: 0 8px 20px rgba(229, 83, 75, 0.16);
+  padding: 16px 18px;
+}
+
+.grade-card.unlocked:hover {
+  transform: translateY(-2px);
+}
+
+.grade-card.unlocked:active {
+  transform: scale(0.98);
+}
+
+.grade-card.locked {
+  background: #f7f1e8;
+  border-style: dashed;
+  border-color: #d9c6ab;
+  opacity: 0.78;
+}
+
+.grade-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.grade-icon {
+  font-size: 26px;
+}
+
+.grade-status {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.grade-status.live {
+  background: #1e9e75;
+  color: #fff;
+}
+
+.grade-status.soon {
+  background: #e6dac8;
+  color: #6f5b49;
+}
+
+.grade-title {
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.grade-card.unlocked .grade-title {
+  font-size: 24px;
+  color: var(--gz-kapok-dark);
+}
+
+.grade-sub {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--gz-sub);
+}
+
+.grade-progress {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #165e46;
+}
+
+.grade-cta {
+  margin-top: 6px;
+  display: inline-flex;
+  align-self: flex-start;
+  background: linear-gradient(180deg, #ef665e 0%, #d9463e 100%);
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 800;
+  box-shadow: 0 4px 0 #a9322c;
+}
+
+/* 盲盒入口横幅 */
+.promo-strip {
+  margin-top: 14px;
+  background: linear-gradient(135deg, #2b1d5e 0%, #5b21b6 58%, #db2777 100%);
+  color: #fff;
+  border-radius: 20px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(91, 33, 182, 0.28);
+  flex-wrap: wrap;
+}
+
+.promo-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.promo-icons {
+  font-size: 22px;
+  letter-spacing: -2px;
+}
+
+.promo-sub {
+  font-size: 12px;
+  opacity: 0.9;
+  margin-top: 2px;
+}
+
+.promo-btn {
+  background: #ffd166;
+  color: #451a03;
+  font-size: 13px;
+  font-weight: 900;
+  padding: 7px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* Step 2: 学期选择卡片 */
+.semester-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 480px) {
+  .semester-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.big-choice-card {
+  border: 2.5px solid var(--gz-line);
+  border-radius: 24px;
+  padding: 18px 16px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: var(--gz-ink);
+  box-shadow: 0 6px 18px rgba(133, 86, 36, 0.1);
+  transition: transform 0.14s ease;
+}
+
+.big-choice-card:hover {
+  transform: translateY(-2px);
+}
+
+.big-choice-card:active {
+  transform: scale(0.97);
+}
+
+.big-choice-card.sem-1A {
+  background: linear-gradient(145deg, #eef6ff 0%, #d4e8ff 100%);
+  border-color: #93bbf4;
+}
+
+.big-choice-card.sem-1B {
+  background: linear-gradient(145deg, #fff6e6 0%, #ffdfad 100%);
+  border-color: #f3bd69;
+}
+
+.big-choice-card.remembered {
+  box-shadow: 0 0 0 3px rgba(229, 83, 75, 0.25), 0 8px 20px rgba(133, 86, 36, 0.14);
+}
+
+.choice-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.choice-icon {
+  font-size: 36px;
+}
+
+.choice-pill {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--gz-ink);
+}
+
+.choice-title {
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.choice-desc {
+  font-size: 13px;
+  color: var(--gz-sub);
+  font-weight: 600;
+}
+
+.choice-bar {
+  height: 9px;
+  background: rgba(255, 255, 255, 0.72);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.choice-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #1e9e75 0%, #38bdf8 100%);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.choice-foot {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--gz-sub);
+}
+
+.choice-cta {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--gz-kapok-dark);
+}
+
+.step-hint-card {
+  margin-top: 14px;
+  background: #fff9eb;
+  border: 2px solid #f2dca8;
+  border-radius: 16px;
+  padding: 11px 14px;
+  font-size: 13px;
+  color: var(--gz-sub);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* Step 3: 三大独立科目卡片 */
+.subject-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 560px) {
+  .subject-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.subject-card {
+  border: 2.5px solid transparent;
+  border-radius: 22px;
+  padding: 16px 14px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--gz-ink);
+  box-shadow: 0 7px 18px rgba(133, 86, 36, 0.11);
+  transition: transform 0.14s ease;
+}
+
+.subject-card:hover {
+  transform: translateY(-2px);
+}
+
+.subject-card:active {
+  transform: scale(0.97);
+}
+
+.subject-card.theme-cn {
+  background: linear-gradient(150deg, #fff8e0 0%, #ffe299 100%);
+  border-color: #efbb43;
+}
+
+.subject-card.theme-math {
+  background: linear-gradient(150deg, #e7fbf2 0%, #bff0db 100%);
+  border-color: #55c595;
+}
+
+.subject-card.theme-en {
+  background: linear-gradient(150deg, #e8f2ff 0%, #c8e0ff 100%);
+  border-color: #6ea8f4;
+}
+
+.subj-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.subj-card-icon {
+  font-size: 32px;
+}
+
+.subj-version {
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.82);
+  padding: 3px 8px;
+  border-radius: 999px;
+  color: var(--gz-ink);
+  text-align: right;
+  line-height: 1.25;
+}
+
+.subj-card-name {
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.subj-card-tagline {
+  font-size: 12.5px;
+  color: var(--gz-sub);
+  font-weight: 700;
+}
+
+.subj-card-note {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #5e4730;
+  opacity: 0.9;
+}
+
+.subj-card-cta {
+  margin-top: 4px;
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--gz-kapok-dark);
+}
+
+.mix-strip {
+  margin-top: 14px;
+  background: var(--gz-cream);
+  border: 2px solid var(--gz-line);
+  border-radius: 18px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Step 4: 专属单元头部与快捷切换 */
+.unit-hero {
+  border-radius: 22px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  border: 2.5px solid transparent;
+}
+
+.unit-hero.theme-cn { background: linear-gradient(135deg, #fff6d9, #ffe29e); border-color: #f0bc47; }
+.unit-hero.theme-math { background: linear-gradient(135deg, #e5faf1, #c3eedc); border-color: #5ec59a; }
+.unit-hero.theme-en { background: linear-gradient(135deg, #e9f2ff, #c9e0ff); border-color: #77aaf2; }
+
+.unit-hero-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.unit-hero-icon {
+  font-size: 36px;
+}
+
+.unit-hero-version {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--gz-sub);
+}
+
+.unit-hero h2 {
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.quick-switch-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.quick-group {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.quick-pill {
+  border: 2px solid var(--gz-line);
+  background: #fff;
+  color: var(--gz-ink);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.quick-pill.active {
+  background: var(--gz-ink);
+  border-color: var(--gz-ink);
+  color: #fff;
+}
+
+.quick-pill.subj-cn.active { background: #d98a00; border-color: #d98a00; }
+.quick-pill.subj-math.active { background: #15845f; border-color: #15845f; }
+.quick-pill.subj-en.active { background: #1f64c7; border-color: #1f64c7; }
+
+.unit-code-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.extra-badge {
+  background: #7c3aed;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.unit-card.extra {
+  border-style: dashed;
+  background: #faf5ff;
+}
+
+.unit-card.cleared {
+  background: linear-gradient(180deg, #ffffff 0%, #fffdf3 100%);
+}
+
+.unit-foot {
+  margin-top: auto;
+  padding-top: 6px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--gz-sub);
+}
+
+.unit-go {
+  color: var(--gz-kapok-dark);
+}
+
+/* ==================== v3 结算闯关币横幅 ==================== */
+.coin-reward-banner {
+  margin: 12px 0;
+  padding: 14px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #fff6cf 0%, #ffe399 100%);
+  border: 2.5px solid #f0b429;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.coin-reward-big {
+  font-size: 24px;
+  font-weight: 900;
+  color: #7c4d00;
+}
+
+.coin-reward-sub {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #8a5600;
+}
+
+.coin-reward-hint {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #a94f00;
+}
+
+.btn-gacha-cta {
+  margin-top: 4px;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 20px;
+  background: linear-gradient(135deg, #7c3aed 0%, #db2777 100%);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #4c1d95, 0 8px 18px rgba(124, 58, 237, 0.35);
+}
+
+.btn-gacha-cta:active {
+  transform: translateY(2px);
+}
+
+/* ==================== v3 盲盒卡册 & 抽卡页面 ==================== */
+.reward-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.reward-tabs {
+  display: flex;
+  gap: 6px;
+  background: #efe0cb;
+  padding: 4px;
+  border-radius: 14px;
+}
+
+.rtab {
+  border: none;
+  background: transparent;
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--gz-sub);
+  cursor: pointer;
+}
+
+.rtab.active {
+  background: #fff;
+  color: #5b21b6;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.wallet-bar {
+  background: linear-gradient(135deg, #2e1065 0%, #4c1d95 100%);
+  color: #fff;
+  border-radius: 20px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.wallet-label {
+  font-size: 11.5px;
+  opacity: 0.85;
+}
+
+.wallet-coins {
+  font-size: 28px;
+  font-weight: 900;
+  color: #fde047;
+}
+
+.wallet-tips {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11.5px;
+  opacity: 0.9;
+  text-align: right;
+}
+
+@media (max-width: 460px) {
+  .wallet-tips {
+    text-align: left;
+  }
+}
+
+.pack-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pack-card {
+  background: #fff;
+  border: 2.5px solid var(--gz-line);
+  border-radius: 22px;
+  padding: 14px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  box-shadow: 0 6px 18px rgba(133, 86, 36, 0.1);
+}
+
+@media (max-width: 460px) {
+  .pack-card {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+.pack-art {
+  flex: 0 0 98px;
+  width: 98px;
+  height: 122px;
+  border-radius: 16px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+  border: 2px solid rgba(255, 255, 255, 0.65);
+}
+
+.pack-art-sheen {
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(120deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
+  animation: foilSweep 3.2s linear infinite;
+}
+
+.pack-art-icon {
+  font-size: 42px;
+  position: relative;
+  z-index: 1;
+}
+
+.pack-art-badge {
+  position: relative;
+  z-index: 1;
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 900;
+  background: rgba(0, 0, 0, 0.42);
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.pack-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pack-title {
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.pack-desc {
+  font-size: 12.5px;
+  color: var(--gz-sub);
+  font-weight: 600;
+}
+
+.pack-odds {
+  font-size: 11px;
+  font-weight: 800;
+  color: #6d28d9;
+}
+
+.pack-btns {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+@media (max-width: 460px) {
+  .pack-btns {
+    justify-content: center;
+  }
+}
+
+.btn-draw-one, .btn-draw-five {
+  border: none;
+  border-radius: 13px;
+  padding: 9px 14px;
+  font-size: 13.5px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.btn-draw-one {
+  background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+  color: #fff;
+  box-shadow: 0 3px 0 #1e3a8a;
+}
+
+.btn-draw-five {
+  background: linear-gradient(135deg, #f59e0b 0%, #db2777 100%);
+  color: #fff;
+  box-shadow: 0 3px 0 #831843;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.btn-draw-five span {
+  font-size: 10px;
+  background: rgba(255, 255, 255, 0.28);
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+.btn-draw-one.disabled, .btn-draw-five.disabled {
+  opacity: 0.62;
+  filter: saturate(0.65);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* 卡册网格 */
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 560px) {
+  .album-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* 卡牌组件 + 稀有度边框 + 动态全息闪光 */
+.tgc-card {
+  border-radius: 16px;
+  padding: 4px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.16s ease;
+}
+
+.tgc-card.owned {
+  cursor: pointer;
+}
+
+.tgc-card.owned:hover {
+  transform: translateY(-3px);
+}
+
+.tgc-card.rarity-R { background: linear-gradient(135deg, #60a5fa, #2563eb); }
+.tgc-card.rarity-SR { background: linear-gradient(135deg, #c084fc, #7c3aed, #38bdf8); }
+.tgc-card.rarity-SSR { background: linear-gradient(135deg, #fef08a, #f59e0b, #fb923c, #fde047); }
+.tgc-card.rarity-UR {
+  background: linear-gradient(120deg, #ff6b9d, #ffd166, #06d6a0, #4cc9f0, #c084fc, #ff6b9d);
+  background-size: 300% 300%;
+  animation: prismBorder 3.2s linear infinite;
+  box-shadow: 0 0 18px rgba(192, 132, 252, 0.55);
+}
+
+@keyframes prismBorder {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes foilSweep {
+  0% { transform: translateX(-100%) rotate(15deg); }
+  100% { transform: translateX(100%) rotate(15deg); }
+}
+
+.tgc-inner {
+  background: #fffdf9;
+  border-radius: 12px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: relative;
+  overflow: hidden;
+}
+
+.tgc-card.locked .tgc-inner {
+  background: #231b16;
+}
+
+.tgc-card.holo .tgc-inner::after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(118deg, transparent 40%, rgba(255, 255, 255, 0.42) 50%, transparent 60%);
+  animation: foilSweep 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.tgc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.rarity-pill {
+  font-size: 10.5px;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 999px;
+  color: #fff;
+  letter-spacing: 0.4px;
+}
+
+.rarity-pill.r-R { background: #2563eb; }
+.rarity-pill.r-SR { background: #7c3aed; }
+.rarity-pill.r-SSR { background: linear-gradient(135deg, #d97706, #f59e0b); }
+.rarity-pill.r-UR { background: linear-gradient(135deg, #db2777, #7c3aed, #06b6d4); }
+
+.tgc-count {
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--gz-sub);
+}
+
+.new-badge {
+  background: #ef4444;
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+.tgc-art svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 10px;
+}
+
+.tgc-name {
+  font-size: 12.5px;
+  font-weight: 900;
+  text-align: center;
+  color: var(--gz-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tgc-card.locked .tgc-name {
+  color: #9ca3af;
+}
+
+.dup-chip {
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 10.5px;
+  font-weight: 900;
+  text-align: center;
+  padding: 2px 6px;
+  border-radius: 999px;
+}
+
+/* 撕盲盒 & 翻卡舞台 */
+.pack-backdrop {
+  background: rgba(15, 10, 32, 0.84) !important;
+  backdrop-filter: blur(4px);
+}
+
+.pack-stage {
+  text-align: center;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.pack-stage-title {
+  font-size: 22px;
+  font-weight: 900;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+}
+
+.foil-pack {
+  width: 210px;
+  height: 290px;
+  border: 4px solid rgba(255, 255, 255, 0.85);
+  border-radius: 22px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+}
+
+.foil-pack.shaking {
+  animation: packShake 1.1s ease-in-out infinite;
+}
+
+.foil-pack.ripping {
+  animation: packRip 0.42s ease-out forwards;
+}
+
+@keyframes packShake {
+  0%, 100% { transform: rotate(-1.5deg) scale(1); }
+  25% { transform: rotate(2deg) scale(1.03); }
+  50% { transform: rotate(-2deg) scale(1.01); }
+  75% { transform: rotate(1.5deg) scale(1.04); }
+}
+
+@keyframes packRip {
+  0% { transform: scale(1.04); opacity: 1; }
+  60% { transform: scale(1.22) rotate(4deg); opacity: 0.9; filter: brightness(1.6); }
+  100% { transform: scale(0.75) translateY(-40px); opacity: 0; }
+}
+
+.foil-tear-line {
+  position: absolute;
+  top: 28px;
+  left: 0;
+  right: 0;
+  border-top: 3px dashed rgba(255, 255, 255, 0.7);
+}
+
+.foil-sheen {
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.5) 50%, transparent 65%);
+  animation: foilSweep 2.4s linear infinite;
+}
+
+.foil-icon {
+  font-size: 64px;
+  position: relative;
+  z-index: 1;
+}
+
+.foil-name {
+  font-size: 24px;
+  font-weight: 900;
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.foil-sub {
+  font-size: 12.5px;
+  font-weight: 800;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 3px 10px;
+  border-radius: 999px;
+  position: relative;
+  z-index: 1;
+}
+
+.foil-hint {
+  font-size: 14px;
+  font-weight: 900;
+  margin-top: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.pack-reveal-box {
+  background: #fff9f0;
+  border: 3px solid #f2c97d;
+  border-radius: 26px;
+  padding: 18px 14px;
+  width: 100%;
+  max-width: 660px;
+  max-height: 92vh;
+  overflow-y: auto;
+  text-align: center;
+}
+
+.pack-reveal-box h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+  color: var(--gz-kapok-dark);
+}
+
+.reveal-grid.single {
+  display: flex;
+  justify-content: center;
+}
+
+.reveal-grid.five {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+@media (max-width: 580px) {
+  .reveal-grid.five {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.flip-slot {
+  perspective: 900px;
+  cursor: pointer;
+}
+
+.flip-slot.single {
+  width: 210px;
+}
+
+.flip-inner {
+  position: relative;
+  width: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  display: grid;
+}
+
+.flip-slot.flipped .flip-inner {
+  transform: rotateY(180deg);
+}
+
+.flip-back, .flip-front {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  border-radius: 16px;
+}
+
+.flip-back {
+  min-height: 170px;
+  border: 3px solid rgba(255, 255, 255, 0.8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  padding: 10px;
+}
+
+.flip-slot.single .flip-back {
+  min-height: 270px;
+}
+
+.flip-back-icon {
+  font-size: 38px;
+}
+
+.flip-back-txt {
+  font-size: 12px;
+  font-weight: 900;
+  margin-top: 4px;
+}
+
+.flip-front {
+  transform: rotateY(180deg);
+}
+
+.refund-summary {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+/* 卡牌详情放大全息弹窗 */
+.inspect-modal {
+  width: 100%;
+  max-width: 330px;
+  border-radius: 26px;
+  padding: 14px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  transition: transform 0.12s ease-out;
+}
+
+.inspect-modal.rarity-R { background: linear-gradient(155deg, #dbeafe, #93c5fd); border: 4px solid #2563eb; }
+.inspect-modal.rarity-SR { background: linear-gradient(155deg, #f3e8ff, #c4b5fd); border: 4px solid #7c3aed; }
+.inspect-modal.rarity-SSR { background: linear-gradient(155deg, #fef9c3, #fbbf24); border: 4px solid #d97706; }
+.inspect-modal.rarity-UR {
+  background: linear-gradient(135deg, #fce7f3, #fef08a, #ccfbf1, #e0e7ff);
+  border: 5px solid #db2777;
+  background-size: 260% 260%;
+  animation: prismBorder 3.5s ease infinite;
+}
+
+.inspect-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 22px;
+  z-index: 3;
+}
+
+.inspect-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.inspect-series {
+  font-size: 12px;
+  font-weight: 900;
+  color: #1f2937;
+  background: rgba(255, 255, 255, 0.78);
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.inspect-art svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 16px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16);
+}
+
+.inspect-name {
+  margin: 10px 0 2px;
+  font-size: 22px;
+  font-weight: 900;
+  text-align: center;
+  color: #1f2937;
+}
+
+.inspect-title {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: #4b5563;
+}
+
+.inspect-flavor {
+  margin: 8px 0 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+  color: #374151;
+  background: rgba(255, 255, 255, 0.75);
+  border-radius: 12px;
+  padding: 8px 10px;
+}
+
+.inspect-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ==================== v3 配音与音效设置抽屉 ==================== */
+.audio-field {
+  margin-bottom: 12px;
+}
+
+.audio-field label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--gz-sub);
+  margin-bottom: 5px;
+}
+
+.voice-row {
+  display: flex;
+  gap: 8px;
+}
+
+.voice-row select {
+  flex: 1;
+  min-width: 0;
+  border: 2px solid var(--gz-line);
+  border-radius: 12px;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  background: #fff;
+  color: var(--gz-ink);
+}
+
+.speed-group {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.speed-btn {
+  border: 2px solid var(--gz-line);
+  background: #fff;
+  color: var(--gz-ink);
+  border-radius: 12px;
+  padding: 8px;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.speed-btn.active {
+  background: var(--gz-kapok);
+  border-color: var(--gz-kapok);
+  color: #fff;
+}
+
+.toggle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.toggle-row {
+  border: 2px solid var(--gz-line);
+  background: #fff;
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--gz-ink);
+  cursor: pointer;
+  text-align: left;
+}
+
+.switch {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+  background: #e5e7eb;
+  color: #4b5563;
+  white-space: nowrap;
+}
+
+.switch.on {
+  background: #1e9e75;
+  color: #fff;
+}
+
+/* Toast 提示 */
+.toast-msg {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(43, 33, 24, 0.94);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 800;
+  z-index: 90;
+  max-width: calc(100vw - 32px);
+  text-align: center;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+  animation: pop 0.2s ease;
+}
+
 </style>
 </head>
 <body>
@@ -1155,7 +2605,7 @@ html, body {
   'use strict';
 
   const BALANCE = {
-    version: 2,
+    version: 3,
     difficulties: {
       easy: { label: '入门', desc: '每次 6 题 · 轻松闯关', roundLength: 6, unitLength: 6, starsPerCorrect: 1, comboBonusAt: 3 },
       normal: { label: '进阶', desc: '每次 8 题 · 稳步提升', roundLength: 8, unitLength: 8, starsPerCorrect: 1, comboBonusAt: 3 },
@@ -1163,6 +2613,27 @@ html, body {
     },
     retryDelayQuestions: 2,
     maxHistoryEntries: 5,
+    economy: {
+      startingCoins: 25,
+      starCoins: { 0: 10, 1: 20, 2: 35, 3: 60 },
+      comboCoinStep: 3,
+      comboCoinReward: 10,
+      firstClearBonus: 40,
+      singlePackCost: 50,
+      fivePackCost: 200,
+      dupRefund: { R: 10, SR: 25, SSR: 60, UR: 120 },
+      rarityWeights: [
+        { rarity: 'R', weight: 60 },
+        { rarity: 'SR', weight: 28 },
+        { rarity: 'SSR', weight: 9 },
+        { rarity: 'UR', weight: 3 },
+      ],
+      srPlusWeights: [
+        { rarity: 'SR', weight: 70 },
+        { rarity: 'SSR', weight: 22.5 },
+        { rarity: 'UR', weight: 7.5 },
+      ],
+    },
     badges: [
       { id: 'first_star', icon: '🌸', name: '木棉新星', desc: '完成第 1 题' },
       { id: 'first_run', icon: '🏆', name: '早茶小客官', desc: '完成第 1 局闯关' },
@@ -1178,6 +2649,114 @@ html, body {
       { id: 'all_round', icon: '🐐', name: '羊城小状元', desc: '单局正确率 ≥ 85% 且答对 ≥ 6 题' },
     ],
   };
+
+  // ==================== 四级课程导航元数据 ====================
+  const GRADES = [
+    { id: 1, label: '一年级', sub: '广州新教材 · 39 个单元', icon: '🌱', unlocked: true, accent: '#e5534b' },
+    { id: 2, label: '二年级', sub: '即将上线', icon: '🌿', unlocked: false, accent: '#1e9e75' },
+    { id: 3, label: '三年级', sub: '即将上线', icon: '🌻', unlocked: false, accent: '#f5a623' },
+    { id: 4, label: '四年级', sub: '即将上线', icon: '🚀', unlocked: false, accent: '#2c7be5' },
+    { id: 5, label: '五年级', sub: '即将上线', icon: '🧭', unlocked: false, accent: '#8e63d2' },
+    { id: 6, label: '六年级', sub: '即将上线', icon: '🎓', unlocked: false, accent: '#ec6fa9' },
+  ];
+
+  const SEMESTERS = [
+    { id: '1A', label: '上册（第一学期）', short: '上册', icon: '📘', desc: '秋季新学期 · 打牢基础启程' },
+    { id: '1B', label: '下册（第二学期）', short: '下册', icon: '📙', desc: '春季新学期 · 进阶挑战冲刺' },
+  ];
+
+  const SUBJECTS = [
+    {
+      id: 'cn',
+      name: '语文',
+      textbook: '新统编版',
+      icon: '🥟',
+      tagline: '拼音 · 识字 · 古诗 · 课文阅读',
+      theme: 'cn',
+      accent: '#d98a00',
+    },
+    {
+      id: 'math',
+      name: '数学',
+      textbook: '新人教版',
+      icon: '🚂',
+      tagline: '方位 · 凑十 · 图形 · 欢乐购物街',
+      theme: 'math',
+      accent: '#15845f',
+    },
+    {
+      id: 'en',
+      name: '英语',
+      textbook: '广州出版社《英语口语》',
+      icon: '🎈',
+      tagline: '听音 · 口语情境 · 房间捉迷藏',
+      theme: 'en',
+      accent: '#1f64c7',
+    },
+  ];
+
+  // ==================== 盲盒卡册系列（3 系列 × 8 张 = 24 张原创卡） ====================
+  const CARD_SERIES = [
+    {
+      id: 'egg',
+      name: 'Q萌派对卡包',
+      short: 'Q萌派对',
+      icon: '🥚',
+      desc: '圆滚滚的派对萌蛋小伙伴，戴帽踏浪闪亮登场！',
+      packColor: 'linear-gradient(145deg, #ffe066 0%, #ff9f43 52%, #ff6b9d 100%)',
+      accent: '#ff8a00',
+    },
+    {
+      id: 'hero',
+      name: '光之英雄卡包',
+      short: '光之英雄',
+      icon: '⚡',
+      desc: '胸口能量核心熠熠生辉，守护羊城的几何光之巨人！',
+      packColor: 'linear-gradient(145deg, #4facfe 0%, #5e60ce 55%, #f72585 100%)',
+      accent: '#3b82f6',
+    },
+    {
+      id: 'tactical',
+      name: '战术先锋道具包',
+      short: '战术先锋',
+      icon: '🛰️',
+      desc: '炫酷未来探索装备与荣耀徽章，开启智慧补给箱！',
+      packColor: 'linear-gradient(145deg, #2ec4b6 0%, #1d3557 55%, #457b9d 100%)',
+      accent: '#0f766e',
+    },
+  ];
+
+  const CARDS = [
+    // Q萌派对 (egg): 3 R, 3 SR, 1 SSR, 1 UR
+    { id: 'egg_r1', series: 'egg', rarity: 'R', name: '活力小蛋仔', title: '晨跑加油官', flavor: '每天早上系好头带，喊着“冲呀”去上一年级！' },
+    { id: 'egg_r2', series: 'egg', rarity: 'R', name: '草莓奶盖蛋', title: '甜品小队长', flavor: '头顶粉色奶盖配彩糖，答对一题就笑弯了眼。' },
+    { id: 'egg_r3', series: 'egg', rarity: 'R', name: '早茶虾饺蛋', title: '羊城小食客', flavor: '戴着竹蒸笼小帽子，走过珠江边散发暖暖香气。' },
+    { id: 'egg_sr1', series: 'egg', rarity: 'SR', name: '滑板闪电蛋', title: '酷炫追风侠', flavor: '踩着霓虹滑板稳稳漂移，连击三题也不晃！' },
+    { id: 'egg_sr2', series: 'egg', rarity: 'SR', name: '星夜画家蛋', title: '调色魔法师', flavor: '贝雷帽下藏着灵感，用星星画笔涂满整张答卷。' },
+    { id: 'egg_sr3', series: 'egg', rarity: 'SR', name: '派对DJ蛋', title: '节拍小达人', flavor: '戴上大耳机打起节拍，把背课文变成蹦迪歌！' },
+    { id: 'egg_ssr1', series: 'egg', rarity: 'SSR', name: '皇冠金蛋仔', title: '闪耀满分王', flavor: '通体洒满星光金粉，只有认真闯关的小状元才能遇见！' },
+    { id: 'egg_ur1', series: 'egg', rarity: 'UR', name: '彩虹极光蛋皇', title: '传说级派对星主', flavor: '身披七彩极光披风与小羽翼，点亮整座羊城夜空！' },
+
+    // 光之英雄 (hero): 3 R, 3 SR, 1 SSR, 1 UR
+    { id: 'hero_r1', series: 'hero', rarity: 'R', name: '晨光守卫', title: '初晓之光', flavor: '胸前蓝色核心温暖闪烁，默默守护每一张课桌。' },
+    { id: 'hero_r2', series: 'hero', rarity: 'R', name: '疾风飞羽', title: '云端斥候', flavor: '双肩舒展几何光翼，解题速度像风一样轻盈。' },
+    { id: 'hero_r3', series: 'hero', rarity: 'R', name: '赤焰勇者', title: '热血先锋', flavor: '遇上难题绝不退缩，点燃胸口赤红勇气勋章！' },
+    { id: 'hero_sr1', series: 'hero', rarity: 'SR', name: '星芒雷霆', title: '闪电护卫', flavor: '紫金护甲映出星轨，每答对一道题便充能一格！' },
+    { id: 'hero_sr2', series: 'hero', rarity: 'SR', name: '潮汐波光', title: '珠江水灵', flavor: '周身环绕清澈水环，冷静细心算出每一道凑十题。' },
+    { id: 'hero_sr3', series: 'hero', rarity: 'SR', name: '木棉赤光', title: '羊城花卫', flavor: '手握木棉花瓣光盾，把广州春天的力量带进考场。' },
+    { id: 'hero_ssr1', series: 'hero', rarity: 'SSR', name: '曜金破晓者', title: '耀眼旭日之翼', flavor: '背后绽放璀璨日轮光羽，驱散一切小粗心！' },
+    { id: 'hero_ur1', series: 'hero', rarity: 'UR', name: '极光银河尊', title: '传说级宇宙光神', flavor: '菱形星核牵引银河光环，见证小状元的每一次飞跃！' },
+
+    // 战术先锋 (tactical): 3 R, 3 SR, 1 SSR, 1 UR
+    { id: 'tac_r1', series: 'tactical', rarity: 'R', name: '夜视探索镜', title: '细心观察器', flavor: '戴上青光护目镜，拼音声调的细微差别一眼看穿！' },
+    { id: 'tac_r2', series: 'tactical', rarity: 'R', name: '侦察迷你机', title: '小巧飞行员', flavor: '四旋翼嗡嗡巡航，替你把错题提前扫描出来。' },
+    { id: 'tac_r3', series: 'tactical', rarity: 'R', name: '加密对讲机', title: '英语小频段', flavor: '滴滴两声连线好友，用清晰发音互道 Good morning!' },
+    { id: 'tac_sr1', series: 'tactical', rarity: 'SR', name: '黄金通行卡', title: '智慧密钥', flavor: '镌刻全息防伪条纹，刷开知识宝库的神秘大门！' },
+    { id: 'tac_sr2', series: 'tactical', rarity: 'SR', name: '霓虹补给箱', title: '惊喜能量舱', flavor: '缝隙透出翡翠微光，里面装满鼓励与闯关币。' },
+    { id: 'tac_sr3', series: 'tactical', rarity: 'SR', name: '全息罗盘仪', title: '方位领航腕表', flavor: '上下前后左右全掌握，校园寻宝从不迷路。' },
+    { id: 'tac_ssr1', series: 'tactical', rarity: 'SSR', name: '先锋荣耀章', title: '满星勋章', flavor: '金蓝羽翼托起五芒核心，颁给坚持完成挑战的你！' },
+    { id: 'tac_ur1', series: 'tactical', rarity: 'UR', name: '钻石核心匣', title: '传说级星辰秘宝', flavor: '悬浮于装甲光框中的彩虹棱晶，凝聚全部专注力！' },
+  ];
 
   // ==================== 单元地图清单 ====================
   const UNITS = [
@@ -1215,7 +2794,7 @@ html, body {
     { id: 'math_1b_u5', subject: 'math', semester: '1B', code: '第五单元', title: '100 以内笔算加减', icon: '🧮', desc: '两位数对齐个位十位计算' },
     { id: 'math_1b_u6', subject: 'math', semester: '1B', code: '欢乐购物街', title: '人民币买早茶', icon: '💴', desc: '用 1元/5元/10元/20元 买点心算找零' },
     // 数学 拓展趣味
-    { id: 'math_extra_clock', subject: 'math', semester: '1A', code: '拓展趣味', title: '认识钟表（整点/半点）', icon: '⏰', desc: '新版已移出上册必修，保留为趣味加练' },
+    { id: 'math_extra_clock', subject: 'math', semester: '1A', code: '拓展趣味', title: '认识钟表（整点/半点）', icon: '⏰', desc: '新版已移出上册必修，保留为趣味加练', isExtra: true },
 
     // 英语 1A（广州出版社《英语口语》）
     { id: 'en_1a_u1', subject: 'en', semester: '1A', code: 'Unit 1', title: "Hello, I'm Andy", icon: '👋', desc: '打招呼、问好与自我介绍' },
@@ -1563,16 +3142,36 @@ html, body {
   ];
 
   const PRAISE_WORDS = [
-    '劲啊！答对啦！',
+    '太厉害啦！',
+    '满分操作！',
     '哇，真系叻！',
-    '太棒了，继续冲！',
     '小状元就是你！',
-    '真聪明，端一笼点心！',
-    '漂亮！全对连击！',
+    '漂亮！稳稳拿捏！',
+    'Awesome!',
+    'Super star!',
+  ];
+
+  const COMBO_PRAISE_WORDS = [
+    '连击超神！',
+    '势不可挡！',
+    '太强啦，连连答对！',
+    'Unstoppable!',
+  ];
+
+  const ENCOURAGE_WORDS = [
+    '差一点点哦，加油！',
+    '没关系，我们记住它！',
+    '再试一次肯定行！',
+    'Nice try! You got this!',
   ];
 
   const DATA = {
     BALANCE,
+    GRADES,
+    SEMESTERS,
+    SUBJECTS,
+    CARD_SERIES,
+    CARDS,
     UNITS,
     CN_BANK,
     MATH_POSITIONS,
@@ -1582,12 +3181,500 @@ html, body {
     EN_UNIT_DATA,
     DIMSUM_REWARDS,
     PRAISE_WORDS,
+    COMBO_PRAISE_WORDS,
+    ENCOURAGE_WORDS,
   };
 
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = DATA;
   } else {
     root.GZ_GRADE1_DATA = DATA;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+  <script>
+/**
+ * 《羊城小状元》v3 盲盒卡册原创矢量插画库
+ * 3 大原创系列 × 8 张 = 24 张全内联 SVG（无任何外部图片/版权素材）
+ * - egg: Q萌派对卡包（圆滚滚派对萌蛋）
+ * - hero: 光之英雄卡包（几何剪影与发光胸口能量核心）
+ * - tactical: 战术先锋道具包（正向科技感探索装备，无暴力元素）
+ */
+(function (root) {
+  'use strict';
+
+  const ART = {
+    // ==================== Q萌派对系列 (egg) ====================
+    egg_r1: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="活力小蛋仔">
+      <defs>
+        <linearGradient id="bg_er1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff4b8"/><stop offset="100%" stop-color="#ffd08a"/></linearGradient>
+        <radialGradient id="body_er1" cx="38%" cy="30%" r="68%"><stop offset="0%" stop-color="#fffbe6"/><stop offset="70%" stop-color="#ffe066"/><stop offset="100%" stop-color="#f5a623"/></radialGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_er1)"/>
+      <circle cx="34" cy="40" r="10" fill="#fff" opacity="0.55"/><circle cx="148" cy="52" r="14" fill="#fff" opacity="0.45"/><circle cx="136" cy="156" r="8" fill="#ff9f43" opacity="0.3"/>
+      <ellipse cx="90" cy="166" rx="44" ry="11" fill="#d99126" opacity="0.25"/>
+      <ellipse cx="52" cy="116" rx="13" ry="20" fill="#ffda6b" stroke="#b96d08" stroke-width="3.5" transform="rotate(-32 52 116)"/>
+      <ellipse cx="128" cy="108" rx="13" ry="21" fill="#ffda6b" stroke="#b96d08" stroke-width="3.5" transform="rotate(42 128 108)"/>
+      <path d="M90 36 C126 36, 140 82, 136 122 C133 152, 114 166, 90 166 C66 166, 47 152, 44 122 C40 82, 54 36, 90 36Z" fill="url(#body_er1)" stroke="#b96d08" stroke-width="4"/>
+      <path d="M47 80 Q90 62 133 80 L132 94 Q90 78 48 94 Z" fill="#e5534b" stroke="#9e2a25" stroke-width="2.5"/>
+      <circle cx="90" cy="76" r="9" fill="#ffd166" stroke="#9e2a25" stroke-width="2.5"/>
+      <polygon points="90,70 92,75 97,75 93,78 94,82 90,79 86,82 87,78 83,75 88,75" fill="#e5534b"/>
+      <ellipse cx="70" cy="116" rx="9" ry="5.5" fill="#ff8fab" opacity="0.65"/>
+      <ellipse cx="110" cy="116" rx="9" ry="5.5" fill="#ff8fab" opacity="0.65"/>
+      <circle cx="76" cy="106" r="5.5" fill="#2b2118"/><circle cx="78" cy="104" r="2" fill="#fff"/>
+      <circle cx="104" cy="106" r="5.5" fill="#2b2118"/><circle cx="106" cy="104" r="2" fill="#fff"/>
+      <path d="M81 119 Q90 128 99 119" fill="none" stroke="#8a4d09" stroke-width="3.5" stroke-linecap="round"/>
+      <ellipse cx="72" cy="164" rx="14" ry="8" fill="#f58634" stroke="#b96d08" stroke-width="3"/>
+      <ellipse cx="108" cy="164" rx="14" ry="8" fill="#f58634" stroke="#b96d08" stroke-width="3"/>
+      <polygon points="146,72 149,81 158,84 149,87 146,96 143,87 134,84 143,81" fill="#fff"/>
+    </svg>`,
+
+    egg_r2: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="草莓奶盖蛋">
+      <defs>
+        <linearGradient id="bg_er2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe5ee"/><stop offset="100%" stop-color="#ffc2d4"/></linearGradient>
+        <radialGradient id="body_er2" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#fff"/><stop offset="75%" stop-color="#ffe8ec"/><stop offset="100%" stop-color="#ffccd8"/></radialGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_er2)"/>
+      <circle cx="32" cy="150" r="12" fill="#fff" opacity="0.5"/><circle cx="150" cy="40" r="16" fill="#fff" opacity="0.5"/>
+      <ellipse cx="90" cy="166" rx="44" ry="10" fill="#d96b8c" opacity="0.24"/>
+      <path d="M90 38 C126 38, 138 82, 135 122 C132 152, 114 166, 90 166 C66 166, 48 152, 45 122 C42 82, 54 38, 90 38Z" fill="url(#body_er2)" stroke="#c25274" stroke-width="4"/>
+      <path d="M48 86 C50 52, 68 38, 90 38 C112 38, 130 52, 132 86 C125 95, 116 82, 108 93 C100 102, 90 83, 82 94 C72 103, 62 84, 48 86Z" fill="#ff7aa2" stroke="#c25274" stroke-width="3.5" stroke-linejoin="round"/>
+      <circle cx="90" cy="36" r="11" fill="#e5383b" stroke="#9e1b24" stroke-width="2.5"/>
+      <path d="M84 28 Q90 20 96 28 Q90 30 84 28Z" fill="#38b000"/>
+      <rect x="66" y="58" width="10" height="4" rx="2" fill="#ffd166" transform="rotate(-22 71 60)"/>
+      <rect x="104" y="56" width="10" height="4" rx="2" fill="#72efdd" transform="rotate(25 109 58)"/>
+      <rect x="82" y="70" width="9" height="4" rx="2" fill="#fff" transform="rotate(12 86 72)"/>
+      <circle cx="75" cy="112" r="5" fill="#2b2118"/><circle cx="77" cy="110" r="1.8" fill="#fff"/>
+      <circle cx="105" cy="112" r="5" fill="#2b2118"/><circle cx="107" cy="110" r="1.8" fill="#fff"/>
+      <ellipse cx="66" cy="122" rx="8" ry="5" fill="#ff7aa2" opacity="0.55"/>
+      <ellipse cx="114" cy="122" rx="8" ry="5" fill="#ff7aa2" opacity="0.55"/>
+      <path d="M82 124 Q90 132 98 124" fill="none" stroke="#a63e5c" stroke-width="3.2" stroke-linecap="round"/>
+      <ellipse cx="72" cy="164" rx="13" ry="7.5" fill="#ff8fab" stroke="#c25274" stroke-width="3"/>
+      <ellipse cx="108" cy="164" rx="13" ry="7.5" fill="#ff8fab" stroke="#c25274" stroke-width="3"/>
+    </svg>`,
+
+    egg_r3: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="早茶虾饺蛋">
+      <defs>
+        <linearGradient id="bg_er3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff0d9"/><stop offset="100%" stop-color="#f7cfa0"/></linearGradient>
+        <radialGradient id="body_er3" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#fffaf0"/><stop offset="72%" stop-color="#ffe5d0"/><stop offset="100%" stop-color="#f7b98f"/></radialGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_er3)"/>
+      <path d="M62 42 Q56 26 66 18" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+      <path d="M90 38 Q84 20 94 12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+      <path d="M118 42 Q112 26 122 18" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+      <ellipse cx="90" cy="167" rx="46" ry="10" fill="#a86f34" opacity="0.24"/>
+      <path d="M90 50 C124 50, 138 88, 135 124 C132 152, 114 166, 90 166 C66 166, 48 152, 45 124 C42 88, 56 50, 90 50Z" fill="url(#body_er3)" stroke="#9e5a28" stroke-width="4"/>
+      <ellipse cx="90" cy="58" rx="42" ry="14" fill="#e9c48c" stroke="#8a5a26" stroke-width="3.5"/>
+      <path d="M52 58 L56 42 Q90 32 124 42 L128 58 Q90 68 52 58Z" fill="#f3d5a5" stroke="#8a5a26" stroke-width="3.5"/>
+      <line x1="60" y1="50" x2="120" y2="50" stroke="#b57f3d" stroke-width="2" stroke-dasharray="6,4"/>
+      <path d="M72 110 Q78 102 84 110" fill="none" stroke="#2b2118" stroke-width="4" stroke-linecap="round"/>
+      <path d="M96 110 Q102 102 108 110" fill="none" stroke="#2b2118" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="66" cy="122" rx="8" ry="5" fill="#ff7f7f" opacity="0.6"/>
+      <ellipse cx="114" cy="122" rx="8" ry="5" fill="#ff7f7f" opacity="0.6"/>
+      <path d="M84 123 Q90 130 96 123" fill="none" stroke="#8a4c22" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="90" cy="144" r="10" fill="#1e9e75" opacity="0.9"/>
+      <text x="90" y="148" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">茶</text>
+      <ellipse cx="72" cy="164" rx="13" ry="7.5" fill="#e58c52" stroke="#8a5a26" stroke-width="3"/>
+      <ellipse cx="108" cy="164" rx="13" ry="7.5" fill="#e58c52" stroke="#8a5a26" stroke-width="3"/>
+    </svg>`,
+
+    egg_sr1: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="滑板闪电蛋">
+      <defs>
+        <linearGradient id="bg_esr1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c2f5ff"/><stop offset="60%" stop-color="#a2d2ff"/><stop offset="100%" stop-color="#cdb4db"/></linearGradient>
+        <radialGradient id="body_esr1" cx="38%" cy="32%" r="65%"><stop offset="0%" stop-color="#e3fffb"/><stop offset="70%" stop-color="#48cae4"/><stop offset="100%" stop-color="#0096c7"/></radialGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_esr1)"/>
+      <polygon points="34,38 46,38 40,56 50,56 32,80 38,60 28,60" fill="#ffe066" stroke="#c98500" stroke-width="2"/>
+      <polygon points="146,32 156,32 150,48 158,48 142,68 148,51 139,51" fill="#ffe066" stroke="#c98500" stroke-width="2"/>
+      <g transform="rotate(-8 90 156)">
+        <rect x="36" y="150" width="108" height="16" rx="8" fill="#ff5d8f" stroke="#7c2046" stroke-width="3.5"/>
+        <circle cx="56" cy="171" r="8" fill="#ffe066" stroke="#5e3a00" stroke-width="3"/>
+        <circle cx="124" cy="171" r="8" fill="#ffe066" stroke="#5e3a00" stroke-width="3"/>
+        <rect x="52" y="155" width="76" height="5" rx="2.5" fill="#fff" opacity="0.5"/>
+      </g>
+      <path d="M90 36 C125 36, 138 78, 135 116 C132 142, 114 156, 90 156 C66 156, 48 142, 45 116 C42 78, 55 36, 90 36Z" fill="url(#body_esr1)" stroke="#0b4f6c" stroke-width="4"/>
+      <path d="M56 88 L124 88 L122 104 Q108 112 94 100 L86 100 Q72 112 58 104 Z" fill="#1d2d44" stroke="#0b132b" stroke-width="3"/>
+      <path d="M62 93 L74 93 L66 102 Z" fill="#72efdd" opacity="0.75"/>
+      <path d="M98 93 L110 93 L102 102 Z" fill="#72efdd" opacity="0.75"/>
+      <path d="M80 122 Q92 130 103 118" fill="none" stroke="#073b4c" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M90 36 L82 18 L96 28 L104 16 L102 36 Z" fill="#ffe066" stroke="#c98500" stroke-width="2.5"/>
+    </svg>`,
+
+    egg_sr2: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="星夜画家蛋">
+      <defs>
+        <linearGradient id="bg_esr2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3c096c"/><stop offset="55%" stop-color="#7b2cbf"/><stop offset="100%" stop-color="#c77dff"/></linearGradient>
+        <radialGradient id="body_esr2" cx="40%" cy="32%" r="68%"><stop offset="0%" stop-color="#fff"/><stop offset="70%" stop-color="#f2e6ff"/><stop offset="100%" stop-color="#d8b4fe"/></radialGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_esr2)"/>
+      <circle cx="34" cy="40" r="3" fill="#ffe066"/><circle cx="152" cy="48" r="3.5" fill="#fff"/><circle cx="42" cy="146" r="2.5" fill="#72efdd"/><circle cx="146" cy="136" r="3" fill="#ffe066"/>
+      <path d="M90 46 C125 46, 138 86, 135 124 C132 152, 114 166, 90 166 C66 166, 48 152, 45 124 C42 86, 55 46, 90 46Z" fill="url(#body_esr2)" stroke="#4c1d95" stroke-width="4"/>
+      <ellipse cx="86" cy="46" rx="44" ry="18" fill="#5b21b6" stroke="#2e1065" stroke-width="3.5" transform="rotate(-10 86 46)"/>
+      <circle cx="80" cy="28" r="5" fill="#ffe066" stroke="#2e1065" stroke-width="2"/>
+      <circle cx="75" cy="108" r="5.5" fill="#2b2118"/><circle cx="77" cy="106" r="2" fill="#fff"/>
+      <circle cx="105" cy="108" r="5.5" fill="#2b2118"/><circle cx="107" cy="106" r="2" fill="#fff"/>
+      <path d="M82 122 Q90 130 98 122" fill="none" stroke="#4c1d95" stroke-width="3.2" stroke-linecap="round"/>
+      <g transform="rotate(24 140 120)">
+        <rect x="134" y="88" width="9" height="62" rx="4" fill="#d4a373" stroke="#582f0e" stroke-width="2.5"/>
+        <path d="M132 88 Q138.5 64 145 88 Z" fill="#ffd166" stroke="#b96d08" stroke-width="2.5"/>
+      </g>
+      <circle cx="144" cy="68" r="5" fill="#72efdd" opacity="0.9"/>
+      <ellipse cx="72" cy="164" rx="13" ry="7.5" fill="#a855f7" stroke="#4c1d95" stroke-width="3"/>
+      <ellipse cx="108" cy="164" rx="13" ry="7.5" fill="#a855f7" stroke="#4c1d95" stroke-width="3"/>
+    </svg>`,
+
+    egg_sr3: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="派对DJ蛋">
+      <defs>
+        <linearGradient id="bg_esr3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff9f1c"/><stop offset="55%" stop-color="#ff595e"/><stop offset="100%" stop-color="#6a4c93"/></linearGradient>
+        <radialGradient id="body_esr3" cx="38%" cy="32%" r="68%"><stop offset="0%" stop-color="#fff8e8"/><stop offset="72%" stop-color="#ffbf69"/><stop offset="100%" stop-color="#ff7f50"/></radialGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_esr3)"/>
+      <rect x="20" y="150" width="8" height="26" rx="3" fill="#ffe066" opacity="0.8"/>
+      <rect x="32" y="138" width="8" height="38" rx="3" fill="#72efdd" opacity="0.8"/>
+      <rect x="140" y="142" width="8" height="34" rx="3" fill="#ffe066" opacity="0.8"/>
+      <rect x="152" y="128" width="8" height="48" rx="3" fill="#72efdd" opacity="0.8"/>
+      <path d="M48 92 C48 44, 132 44, 132 92" fill="none" stroke="#1d3557" stroke-width="10" stroke-linecap="round"/>
+      <path d="M90 42 C124 42, 138 82, 135 122 C132 152, 114 166, 90 166 C66 166, 48 152, 45 122 C42 82, 56 42, 90 42Z" fill="url(#body_esr3)" stroke="#8c2d19" stroke-width="4"/>
+      <rect x="32" y="84" width="22" height="38" rx="9" fill="#00f5d4" stroke="#1d3557" stroke-width="3.5"/>
+      <rect x="126" y="84" width="22" height="38" rx="9" fill="#00f5d4" stroke="#1d3557" stroke-width="3.5"/>
+      <path d="M68 106 L82 110 L68 114" fill="none" stroke="#2b2118" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M112 106 L98 110 L112 114" fill="none" stroke="#2b2118" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M78 126 Q90 138 102 126 Z" fill="#fff" stroke="#8c2d19" stroke-width="2.5"/>
+      <ellipse cx="72" cy="164" rx="13" ry="7.5" fill="#1d3557"/>
+      <ellipse cx="108" cy="164" rx="13" ry="7.5" fill="#1d3557"/>
+    </svg>`,
+
+    egg_ssr1: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="皇冠金蛋仔">
+      <defs>
+        <linearGradient id="bg_essr1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3b0"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#92400e"/></linearGradient>
+        <radialGradient id="body_essr1" cx="35%" cy="28%" r="70%"><stop offset="0%" stop-color="#ffffd9"/><stop offset="55%" stop-color="#ffd60a"/><stop offset="100%" stop-color="#d97706"/></radialGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_essr1)"/>
+      <g opacity="0.28" fill="#fff"><polygon points="90,100 10,20 38,6"/><polygon points="90,100 170,20 142,6"/><polygon points="90,100 180,100 180,72"/><polygon points="90,100 0,100 0,72"/></g>
+      <path d="M52 126 Q34 150 42 172 Q90 182 138 172 Q146 150 128 126 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="3.2" stroke-linejoin="round"/>
+      <ellipse cx="72" cy="170" rx="13" ry="7" fill="#f59e0b" stroke="#92400e" stroke-width="2.8"/>
+      <ellipse cx="108" cy="170" rx="13" ry="7" fill="#f59e0b" stroke="#92400e" stroke-width="2.8"/>
+      <polygon points="58,56 64,28 80,46 90,22 100,46 116,28 122,56" fill="#fff0a6" stroke="#b45309" stroke-width="3.5" stroke-linejoin="round"/>
+      <circle cx="90" cy="40" r="5" fill="#e63946"/><circle cx="68" cy="46" r="3.5" fill="#3a86ff"/><circle cx="112" cy="46" r="3.5" fill="#3a86ff"/>
+      <path d="M90 50 C128 50, 140 90, 136 126 C133 154, 114 166, 90 166 C66 166, 47 154, 44 126 C40 90, 52 50, 90 50Z" fill="url(#body_essr1)" stroke="#92400e" stroke-width="4"/>
+      <path d="M52 136 Q90 150 128 136" fill="none" stroke="#fff0a6" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="90" cy="143" r="6" fill="#e63946" stroke="#fff0a6" stroke-width="2"/>
+      <path d="M62 72 Q76 58 96 62" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0.65"/>
+      <circle cx="75" cy="108" r="6" fill="#451a03"/><circle cx="77" cy="105.5" r="2.2" fill="#fff"/>
+      <circle cx="105" cy="108" r="6" fill="#451a03"/><circle cx="107" cy="105.5" r="2.2" fill="#fff"/>
+      <path d="M80 122 Q90 131 100 122" fill="none" stroke="#78350f" stroke-width="3.8" stroke-linecap="round"/>
+      <polygon points="32,74 35,83 44,86 35,89 32,98 29,89 20,86 29,83" fill="#fff"/>
+      <polygon points="150,104 152,111 159,113 152,115 150,122 148,115 141,113 148,111" fill="#fff"/>
+    </svg>`,
+
+    egg_ur1: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="彩虹极光蛋皇">
+      <defs>
+        <linearGradient id="bg_eur1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#240046"/><stop offset="50%" stop-color="#3c096c"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>
+        <linearGradient id="prism_eur1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff6b9d"/><stop offset="28%" stop-color="#ffd166"/><stop offset="58%" stop-color="#06d6a0"/><stop offset="100%" stop-color="#4cc9f0"/></linearGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_eur1)"/>
+      <ellipse cx="90" cy="100" rx="68" ry="68" fill="none" stroke="url(#prism_eur1)" stroke-width="3" opacity="0.55" stroke-dasharray="10,6"/>
+      <ellipse cx="90" cy="30" rx="34" ry="8" fill="none" stroke="#ffe066" stroke-width="4"/>
+      <path d="M46 108 L14 82 L28 118 L18 134 L50 132 Z" fill="url(#prism_eur1)" stroke="#fff" stroke-width="2"/>
+      <path d="M134 108 L166 82 L152 118 L162 134 L130 132 Z" fill="url(#prism_eur1)" stroke="#fff" stroke-width="2"/>
+      <path d="M90 44 C128 44, 140 86, 136 124 C133 154, 114 168, 90 168 C66 168, 47 154, 44 124 C40 86, 52 44, 90 44Z" fill="url(#prism_eur1)" stroke="#fff" stroke-width="4"/>
+      <path d="M90 54 C118 54, 128 88, 126 118 C124 142, 108 154, 90 154 C72 154, 56 142, 54 118 C52 88, 62 54, 90 54Z" fill="#fff" opacity="0.32"/>
+      <circle cx="75" cy="108" r="6.5" fill="#1e1b4b"/><circle cx="77" cy="105" r="2.5" fill="#fff"/>
+      <circle cx="105" cy="108" r="6.5" fill="#1e1b4b"/><circle cx="107" cy="105" r="2.5" fill="#fff"/>
+      <path d="M80 124 Q90 134 100 124" fill="none" stroke="#1e1b4b" stroke-width="3.8" stroke-linecap="round"/>
+      <polygon points="90,62 96,74 108,76 99,84 101,96 90,90 79,96 81,84 72,76 84,74" fill="#fff" opacity="0.9"/>
+      <polygon points="34,42 37,50 45,53 37,56 34,64 31,56 23,53 31,50" fill="#ffe066"/>
+      <polygon points="148,148 151,156 159,159 151,162 148,170 145,162 137,159 145,156" fill="#72efdd"/>
+    </svg>`,
+
+    // ==================== 光之英雄系列 (hero) ====================
+    hero_r1: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="晨光守卫">
+      <defs>
+        <linearGradient id="bg_hr1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f2b5b"/><stop offset="100%" stop-color="#2c7be5"/></linearGradient>
+        <radialGradient id="core_hr1" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff"/><stop offset="50%" stop-color="#72efdd"/><stop offset="100%" stop-color="#0096c7"/></radialGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_hr1)"/>
+      <circle cx="90" cy="108" r="66" fill="#72efdd" opacity="0.14"/>
+      <path d="M52 178 L60 112 L90 98 L120 112 L128 178 Z" fill="#e2e8f0" stroke="#1e3a8a" stroke-width="3.5"/>
+      <path d="M62 114 L90 132 L118 114 L112 152 L90 162 L68 152 Z" fill="#3b82f6"/>
+      <ellipse cx="90" cy="68" rx="26" ry="30" fill="#f1f5f9" stroke="#1e3a8a" stroke-width="3.5"/>
+      <polygon points="86,28 94,28 92,50 88,50" fill="#cbd5e1" stroke="#1e3a8a" stroke-width="2.5"/>
+      <polygon points="70,68 85,73 84,78 68,74" fill="#ffe066"/>
+      <polygon points="110,68 95,73 96,78 112,74" fill="#ffe066"/>
+      <circle cx="90" cy="128" r="13" fill="url(#core_hr1)" stroke="#fff" stroke-width="3"/>
+      <circle cx="90" cy="128" r="5" fill="#fff"/>
+    </svg>`,
+
+    hero_r2: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="疾风飞羽">
+      <defs>
+        <linearGradient id="bg_hr2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#064e3b"/><stop offset="100%" stop-color="#10b981"/></linearGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_hr2)"/>
+      <polygon points="90,118 18,74 36,120 90,134" fill="#a7f3d0" opacity="0.7"/>
+      <polygon points="90,118 162,74 144,120 90,134" fill="#a7f3d0" opacity="0.7"/>
+      <path d="M54 178 L62 110 L90 96 L118 110 L126 178 Z" fill="#ecfdf5" stroke="#065f46" stroke-width="3.5"/>
+      <path d="M62 112 L90 132 L118 112 L108 158 L90 166 L72 158 Z" fill="#059669"/>
+      <polygon points="90,34 114,62 108,92 90,100 72,92 66,62" fill="#f8fafc" stroke="#065f46" stroke-width="3.5"/>
+      <polygon points="72,68 108,68 102,77 78,77" fill="#34d399"/>
+      <polygon points="90,114 103,128 90,142 77,128" fill="#ffe066" stroke="#fff" stroke-width="3"/>
+    </svg>`,
+
+    hero_r3: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="赤焰勇者">
+      <defs>
+        <linearGradient id="bg_hr3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7f1d1d"/><stop offset="100%" stop-color="#ef4444"/></linearGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_hr3)"/>
+      <circle cx="90" cy="108" r="64" fill="#fde68a" opacity="0.16"/>
+      <path d="M50 178 L58 110 L90 98 L122 110 L130 178 Z" fill="#f8fafc" stroke="#7f1d1d" stroke-width="3.5"/>
+      <path d="M58 112 L90 130 L122 112 L114 156 L90 164 L66 156 Z" fill="#dc2626"/>
+      <ellipse cx="90" cy="68" rx="25" ry="29" fill="#f8fafc" stroke="#7f1d1d" stroke-width="3.5"/>
+      <path d="M74 44 L90 22 L106 44 L98 54 L82 54 Z" fill="#fbbf24" stroke="#7f1d1d" stroke-width="2.5"/>
+      <polygon points="71,69 86,74 84,79 70,75" fill="#fef08a"/>
+      <polygon points="109,69 94,74 96,79 110,75" fill="#fef08a"/>
+      <circle cx="90" cy="129" r="13" fill="#fef08a" stroke="#fff" stroke-width="3"/>
+      <circle cx="90" cy="129" r="6" fill="#ef4444"/>
+    </svg>`,
+
+    hero_sr1: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="星芒雷霆">
+      <defs>
+        <linearGradient id="bg_hsr1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="55%" stop-color="#5b21b6"/><stop offset="100%" stop-color="#a855f7"/></linearGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_hsr1)"/>
+      <polyline points="22,38 48,72 34,82 62,118" fill="none" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>
+      <polyline points="158,34 134,68 148,78 118,116" fill="none" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>
+      <path d="M46 178 L58 108 L90 96 L122 108 L134 178 Z" fill="#e2e8f0" stroke="#312e81" stroke-width="3.5"/>
+      <path d="M58 110 L90 128 L122 110 L114 156 L90 166 L66 156 Z" fill="#7c3aed"/>
+      <polygon points="90,26 116,58 108,92 90,102 72,92 64,58" fill="#f8fafc" stroke="#312e81" stroke-width="3.5"/>
+      <polygon points="64,56 44,30 78,44" fill="#fde047" stroke="#312e81" stroke-width="2.5"/>
+      <polygon points="116,56 136,30 102,44" fill="#fde047" stroke="#312e81" stroke-width="2.5"/>
+      <polygon points="71,69 86,74 84,80 69,75" fill="#72efdd"/>
+      <polygon points="109,69 94,74 96,80 111,75" fill="#72efdd"/>
+      <polygon points="90,114 106,128 90,144 74,128" fill="#fde047" stroke="#fff" stroke-width="3"/>
+    </svg>`,
+
+    hero_sr2: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="潮汐波光">
+      <defs>
+        <linearGradient id="bg_hsr2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#023e8a"/><stop offset="55%" stop-color="#0096c7"/><stop offset="100%" stop-color="#90e0ef"/></linearGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_hsr2)"/>
+      <ellipse cx="90" cy="126" rx="70" ry="22" fill="none" stroke="#caf0f8" stroke-width="4" opacity="0.65" transform="rotate(-12 90 126)"/>
+      <ellipse cx="90" cy="134" rx="58" ry="18" fill="none" stroke="#fff" stroke-width="2.5" opacity="0.55" transform="rotate(14 90 134)"/>
+      <path d="M52 178 L60 110 L90 98 L120 110 L128 178 Z" fill="#f0f9ff" stroke="#0369a1" stroke-width="3.5"/>
+      <path d="M62 114 L90 132 L118 114 L110 154 L90 164 L70 154 Z" fill="#0284c7"/>
+      <ellipse cx="90" cy="68" rx="25" ry="28" fill="#f0f9ff" stroke="#0369a1" stroke-width="3.5"/>
+      <path d="M84 36 C90 18, 96 18, 96 42" fill="#38bdf8" stroke="#0369a1" stroke-width="2.5"/>
+      <rect x="70" y="67" width="40" height="10" rx="5" fill="#72efdd"/>
+      <circle cx="90" cy="128" r="14" fill="#38bdf8" stroke="#fff" stroke-width="3"/>
+      <circle cx="90" cy="128" r="6" fill="#fff"/>
+    </svg>`,
+
+    hero_sr3: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="木棉赤光">
+      <defs>
+        <linearGradient id="bg_hsr3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#9a3412"/><stop offset="55%" stop-color="#e5534b"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_hsr3)"/>
+      <g transform="translate(90 116)">
+        <ellipse cx="0" cy="-36" rx="14" ry="26" fill="#ffe4e6" opacity="0.38"/>
+        <ellipse cx="34" cy="-11" rx="14" ry="26" fill="#ffe4e6" opacity="0.38" transform="rotate(72 34 -11)"/>
+        <ellipse cx="21" cy="29" rx="14" ry="26" fill="#ffe4e6" opacity="0.38" transform="rotate(144 21 29)"/>
+        <ellipse cx="-21" cy="29" rx="14" ry="26" fill="#ffe4e6" opacity="0.38" transform="rotate(216 -21 29)"/>
+        <ellipse cx="-34" cy="-11" rx="14" ry="26" fill="#ffe4e6" opacity="0.38" transform="rotate(288 -34 -11)"/>
+      </g>
+      <path d="M50 178 L58 110 L90 98 L122 110 L130 178 Z" fill="#fff7ed" stroke="#9a3412" stroke-width="3.5"/>
+      <path d="M58 112 L90 132 L122 112 L114 156 L90 166 L66 156 Z" fill="#e5534b"/>
+      <ellipse cx="90" cy="68" rx="25" ry="28" fill="#fff7ed" stroke="#9a3412" stroke-width="3.5"/>
+      <path d="M68 48 L90 22 L112 48 L98 56 L82 56 Z" fill="#fcd34d" stroke="#9a3412" stroke-width="2.5"/>
+      <polygon points="71,69 86,74 84,79 69,75" fill="#fef08a"/>
+      <polygon points="109,69 94,74 96,79 111,75" fill="#fef08a"/>
+      <circle cx="90" cy="129" r="13" fill="#fcd34d" stroke="#fff" stroke-width="3"/>
+      <circle cx="90" cy="129" r="6" fill="#e5534b"/>
+    </svg>`,
+
+    hero_ssr1: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="曜金破晓者">
+      <defs>
+        <linearGradient id="bg_hssr1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#451a03"/><stop offset="50%" stop-color="#b45309"/><stop offset="100%" stop-color="#fde047"/></linearGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_hssr1)"/>
+      <polygon points="90,118 10,58 26,102 18,128 90,136" fill="#fef08a" stroke="#fff" stroke-width="2"/>
+      <polygon points="90,118 170,58 154,102 162,128 90,136" fill="#fef08a" stroke="#fff" stroke-width="2"/>
+      <circle cx="90" cy="84" r="46" fill="none" stroke="#fff" stroke-width="2.5" opacity="0.55"/>
+      <path d="M48 178 L58 108 L90 96 L122 108 L132 178 Z" fill="#fffbeb" stroke="#92400e" stroke-width="3.5"/>
+      <path d="M58 112 L90 130 L122 112 L114 158 L90 168 L66 158 Z" fill="#f59e0b"/>
+      <polygon points="90,26 116,58 108,94 90,102 72,94 64,58" fill="#fffbeb" stroke="#92400e" stroke-width="3.5"/>
+      <polygon points="74,46 90,16 106,46 90,56" fill="#facc15" stroke="#fff" stroke-width="2"/>
+      <polygon points="70,69 86,74 84,79 68,75" fill="#fff"/>
+      <polygon points="110,69 94,74 96,79 112,75" fill="#fff"/>
+      <polygon points="90,112 106,128 90,146 74,128" fill="#fff" stroke="#f59e0b" stroke-width="3"/>
+    </svg>`,
+
+    hero_ur1: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="极光银河尊">
+      <defs>
+        <linearGradient id="bg_hur1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="50%" stop-color="#312e81"/><stop offset="100%" stop-color="#701a75"/></linearGradient>
+        <linearGradient id="prism_hur1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="35%" stop-color="#c084fc"/><stop offset="70%" stop-color="#f472b6"/><stop offset="100%" stop-color="#fde047"/></linearGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_hur1)"/>
+      <circle cx="90" cy="100" r="70" fill="none" stroke="url(#prism_hur1)" stroke-width="3.5" opacity="0.75"/>
+      <ellipse cx="90" cy="100" rx="76" ry="22" fill="none" stroke="#fff" stroke-width="2" opacity="0.55" transform="rotate(-18 90 100)"/>
+      <polygon points="90,114 14,50 34,98 18,136 90,138" fill="url(#prism_hur1)" opacity="0.88" stroke="#fff" stroke-width="1.8"/>
+      <polygon points="90,114 166,50 146,98 162,136 90,138" fill="url(#prism_hur1)" opacity="0.88" stroke="#fff" stroke-width="1.8"/>
+      <path d="M50 178 L58 108 L90 96 L122 108 L130 178 Z" fill="#f8fafc" stroke="url(#prism_hur1)" stroke-width="4"/>
+      <path d="M60 112 L90 132 L120 112 L112 158 L90 168 L68 158 Z" fill="url(#prism_hur1)"/>
+      <polygon points="90,26 116,58 108,94 90,102 72,94 64,58" fill="#f8fafc" stroke="#fff" stroke-width="3"/>
+      <polygon points="78,44 90,14 102,44 90,54" fill="url(#prism_hur1)" stroke="#fff" stroke-width="2"/>
+      <polygon points="70,69 86,74 84,80 68,75" fill="#72efdd"/>
+      <polygon points="110,69 94,74 96,80 112,75" fill="#72efdd"/>
+      <polygon points="90,112 106,128 90,146 74,128" fill="#fff" stroke="#38bdf8" stroke-width="3"/>
+    </svg>`,
+
+    // ==================== 战术先锋道具系列 (tactical，纯正向科技装备) ====================
+    tac_r1: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="夜视探索镜">
+      <defs>
+        <linearGradient id="bg_tr1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#134e4a"/></linearGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_tr1)"/>
+      <path d="M22 92 L158 92" stroke="#475569" stroke-width="14" stroke-linecap="round"/>
+      <rect x="26" y="70" width="128" height="60" rx="22" fill="#334155" stroke="#94a3b8" stroke-width="4"/>
+      <circle cx="66" cy="100" r="21" fill="#06b6d4" stroke="#e2e8f0" stroke-width="4"/>
+      <circle cx="114" cy="100" r="21" fill="#06b6d4" stroke="#e2e8f0" stroke-width="4"/>
+      <circle cx="66" cy="100" r="10" fill="#a5f3fc"/>
+      <circle cx="114" cy="100" r="10" fill="#a5f3fc"/>
+      <path d="M56 90 L70 90 L60 104 Z" fill="#fff" opacity="0.65"/>
+      <path d="M104 90 L118 90 L108 104 Z" fill="#fff" opacity="0.65"/>
+      <circle cx="90" cy="84" r="4" fill="#4ade80"/>
+      <rect x="52" y="150" width="76" height="8" rx="4" fill="#22d3ee" opacity="0.4"/>
+    </svg>`,
+
+    tac_r2: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="侦察迷你机">
+      <defs>
+        <linearGradient id="bg_tr2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f2942"/><stop offset="100%" stop-color="#1e40af"/></linearGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_tr2)"/>
+      <line x1="40" y1="74" x2="140" y2="126" stroke="#94a3b8" stroke-width="8" stroke-linecap="round"/>
+      <line x1="140" y1="74" x2="40" y2="126" stroke="#94a3b8" stroke-width="8" stroke-linecap="round"/>
+      <ellipse cx="40" cy="70" rx="22" ry="6" fill="#72efdd" opacity="0.75"/>
+      <ellipse cx="140" cy="70" rx="22" ry="6" fill="#72efdd" opacity="0.75"/>
+      <ellipse cx="40" cy="130" rx="22" ry="6" fill="#72efdd" opacity="0.75"/>
+      <ellipse cx="140" cy="130" rx="22" ry="6" fill="#72efdd" opacity="0.75"/>
+      <rect x="64" y="80" width="52" height="40" rx="14" fill="#f8fafc" stroke="#0f172a" stroke-width="3.5"/>
+      <circle cx="90" cy="100" r="12" fill="#0ea5e9" stroke="#0f172a" stroke-width="3"/>
+      <circle cx="93" cy="97" r="4" fill="#fff"/>
+      <circle cx="74" cy="90" r="3" fill="#4ade80"/>
+      <circle cx="106" cy="90" r="3" fill="#fbbf24"/>
+    </svg>`,
+
+    tac_r3: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="加密对讲机">
+      <defs>
+        <linearGradient id="bg_tr3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_tr3)"/>
+      <path d="M108 32 Q128 24 136 44" fill="none" stroke="#5eead4" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M114 22 Q142 12 150 40" fill="none" stroke="#5eead4" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+      <rect x="98" y="32" width="10" height="42" rx="5" fill="#475569" stroke="#0f172a" stroke-width="2.5"/>
+      <rect x="58" y="66" width="64" height="106" rx="14" fill="#f59e0b" stroke="#451a03" stroke-width="4"/>
+      <rect x="68" y="80" width="44" height="30" rx="6" fill="#0f172a" stroke="#451a03" stroke-width="2.5"/>
+      <path d="M74 96 L82 96 L86 88 L92 102 L97 92 L106 96" fill="none" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="70" y1="126" x2="110" y2="126" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+      <line x1="70" y1="138" x2="110" y2="138" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+      <line x1="70" y1="150" x2="110" y2="150" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="72" cy="73" r="3" fill="#4ade80"/>
+    </svg>`,
+
+    tac_sr1: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="黄金通行卡">
+      <defs>
+        <linearGradient id="bg_tsr1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="100%" stop-color="#7c2d12"/></linearGradient>
+        <linearGradient id="gold_tsr1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_tsr1)"/>
+      <g transform="rotate(-14 90 100)">
+        <rect x="28" y="60" width="124" height="80" rx="14" fill="url(#gold_tsr1)" stroke="#fff" stroke-width="3.5"/>
+        <rect x="28" y="76" width="124" height="14" fill="#1e293b" opacity="0.8"/>
+        <rect x="44" y="102" width="24" height="20" rx="4" fill="#fffbeb" stroke="#92400e" stroke-width="2"/>
+        <line x1="56" y1="102" x2="56" y2="122" stroke="#92400e" stroke-width="1.5"/>
+        <line x1="44" y1="112" x2="68" y2="112" stroke="#92400e" stroke-width="1.5"/>
+        <polygon points="122,98 126,108 136,110 128,116 130,126 122,120 114,126 116,116 108,110 118,108" fill="#fff"/>
+        <rect x="44" y="128" width="52" height="4" rx="2" fill="#fff" opacity="0.65"/>
+      </g>
+      <polygon points="140,38 143,47 152,50 143,53 140,62 137,53 128,50 137,47" fill="#fef08a"/>
+    </svg>`,
+
+    tac_sr2: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="霓虹补给箱">
+      <defs>
+        <linearGradient id="bg_tsr2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="55%" stop-color="#115e59"/><stop offset="100%" stop-color="#0891b2"/></linearGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_tsr2)"/>
+      <rect x="34" y="72" width="112" height="74" rx="14" fill="#1e293b" stroke="#2dd4bf" stroke-width="4"/>
+      <path d="M36 96 L144 96" stroke="#2dd4bf" stroke-width="4"/>
+      <rect x="74" y="88" width="32" height="16" rx="5" fill="#fbbf24" stroke="#fff" stroke-width="2.5"/>
+      <path d="M62 72 L62 58 Q90 48 118 58 L118 72" fill="none" stroke="#94a3b8" stroke-width="8" stroke-linecap="round"/>
+      <rect x="48" y="114" width="24" height="18" rx="4" fill="#0f766e" stroke="#5eead4" stroke-width="2"/>
+      <rect x="108" y="114" width="24" height="18" rx="4" fill="#0f766e" stroke="#5eead4" stroke-width="2"/>
+      <rect x="84" y="114" width="12" height="18" rx="4" fill="#4ade80"/>
+      <ellipse cx="90" cy="158" rx="54" ry="8" fill="#2dd4bf" opacity="0.3"/>
+    </svg>`,
+
+    tac_sr3: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="全息罗盘仪">
+      <defs>
+        <linearGradient id="bg_tsr3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#172554"/><stop offset="55%" stop-color="#4338ca"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_tsr3)"/>
+      <circle cx="90" cy="100" r="56" fill="#0f172a" stroke="#38bdf8" stroke-width="5"/>
+      <circle cx="90" cy="100" r="46" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-dasharray="6,6"/>
+      <polygon points="90,52 102,100 90,94 78,100" fill="#fb7185"/>
+      <polygon points="90,148 102,100 90,106 78,100" fill="#38bdf8"/>
+      <circle cx="90" cy="100" r="7" fill="#fff"/>
+      <text x="90" y="64" text-anchor="middle" font-size="11" font-weight="900" fill="#fef08a">N</text>
+      <circle cx="90" cy="100" r="64" fill="none" stroke="#67e8f9" stroke-width="2" opacity="0.45"/>
+    </svg>`,
+
+    tac_ssr1: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="先锋荣耀章">
+      <defs>
+        <linearGradient id="bg_tssr1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="50%" stop-color="#1d4ed8"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_tssr1)"/>
+      <polygon points="90,102 18,64 32,96 20,118 90,124" fill="#fde047" stroke="#92400e" stroke-width="2.5"/>
+      <polygon points="90,102 162,64 148,96 160,118 90,124" fill="#fde047" stroke="#92400e" stroke-width="2.5"/>
+      <polygon points="90,44 128,68 122,126 90,158 58,126 52,68" fill="#1e3a8a" stroke="#fde047" stroke-width="5"/>
+      <polygon points="90,62 114,78 110,120 90,142 70,120 66,78" fill="#2563eb" stroke="#fff" stroke-width="2.5"/>
+      <polygon points="90,74 97,94 118,94 101,106 108,126 90,114 72,126 79,106 62,94 83,94" fill="#fde047" stroke="#92400e" stroke-width="2"/>
+    </svg>`,
+
+    tac_ur1: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="钻石核心匣">
+      <defs>
+        <linearGradient id="bg_tur1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#090d16"/><stop offset="50%" stop-color="#134e4a"/><stop offset="100%" stop-color="#581c87"/></linearGradient>
+        <linearGradient id="dia_tur1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="30%" stop-color="#67e8f9"/><stop offset="65%" stop-color="#c084fc"/><stop offset="100%" stop-color="#f472b6"/></linearGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_tur1)"/>
+      <circle cx="90" cy="100" r="68" fill="none" stroke="url(#dia_tur1)" stroke-width="3" opacity="0.6" stroke-dasharray="12,6"/>
+      <polygon points="90,34 140,62 140,138 90,166 40,138 40,62" fill="none" stroke="#94a3b8" stroke-width="4.5"/>
+      <polygon points="90,48 128,96 90,152 52,96" fill="url(#dia_tur1)" stroke="#fff" stroke-width="3.5"/>
+      <polygon points="90,48 110,96 90,104 70,96" fill="#fff" opacity="0.55"/>
+      <polygon points="70,96 110,96 90,152" fill="#06b6d4" opacity="0.32"/>
+      <line x1="52" y1="96" x2="128" y2="96" stroke="#fff" stroke-width="2" opacity="0.75"/>
+      <polygon points="34,46 37,54 45,57 37,60 34,68 31,60 23,57 31,54" fill="#fde047"/>
+      <polygon points="148,142 151,150 159,153 151,156 148,164 145,156 137,153 145,150" fill="#67e8f9"/>
+    </svg>`,
+  };
+
+  function renderCardArt(cardId) {
+    const fn = ART[cardId];
+    return fn ? fn() : `<svg viewBox="0 0 180 200"><rect width="180" height="200" rx="18" fill="#e2e8f0"/><text x="90" y="112" text-anchor="middle" font-size="48">🎁</text></svg>`;
+  }
+
+  function renderLockedArt(rarity) {
+    const stroke = rarity === 'UR' ? '#c084fc' : rarity === 'SSR' ? '#f59e0b' : rarity === 'SR' ? '#8b5cf6' : '#60a5fa';
+    return `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="未解锁卡片">
+      <rect width="180" height="200" rx="18" fill="#2b2118" opacity="0.9"/>
+      <circle cx="90" cy="96" r="46" fill="none" stroke="${stroke}" stroke-width="3" stroke-dasharray="8,6" opacity="0.55"/>
+      <text x="90" y="114" text-anchor="middle" font-size="56" font-weight="900" fill="${stroke}" opacity="0.8">?</text>
+      <text x="90" y="158" text-anchor="middle" font-size="14" font-weight="800" fill="#cbd5e1">等待解锁</text>
+    </svg>`;
+  }
+
+  const API = { renderCardArt, renderLockedArt };
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = API;
+  } else {
+    root.GZ_GRADE1_CARDS = API;
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
@@ -1639,6 +3726,18 @@ html, body {
     return shuffle(set, rng);
   }
 
+  function createDefaultAudioSettings() {
+    return {
+      zhVoiceURI: '',
+      enVoiceURI: '',
+      speed: 'normal', // slow | normal | brisk
+      sfxOn: true,
+      speechOn: true,
+      bgmOn: false,
+      praiseVoiceOn: true,
+    };
+  }
+
   function createDefaultProgress() {
     return {
       totalStars: 0,
@@ -1651,15 +3750,68 @@ html, body {
         en: { answered: 0, correct: 0 },
       },
       unitStats: {}, // { [unitId]: { runs, bestAccuracy, stars } }
+      firstClearedUnits: {}, // { [unitId]: true }
       badges: [],
       history: [],
       weakSpots: [],
       today: { date: '', answered: 0, correct: 0 },
+      grade: 1,
       semester: '1A',
+      subject: 'cn',
       difficulty: 'normal',
+      coins: 25,
+      cards: {}, // { [cardId]: count }
       soundOn: true,
       speechOn: true,
+      audioSettings: createDefaultAudioSettings(),
     };
+  }
+
+  function migrateProgress(raw, data) {
+    const def = createDefaultProgress();
+    const startCoins = (data && data.BALANCE && data.BALANCE.economy && typeof data.BALANCE.economy.startingCoins === 'number')
+      ? data.BALANCE.economy.startingCoins
+      : 25;
+    def.coins = startCoins;
+    if (!raw || typeof raw !== 'object') return def;
+
+    const p = Object.assign({}, def, clone(raw));
+    if (!p.bySubject || typeof p.bySubject !== 'object') p.bySubject = def.bySubject;
+    ['cn', 'math', 'en'].forEach((k) => {
+      if (!p.bySubject[k]) p.bySubject[k] = { answered: 0, correct: 0 };
+    });
+    if (!p.unitStats || typeof p.unitStats !== 'object') p.unitStats = {};
+    if (!raw.firstClearedUnits || typeof raw.firstClearedUnits !== 'object') {
+      p.firstClearedUnits = {};
+      // Backfill existing >= 1★ units so migrated v2 players aren't falsely double-awarded first-clear on already cleared units
+      for (const [uid, st] of Object.entries(p.unitStats)) {
+        if (st && st.stars >= 1) p.firstClearedUnits[uid] = true;
+      }
+    }
+    if (!Array.isArray(p.badges)) p.badges = [];
+    if (!Array.isArray(p.history)) p.history = [];
+    if (!Array.isArray(p.weakSpots)) p.weakSpots = [];
+    if (!p.today || typeof p.today !== 'object') p.today = { date: '', answered: 0, correct: 0 };
+    if (p.grade !== 1) p.grade = 1;
+    if (!['1A', '1B', 'all'].includes(p.semester)) p.semester = '1A';
+    if (!['cn', 'math', 'en'].includes(p.subject)) p.subject = 'cn';
+    if (!data || !data.BALANCE || !data.BALANCE.difficulties[p.difficulty]) p.difficulty = 'normal';
+    if (typeof p.coins !== 'number' || Number.isNaN(p.coins) || p.coins < 0) p.coins = startCoins;
+    if (!p.cards || typeof p.cards !== 'object' || Array.isArray(p.cards)) p.cards = {};
+
+    const aDef = createDefaultAudioSettings();
+    if (raw.audioSettings && typeof raw.audioSettings === 'object') {
+      p.audioSettings = Object.assign({}, aDef, clone(raw.audioSettings));
+    } else {
+      p.audioSettings = Object.assign({}, aDef, {
+        sfxOn: typeof raw.soundOn === 'boolean' ? raw.soundOn : true,
+        speechOn: typeof raw.speechOn === 'boolean' ? raw.speechOn : true,
+      });
+    }
+    if (!['slow', 'normal', 'brisk'].includes(p.audioSettings.speed)) p.audioSettings.speed = 'normal';
+    p.soundOn = Boolean(p.audioSettings.sfxOn);
+    p.speechOn = Boolean(p.audioSettings.speechOn);
+    return p;
   }
 
   function getTodayKey(nowMs) {
@@ -1685,14 +3837,7 @@ html, body {
     let rng = mulberry32(seed);
     let seq = 0;
 
-    let progress = Object.assign(createDefaultProgress(), opts.progress ? clone(opts.progress) : {});
-    if (!progress.bySubject) progress.bySubject = createDefaultProgress().bySubject;
-    if (!progress.unitStats) progress.unitStats = {};
-    if (!Array.isArray(progress.badges)) progress.badges = [];
-    if (!Array.isArray(progress.history)) progress.history = [];
-    if (!Array.isArray(progress.weakSpots)) progress.weakSpots = [];
-    if (!progress.today) progress.today = { date: '', answered: 0, correct: 0 };
-    if (!['1A', '1B', 'all'].includes(progress.semester)) progress.semester = '1A';
+    let progress = migrateProgress(opts.progress, data);
 
     let phase = 'ready'; // ready | playing | paused | settled
     let activeRun = null;
@@ -2374,13 +4519,88 @@ html, body {
     }
 
     function updateUnitStat(unitId, accuracy) {
-      if (!unitId) return;
+      if (!unitId) return { stars: 0, isFirstClear: false };
       const cur = progress.unitStats[unitId] || { runs: 0, bestAccuracy: 0, stars: 0 };
       const stars = accuracy >= 100 ? 3 : accuracy >= 80 ? 2 : accuracy >= 60 ? 1 : 0;
+      const isFirstClear = stars >= 1 && !progress.firstClearedUnits[unitId];
+      if (isFirstClear) progress.firstClearedUnits[unitId] = true;
       progress.unitStats[unitId] = {
         runs: cur.runs + 1,
         bestAccuracy: Math.max(cur.bestAccuracy, accuracy),
         stars: Math.max(cur.stars, stars),
+      };
+      return { stars, isFirstClear };
+    }
+
+    function getUnitsFor(grade, semester, subject) {
+      if (Number(grade) !== 1) return [];
+      return data.UNITS.filter((u) => {
+        const matchSem = !semester || semester === 'all' ? true : u.semester === semester;
+        const matchSubj = !subject || subject === 'all' ? true : u.subject === subject;
+        return matchSem && matchSubj;
+      });
+    }
+
+    function pickWeightedRarity(weights) {
+      const total = weights.reduce((acc, item) => acc + item.weight, 0);
+      let roll = rng() * total;
+      for (const item of weights) {
+        roll -= item.weight;
+        if (roll <= 0) return item.rarity;
+      }
+      return weights[0].rarity;
+    }
+
+    function drawPack(seriesId, count) {
+      const eco = data.BALANCE.economy;
+      const cards = data.CARDS || [];
+      const seriesCards = cards.filter((c) => c.series === seriesId);
+      if (!seriesCards.length) return { ok: false, reason: 'invalid_series' };
+      const drawCount = count === 5 ? 5 : 1;
+      const cost = drawCount === 5 ? eco.fivePackCost : eco.singlePackCost;
+      if (progress.coins < cost) return { ok: false, reason: 'insufficient_coins', needed: cost - progress.coins };
+
+      progress.coins -= cost;
+      const rarities = [];
+      for (let i = 0; i < drawCount; i++) {
+        rarities.push(pickWeightedRarity(eco.rarityWeights));
+      }
+      // 5-pack guarantee: at least 1 SR+
+      if (drawCount === 5 && !rarities.some((r) => r === 'SR' || r === 'SSR' || r === 'UR')) {
+        rarities[rarities.length - 1] = pickWeightedRarity(eco.srPlusWeights);
+      }
+
+      const results = [];
+      let totalRefund = 0;
+      for (const rarity of rarities) {
+        const pool = seriesCards.filter((c) => c.rarity === rarity);
+        const card = pick(pool.length ? pool : seriesCards, rng);
+        const prev = progress.cards[card.id] || 0;
+        const isNew = prev === 0;
+        progress.cards[card.id] = prev + 1;
+        const refund = isNew ? 0 : (eco.dupRefund[card.rarity] || 10);
+        if (refund > 0) {
+          progress.coins += refund;
+          totalRefund += refund;
+        }
+        results.push({
+          card: clone(card),
+          rarity: card.rarity,
+          isNew,
+          refund,
+          countAfter: progress.cards[card.id],
+        });
+      }
+
+      return {
+        ok: true,
+        seriesId,
+        cost,
+        drawCount,
+        totalRefund,
+        coinsAfter: progress.coins,
+        uniqueOwned: Object.keys(progress.cards).filter((k) => progress.cards[k] > 0).length,
+        results,
       };
     }
 
@@ -2480,6 +4700,10 @@ html, body {
         recordWeakSpot(q.topicLabel, -1);
         checkBadges(newlyUnlocked);
 
+        const praisePool = (activeRun.streak >= 3 && data.COMBO_PRAISE_WORDS && data.COMBO_PRAISE_WORDS.length)
+          ? data.COMBO_PRAISE_WORDS
+          : data.PRAISE_WORDS;
+
         activeRun.lastFeedback = {
           correct: true,
           chosen: String(value),
@@ -2487,7 +4711,7 @@ html, body {
           starsGained: gained,
           comboBonus: bonus > 0,
           streak: activeRun.streak,
-          praise: pick(data.PRAISE_WORDS, rng),
+          praise: pick(praisePool, rng),
           reward,
           hint: q.hint,
           isRetry,
@@ -2506,6 +4730,9 @@ html, body {
           activeRun.deck.splice(insertAt, 0, retryQ);
         }
         checkBadges(newlyUnlocked);
+        const encPool = (data.ENCOURAGE_WORDS && data.ENCOURAGE_WORDS.length)
+          ? data.ENCOURAGE_WORDS
+          : ['没关系，我们记住它！'];
         activeRun.lastFeedback = {
           correct: false,
           chosen: String(value),
@@ -2513,7 +4740,7 @@ html, body {
           starsGained: 0,
           comboBonus: false,
           streak: 0,
-          praise: '没关系，我们记住它！',
+          praise: pick(encPool, rng),
           reward: null,
           hint: q.hint,
           isRetry,
@@ -2543,9 +4770,21 @@ html, body {
         for (const b of newly) {
           if (!activeRun.newBadges.includes(b)) activeRun.newBadges.push(b);
         }
+        const eco = data.BALANCE.economy || { starCoins: { 0: 10, 1: 20, 2: 35, 3: 60 }, comboCoinStep: 3, comboCoinReward: 10, firstClearBonus: 40 };
+        const runStars = accuracy >= 100 ? 3 : accuracy >= 80 ? 2 : accuracy >= 60 ? 1 : 0;
+        let isFirstClear = false;
         if (activeRun.unitId) {
-          updateUnitStat(activeRun.unitId, accuracy);
+          const upd = updateUnitStat(activeRun.unitId, accuracy);
+          isFirstClear = upd.isFirstClear;
         }
+        const baseCoins = eco.starCoins[runStars] != null ? eco.starCoins[runStars] : 10;
+        const comboCoins = activeRun.maxStreak >= eco.comboCoinStep
+          ? Math.min(30, Math.floor(activeRun.maxStreak / eco.comboCoinStep) * eco.comboCoinReward)
+          : 0;
+        const firstClearCoins = isFirstClear ? eco.firstClearBonus : 0;
+        const coinsEarned = baseCoins + comboCoins + firstClearCoins;
+        progress.coins += coinsEarned;
+
         const meta = activeRun.unitId ? unitById(data, activeRun.unitId) : null;
         const summary = {
           id: activeRun.id,
@@ -2557,7 +4796,11 @@ html, body {
           correct: activeRun.correct,
           total: activeRun.answered,
           accuracy,
+          unitStars: runStars,
           starsEarned: activeRun.starsEarned,
+          coinsEarned,
+          coinBreakdown: { base: baseCoins, combo: comboCoins, firstClear: firstClearCoins },
+          isFirstClear,
           maxStreak: activeRun.maxStreak,
           dimsumCount: activeRun.dimsum.length,
           finishedAt: nowFn(),
@@ -2587,20 +4830,39 @@ html, body {
       if (data.BALANCE.difficulties[diff]) progress.difficulty = diff;
       return getState();
     }
+    function setGrade(grade) {
+      if (Number(grade) === 1) progress.grade = 1;
+      return getState();
+    }
     function setSemester(sem) {
       if (['1A', '1B', 'all'].includes(sem)) progress.semester = sem;
       return getState();
     }
+    function setSubject(subj) {
+      if (['cn', 'math', 'en'].includes(subj)) progress.subject = subj;
+      return getState();
+    }
+    function updateAudioSettings(patch) {
+      if (!patch || typeof patch !== 'object') return clone(progress.audioSettings);
+      const next = Object.assign({}, progress.audioSettings, patch);
+      if (!['slow', 'normal', 'brisk'].includes(next.speed)) next.speed = 'normal';
+      progress.audioSettings = next;
+      progress.soundOn = Boolean(next.sfxOn);
+      progress.speechOn = Boolean(next.speechOn);
+      return clone(progress.audioSettings);
+    }
     function toggleSound() {
       progress.soundOn = !progress.soundOn;
+      progress.audioSettings.sfxOn = progress.soundOn;
       return progress.soundOn;
     }
     function toggleSpeech() {
       progress.speechOn = !progress.speechOn;
+      progress.audioSettings.speechOn = progress.speechOn;
       return progress.speechOn;
     }
     function resetProgress() {
-      progress = createDefaultProgress();
+      progress = migrateProgress(null, data);
       phase = 'ready';
       activeRun = null;
       return getState();
@@ -2640,7 +4902,7 @@ html, body {
     }
     function serialize() {
       return {
-        version: 2,
+        version: 3,
         seed,
         phase: phase === 'settled' ? 'ready' : phase,
         progress: clone(progress),
@@ -2650,7 +4912,7 @@ html, body {
     function restore(snap) {
       if (!snap || typeof snap !== 'object') return false;
       if (snap.progress && typeof snap.progress === 'object') {
-        progress = Object.assign(createDefaultProgress(), clone(snap.progress));
+        progress = migrateProgress(snap.progress, data);
       }
       if (snap.activeRun && Array.isArray(snap.activeRun.deck) && snap.activeRun.index < snap.activeRun.deck.length) {
         activeRun = clone(snap.activeRun);
@@ -2674,7 +4936,12 @@ html, body {
       resume,
       goHome,
       setDifficulty,
+      setGrade,
       setSemester,
+      setSubject,
+      getUnitsFor,
+      drawPack,
+      updateAudioSettings,
       toggleSound,
       toggleSpeech,
       resetProgress,
@@ -2685,7 +4952,7 @@ html, body {
     };
   }
 
-  const API = { createGameEngine, createDefaultProgress };
+  const API = { createGameEngine, createDefaultProgress, migrateProgress };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = API;
   } else {
@@ -2696,17 +4963,19 @@ html, body {
 </script>
   <script>
 /**
- * 《羊城小状元：早茶闯关记》v2 视图与交互层
- * - 支持 上册 (1A) / 下册 (1B) / 全部 切换
- * - 支持按教材每个 Unit 独立闯关并记录星级 (0~3 ⭐)
- * - 纯离线内联 SVG + Web Audio + Web Speech
+ * 《羊城小状元：早茶闯关记》v3 视图与交互层
+ * - 四级课程导航：年级 → 上/下学期 → 独立科目 → 专属单元（严格分科不混排）
+ * - 潮流童趣语音与音效系统：智能中文/英语语音优选 + 配音音效设置抽屉 + 可选轻快背景乐
+ * - 原创盲盒卡册系统：3 大系列 × 8 张 = 24 张全内联 SVG 卡牌 + 撕包/翻卡/全息闪耀动画
+ * - 无缝兼容 v1 / v2 存档迁移
  */
 (function () {
   'use strict';
 
   const DATA = window.GZ_GRADE1_DATA;
+  const CARDS_MOD = window.GZ_GRADE1_CARDS;
   const ENGINE_MOD = window.GZ_GRADE1_ENGINE;
-  const STORAGE_KEY = 'yangcheng_grade1_save_v2';
+  const STORAGE_KEY = 'yangcheng_grade1_save_v3';
 
   const MODE_META = {
     mix: { name: '全科早茶闯关', icon: '🐐', sub: '语数英轮流上桌，综合冲刺' },
@@ -2715,9 +4984,19 @@ html, body {
     en: { name: '珠江英语气球屋', icon: '🎈', sub: '广州《英语口语》（U1–U6 听音·方位·点单）' },
   };
 
+  const RARITY_META = {
+    R: { label: 'R', name: '精良', color: '#2563eb' },
+    SR: { label: 'SR', name: '稀有', color: '#7c3aed' },
+    SSR: { label: 'SSR', name: '超稀有', color: '#d97706' },
+    UR: { label: 'UR', name: '传说极光', color: '#db2777' },
+  };
+
   function loadSave() {
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem('yangcheng_grade1_save_v1');
+      const raw =
+        window.localStorage.getItem(STORAGE_KEY) ||
+        window.localStorage.getItem('yangcheng_grade1_save_v2') ||
+        window.localStorage.getItem('yangcheng_grade1_save_v1');
       return raw ? JSON.parse(raw) : null;
     } catch (_e) {
       return null;
@@ -2740,29 +5019,146 @@ html, body {
 
   let pendingResumeSnapshot =
     saved &&
-    saved.version === 2 &&
     saved.activeRun &&
     Array.isArray(saved.activeRun.deck) &&
     saved.activeRun.index < saved.activeRun.deck.length
       ? saved
       : null;
 
+  // UI 状态
+  let navStep = 'grade'; // grade | semester | subject | units
+  let overlayPage = null; // null | 'gacha' | 'album'
   let parentModalOpen = false;
-  let unitFilter = 'all'; // all | cn | math | en
+  let audioModalOpen = false;
+  let albumFilter = 'all'; // all | egg | hero | tactical
+  let inspectCardId = null;
+  let packSession = null; // { seriesId, stage: 'sealed'|'ripping'|'reveal', result, flipped: boolean[] }
   let make10Moved = 0;
   let lastQuestionId = '';
+  let toastText = '';
+  let toastTimer = null;
 
-  // ==================== 音效与语音 ====================
+  // 浏览器可用语音缓存
+  let cachedVoices = [];
+  function refreshVoices() {
+    try {
+      if (typeof window.speechSynthesis === 'undefined') return [];
+      const list = window.speechSynthesis.getVoices() || [];
+      if (list.length) cachedVoices = list;
+      return cachedVoices;
+    } catch (_e) {
+      return [];
+    }
+  }
+  refreshVoices();
+  if (typeof window.speechSynthesis !== 'undefined' && typeof window.speechSynthesis.addEventListener === 'function') {
+    window.speechSynthesis.addEventListener('voiceschanged', () => {
+      refreshVoices();
+      if (audioModalOpen) render();
+    });
+  }
+
+  // ==================== 智能语音优选系统 ====================
+  const ZH_PREFERRED = [
+    /xiaoxiao/i, /xiaoyi/i, /yunxi/i, /xiaobei/i, /yunyang/i,
+    /ting[\s-]?ting/i, /mei[\s-]?jia/i, /google\s*普通话/i, /neural/i, /natural/i,
+    /online/i, /sin[\s-]?ji/i, /yu[\s-]?shu/i,
+  ];
+  const EN_PREFERRED = [
+    /jenny/i, /aria/i, /ana/i, /ava/i, /zoe/i, /samantha/i,
+    /google\s*us\s*english/i, /neural/i, /natural/i, /online/i, /allison/i, /karen/i,
+  ];
+
+  function scoreVoice(v, isZh) {
+    const lang = (v.lang || '').toLowerCase();
+    const name = v.name || '';
+    let score = 0;
+    if (isZh) {
+      if (lang === 'zh-cn' || lang === 'zh_cn') score += 40;
+      else if (lang.startsWith('zh-hans') || lang.startsWith('cmn')) score += 35;
+      else if (lang.startsWith('zh')) score += 18;
+      else return -1;
+      ZH_PREFERRED.forEach((re, i) => {
+        if (re.test(name)) score += (ZH_PREFERRED.length - i) * 6;
+      });
+    } else {
+      if (lang === 'en-us' || lang === 'en_us') score += 40;
+      else if (lang.startsWith('en-gb') || lang.startsWith('en-au')) score += 26;
+      else if (lang.startsWith('en')) score += 15;
+      else return -1;
+      EN_PREFERRED.forEach((re, i) => {
+        if (re.test(name)) score += (EN_PREFERRED.length - i) * 6;
+      });
+    }
+    if (/espeak|festival|compact/i.test(name)) score -= 35;
+    if (v.localService === false) score += 6;
+    return score;
+  }
+
+  function rankVoices(isZh) {
+    return refreshVoices()
+      .map((v) => ({ voice: v, score: scoreVoice(v, isZh) }))
+      .filter((x) => x.score >= 0)
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.voice);
+  }
+
+  function pickVoice(lang, settings) {
+    const isZh = (lang || 'zh-CN').toLowerCase().startsWith('zh');
+    const wantedURI = isZh ? settings.zhVoiceURI : settings.enVoiceURI;
+    const all = refreshVoices();
+    if (wantedURI) {
+      const exact = all.find((v) => v.voiceURI === wantedURI);
+      if (exact) return exact;
+    }
+    const ranked = rankVoices(isZh);
+    return ranked[0] || null;
+  }
+
+  function getSpeedRate(speed, isZh) {
+    if (speed === 'slow') return isZh ? 0.8 : 0.74;
+    if (speed === 'brisk') return isZh ? 1.14 : 1.04;
+    return isZh ? 0.98 : 0.9;
+  }
+
+  function speak(text, lang, force) {
+    const p = engine.getState().progress;
+    const a = p.audioSettings || {};
+    if (!text) return;
+    if (!force && (!p.speechOn || a.speechOn === false)) return;
+    if (typeof window.speechSynthesis === 'undefined') return;
+    try {
+      window.speechSynthesis.cancel();
+      const isZh = (lang || 'zh-CN').toLowerCase().startsWith('zh');
+      const u = new SpeechSynthesisUtterance(text);
+      const voice = pickVoice(lang, a);
+      if (voice) {
+        u.voice = voice;
+        u.lang = voice.lang || (isZh ? 'zh-CN' : 'en-US');
+      } else {
+        u.lang = isZh ? 'zh-CN' : 'en-US';
+      }
+      u.rate = getSpeedRate(a.speed || 'normal', isZh);
+      u.pitch = isZh ? 1.08 : 1.05;
+      window.speechSynthesis.speak(u);
+    } catch (_e) {}
+  }
+
+  // ==================== 升级版 Web Audio 合成音效 + 可选轻快 BGM ====================
   let audioCtx = null;
-  function getAudio() {
-    if (!engine.getState().progress.soundOn) return null;
+  let bgmTimer = null;
+  let bgmStep = 0;
+
+  function getAudio(ignoreMute) {
+    if (!ignoreMute && !engine.getState().progress.soundOn) return null;
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return null;
     if (!audioCtx) audioCtx = new Ctx();
     if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     return audioCtx;
   }
-  function playTone(freq, duration, type, delay, peak) {
+
+  function playTone(freq, duration, type, delay, peak, slideTo) {
     const ctx = getAudio();
     if (!ctx) return;
     const t0 = ctx.currentTime + (delay || 0);
@@ -2770,31 +5166,131 @@ html, body {
     const gain = ctx.createGain();
     osc.type = type || 'sine';
     osc.frequency.setValueAtTime(freq, t0);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + duration);
     gain.gain.setValueAtTime(0.0001, t0);
-    gain.gain.exponentialRampToValueAtTime(peak || 0.12, t0 + 0.02);
+    gain.gain.exponentialRampToValueAtTime(peak || 0.12, t0 + 0.015);
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start(t0);
-    osc.stop(t0 + duration + 0.03);
+    osc.stop(t0 + duration + 0.04);
   }
-  const sfxCorrect = () => { playTone(523.25, 0.16, 'triangle', 0, 0.14); playTone(659.25, 0.18, 'triangle', 0.09, 0.14); playTone(783.99, 0.28, 'sine', 0.18, 0.16); };
-  const sfxWrong = () => { playTone(300, 0.18, 'sine', 0, 0.1); playTone(255, 0.22, 'sine', 0.12, 0.09); };
-  const sfxTap = () => playTone(440, 0.07, 'sine', 0, 0.06);
-  const sfxFanfare = () => { playTone(523.25, 0.15, 'triangle', 0, 0.14); playTone(659.25, 0.15, 'triangle', 0.12, 0.14); playTone(783.99, 0.15, 'triangle', 0.24, 0.14); playTone(1046.5, 0.42, 'sine', 0.36, 0.16); };
 
-  function speak(text, lang) {
-    if (!text || !engine.getState().progress.speechOn) return;
-    if (typeof window.speechSynthesis === 'undefined') return;
-    try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = lang || 'zh-CN';
-      u.rate = lang === 'en-US' ? 0.85 : 0.92;
-      u.pitch = 1.05;
-      window.speechSynthesis.speak(u);
-    } catch (_e) {}
+  function playNoiseBurst(duration, freqCenter, delay, peak) {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const bufSize = Math.max(1, Math.floor(ctx.sampleRate * duration));
+    const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) ch[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(freqCenter || 1800, ctx.currentTime + (delay || 0));
+    filter.Q.setValueAtTime(2.2, ctx.currentTime + (delay || 0));
+    const gain = ctx.createGain();
+    const t0 = ctx.currentTime + (delay || 0);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.linearRampToValueAtTime(peak || 0.14, t0 + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    src.start(t0);
+    src.stop(t0 + duration + 0.02);
   }
+
+  // Bouncy pop
+  const sfxTap = () => playTone(520, 0.065, 'sine', 0, 0.075, 760);
+
+  // Escalating pentatonic chimes based on streak
+  const PENTA = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+  function sfxCorrect(streak) {
+    const idx = Math.min(PENTA.length - 3, Math.max(0, (streak || 1) - 1));
+    playTone(PENTA[idx], 0.14, 'triangle', 0, 0.13);
+    playTone(PENTA[idx + 1], 0.16, 'triangle', 0.07, 0.13);
+    playTone(PENTA[idx + 2], 0.28, 'sine', 0.14, 0.15);
+    if (streak >= 3) {
+      playTone(1318.5, 0.18, 'sine', 0.22, 0.11);
+      playTone(1567.98, 0.28, 'sine', 0.30, 0.1);
+    }
+  }
+
+  // Playful soft rubbery boing (never harsh!)
+  const sfxWrong = () => {
+    playTone(320, 0.18, 'sine', 0, 0.1, 210);
+    playTone(250, 0.22, 'triangle', 0.12, 0.08, 220);
+  };
+
+  // Victory fanfare
+  const sfxFanfare = () => {
+    playTone(523.25, 0.14, 'triangle', 0, 0.13);
+    playTone(659.25, 0.14, 'triangle', 0.1, 0.13);
+    playTone(783.99, 0.14, 'triangle', 0.2, 0.13);
+    playTone(1046.5, 0.45, 'sine', 0.3, 0.16);
+    playTone(1318.5, 0.35, 'sine', 0.38, 0.09);
+  };
+
+  // Pack-opening riser + foil rip + card flip + rarity sparkle burst
+  const sfxPackRiser = () => {
+    playTone(220, 0.55, 'triangle', 0, 0.09, 680);
+    playTone(440, 0.55, 'sine', 0.05, 0.05, 1120);
+  };
+  const sfxFoilRip = () => {
+    playNoiseBurst(0.22, 2400, 0, 0.16);
+    playNoiseBurst(0.14, 4200, 0.06, 0.1);
+    playTone(680, 0.12, 'triangle', 0.12, 0.08, 1200);
+  };
+  const sfxCardFlip = () => {
+    playNoiseBurst(0.08, 1400, 0, 0.07);
+    playTone(520, 0.1, 'sine', 0.02, 0.06, 860);
+  };
+  const sfxDuplicate = () => {
+    playTone(987.77, 0.1, 'sine', 0, 0.09);
+    playTone(1318.5, 0.16, 'sine', 0.08, 0.09);
+  };
+  function sfxReveal(rarity) {
+    if (rarity === 'UR') {
+      [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.5, 1567.98].forEach((f, i) => {
+        playTone(f, 0.36, i % 2 === 0 ? 'triangle' : 'sine', i * 0.065, 0.13);
+      });
+    } else if (rarity === 'SSR') {
+      [587.33, 739.99, 880, 1174.66, 1479.98].forEach((f, i) => {
+        playTone(f, 0.3, 'triangle', i * 0.07, 0.12);
+      });
+    } else if (rarity === 'SR') {
+      playTone(523.25, 0.16, 'triangle', 0, 0.11);
+      playTone(659.25, 0.18, 'triangle', 0.08, 0.11);
+      playTone(987.77, 0.28, 'sine', 0.16, 0.12);
+    } else {
+      playTone(659.25, 0.14, 'sine', 0, 0.09);
+      playTone(880, 0.2, 'sine', 0.09, 0.09);
+    }
+  }
+
+  // Gentle soft lo-fi/chiptune background beat (OFF by default)
+  const BGM_MELODY = [523.25, 0, 659.25, 587.33, 523.25, 0, 392.0, 0, 440.0, 0, 523.25, 659.25, 783.99, 0, 659.25, 0];
+  const BGM_BASS = [130.81, 0, 0, 0, 146.83, 0, 0, 0, 164.81, 0, 0, 0, 130.81, 0, 0, 0];
+  function syncBgm() {
+    const p = engine.getState().progress;
+    const shouldPlay = Boolean(p.audioSettings && p.audioSettings.bgmOn && p.soundOn && !document.hidden);
+    if (shouldPlay && !bgmTimer) {
+      bgmTimer = window.setInterval(() => {
+        const ctx = getAudio();
+        if (!ctx) return;
+        const note = BGM_MELODY[bgmStep % BGM_MELODY.length];
+        const bass = BGM_BASS[bgmStep % BGM_BASS.length];
+        if (note) playTone(note, 0.18, 'sine', 0, 0.022);
+        if (bass) playTone(bass, 0.34, 'triangle', 0, 0.028);
+        bgmStep += 1;
+      }, 280);
+    } else if (!shouldPlay && bgmTimer) {
+      window.clearInterval(bgmTimer);
+      bgmTimer = null;
+    }
+  }
+  document.addEventListener('visibilitychange', syncBgm);
 
   // ==================== 彩纸粒子 ====================
   const confettiCanvas = document.getElementById('confetti-canvas');
@@ -2809,15 +5305,25 @@ html, body {
   window.addEventListener('resize', resizeCanvas);
   resizeCanvas();
 
-  function launchConfetti(count) {
+  function launchConfetti(count, colorsOverride) {
     if (!confettiCtx) return;
-    const colors = ['#e5534b', '#f5a623', '#1e9e75', '#2c7be5', '#ec6fa9', '#ffe066'];
+    const colors = colorsOverride || ['#e5534b', '#f5a623', '#1e9e75', '#2c7be5', '#ec6fa9', '#ffe066'];
     const cx = window.innerWidth / 2;
-    const cy = Math.min(260, window.innerHeight * 0.35);
+    const cy = Math.min(280, window.innerHeight * 0.36);
     for (let i = 0; i < (count || 24); i++) {
       const a = Math.random() * Math.PI * 2;
-      const s = 3 + Math.random() * 6;
-      particles.push({ x: cx, y: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 3.5, size: 6 + Math.random() * 6, color: colors[i % colors.length], rot: Math.random() * 360, vr: (Math.random() - 0.5) * 12, life: 55 + Math.random() * 20 });
+      const s = 3 + Math.random() * 7;
+      particles.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(a) * s,
+        vy: Math.sin(a) * s - 3.8,
+        size: 6 + Math.random() * 6,
+        color: colors[i % colors.length],
+        rot: Math.random() * 360,
+        vr: (Math.random() - 0.5) * 14,
+        life: 58 + Math.random() * 22,
+      });
     }
     if (!animId) tickConfetti();
   }
@@ -2826,7 +5332,11 @@ html, body {
     confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
     particles = particles.filter((p) => p.life > 0);
     for (const p of particles) {
-      p.x += p.vx; p.y += p.vy; p.vy += 0.18; p.rot += p.vr; p.life -= 1;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.19;
+      p.rot += p.vr;
+      p.life -= 1;
       confettiCtx.save();
       confettiCtx.translate(p.x, p.y);
       confettiCtx.rotate((p.rot * Math.PI) / 180);
@@ -2838,7 +5348,7 @@ html, body {
     animId = particles.length > 0 ? window.requestAnimationFrame(tickConfetti) : null;
   }
 
-  // ==================== SVG 插画 ====================
+  // ==================== 原有教学 SVG 插画 ====================
   function svgMascot() {
     return `<svg viewBox="0 0 120 120" class="hero-mascot" aria-label="羊城小五羊">
       <circle cx="60" cy="60" r="54" fill="#fff7e6" stroke="#f0c078" stroke-width="4"/>
@@ -2955,7 +5465,6 @@ html, body {
   }
 
   function svgRoomPrep(scene) {
-    // 明确区分 in / on / under / behind，纯图形不写英文单词防剧透
     if (scene === 'in') {
       return `<svg viewBox="0 0 200 130" width="210" height="136" aria-label="in scene">
         <rect x="0" y="0" width="200" height="130" rx="14" fill="#eef4ff"/>
@@ -2982,7 +5491,6 @@ html, body {
         <text x="100" y="106" text-anchor="middle" font-size="30">⚽</text>
       </svg>`;
     }
-    // behind
     return `<svg viewBox="0 0 200 130" width="210" height="136" aria-label="behind scene">
       <rect x="0" y="0" width="200" height="130" rx="14" fill="#eef4ff"/>
       <text x="122" y="64" text-anchor="middle" font-size="34">🎒</text>
@@ -3003,9 +5511,23 @@ html, body {
   function badgeById(id) {
     return DATA.BALANCE.badges.find((b) => b.id === id);
   }
-
   function unitById(id) {
     return DATA.UNITS.find((u) => u.id === id);
+  }
+  function cardById(id) {
+    return DATA.CARDS.find((c) => c.id === id);
+  }
+  function seriesById(id) {
+    return DATA.CARD_SERIES.find((s) => s.id === id);
+  }
+  function semById(id) {
+    return DATA.SEMESTERS.find((s) => s.id === id);
+  }
+  function subjById(id) {
+    return DATA.SUBJECTS.find((s) => s.id === id);
+  }
+  function ownedCardCount(progress) {
+    return DATA.CARDS.filter((c) => (progress.cards && progress.cards[c.id]) > 0).length;
   }
 
   function persist() {
@@ -3018,88 +5540,120 @@ html, body {
     return s;
   }
 
-  // ==================== 界面渲染 ====================
-  const appEl = document.getElementById('app');
+  function clearToast() {
+    toastText = '';
+    if (toastTimer) {
+      window.clearTimeout(toastTimer);
+      toastTimer = null;
+    }
+  }
 
+  function showToast(msg) {
+    toastText = msg;
+    if (toastTimer) window.clearTimeout(toastTimer);
+    render();
+    toastTimer = window.setTimeout(() => {
+      toastText = '';
+      toastTimer = null;
+      render();
+    }, 2600);
+  }
+
+  function sumStats(units, unitStats) {
+    let earned = 0;
+    let done = 0;
+    const maxStars = units.length * 3;
+    for (const u of units) {
+      const st = unitStats && unitStats[u.id];
+      if (st && st.stars > 0) {
+        earned += st.stars;
+        done += 1;
+      }
+    }
+    return { earned, done, total: units.length, maxStars };
+  }
+
+  // ==================== 顶部导航栏 ====================
   function renderTopBar(state) {
     const p = state.progress;
     const streak = state.run ? state.run.streak : 0;
+    const owned = ownedCardCount(p);
     return `
       <header class="topbar">
-        <div class="topbar-brand"><span>🌺</span><span>羊城小状元</span></div>
+        <button class="topbar-brand" data-action="nav-brand" title="回到年级选择">
+          <span>🌺</span><span>羊城小状元</span>
+        </button>
         <div class="topbar-stats">
+          <button class="pill coin-pill" data-action="open-album" title="打开奖品卡册与盲盒">
+            <span>🪙 ${p.coins}</span>
+            <span class="sep">|</span>
+            <span>🃏 ${owned}/${DATA.CARDS.length}</span>
+          </button>
           <span class="pill">⭐ ${p.totalStars}</span>
-          ${streak >= 2 ? `<span class="pill streak">🔥 ${streak} 连对</span>` : ''}
-          <button class="icon-btn" data-action="toggle-speech">${p.speechOn ? '🔊' : '🔇'}</button>
-          <button class="icon-btn" data-action="open-parent">👨‍👩‍👧 家长</button>
-          ${state.phase === 'playing' ? `<button class="icon-btn" data-action="pause">⏸ 暂停</button>` : ''}
+          ${streak >= 2 ? `<span class="pill streak">🔥 ${streak}</span>` : ''}
+          <button class="icon-btn" data-action="open-audio" title="配音与音效设置" aria-label="配音与音效设置">🎧</button>
+          <button class="icon-btn" data-action="open-parent" title="家长看板" aria-label="家长看板">👨‍👩‍👧</button>
+          ${state.phase === 'playing' ? `<button class="icon-btn" data-action="pause" aria-label="暂停">⏸</button>` : ''}
         </div>
       </header>
     `;
   }
 
-  function renderHome(state) {
+  function renderResumeBanner() {
+    if (!pendingResumeSnapshot) return '';
+    const ar = pendingResumeSnapshot.activeRun;
+    const title = ar.unitId ? ((unitById(ar.unitId) || {}).title || '') : (MODE_META[ar.mode] ? MODE_META[ar.mode].name : '');
+    return `<div class="resume-banner">
+      <div>
+        <strong>还有一局「${esc(title)}」没做完</strong>
+        <div style="font-size:12px;color:#8a5600;">第 ${ar.index + 1} / ${ar.deck.length} 题</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-primary btn-sm" data-action="resume-saved">继续闯关</button>
+        <button class="btn-secondary btn-sm" data-action="discard-saved">重开</button>
+      </div>
+    </div>`;
+  }
+
+  // ==================== Step 1: 年级选择（Landing Screen） ====================
+  function renderGradeStep(state) {
     const p = state.progress;
-    const sem = p.semester || '1A';
-    const diff = p.difficulty;
-    const semLabel = sem === '1A' ? '一年级上册' : sem === '1B' ? '一年级下册' : '上下册全部';
+    const g1Units = engine.getUnitsFor(1, 'all', 'all');
+    const g1Stat = sumStats(g1Units, p.unitStats);
+    const lastSem = semById(p.semester) || DATA.SEMESTERS[0];
+    const lastSubj = subjById(p.subject) || DATA.SUBJECTS[0];
 
-    const resumeHtml = pendingResumeSnapshot
-      ? `<div class="resume-banner">
-          <div>
-            <strong>还有一局「${pendingResumeSnapshot.activeRun.unitId ? esc((unitById(pendingResumeSnapshot.activeRun.unitId) || {}).title || '') : MODE_META[pendingResumeSnapshot.activeRun.mode].name}」没做完</strong>
-            <div style="font-size:12px;color:#8a5600;">第 ${pendingResumeSnapshot.activeRun.index + 1} / ${pendingResumeSnapshot.activeRun.deck.length} 题</div>
-          </div>
-          <div style="display:flex;gap:8px;">
-            <button class="btn-primary" style="min-height:42px;padding:8px 16px;font-size:14px;" data-action="resume-saved">继续闯关</button>
-            <button class="btn-secondary" style="min-height:42px;padding:8px 12px;font-size:13px;" data-action="discard-saved">重开</button>
-          </div>
-        </div>`
-      : '';
-
-    const diffButtons = Object.entries(DATA.BALANCE.difficulties)
-      .map(([key, cfg]) => `
-        <button class="diff-btn ${diff === key ? 'active' : ''}" data-action="set-diff" data-diff="${key}">
-          <span class="diff-name">${esc(cfg.label)}</span>
-          <span class="diff-desc">${cfg.roundLength} 题</span>
-        </button>`)
-      .join('');
-
-    const modeCards = ['mix', 'cn', 'math', 'en']
-      .map((m) => {
-        const meta = MODE_META[m];
+    const gradeCards = DATA.GRADES.map((g) => {
+      if (g.unlocked) {
         return `
-          <button class="mode-card ${m}" data-action="start-mode" data-mode="${m}">
-            <div class="mode-head"><span>${meta.icon}</span><span style="font-size:13px;">${esc(semLabel)} ➜</span></div>
-            <div class="mode-title">${esc(meta.name)}</div>
-            <div class="mode-sub">${esc(meta.sub)}</div>
-          </button>`;
-      })
-      .join('');
-
-    // 单元地图
-    const filteredUnits = DATA.UNITS.filter((u) => {
-      const okSem = sem === 'all' ? true : u.semester === sem;
-      const okSubj = unitFilter === 'all' ? true : u.subject === unitFilter;
-      return okSem && okSubj;
-    });
-
-    const unitCardsHtml = filteredUnits
-      .map((u) => {
-        const st = p.unitStats && p.unitStats[u.id];
-        const stars = st ? st.stars : 0;
-        const semBadge = u.semester === '1A' ? '上' : '下';
-        return `
-          <button class="unit-card ${u.subject}" data-action="start-unit" data-unit="${u.id}">
-            <div class="unit-top">
-              <span class="unit-code">${semBadge}册 · ${esc(u.code)}</span>
-              <span class="unit-stars">${starsText(stars)}</span>
+          <button class="grade-card unlocked" data-action="pick-grade" data-grade="${g.id}">
+            <div class="grade-top">
+              <span class="grade-icon">${g.icon}</span>
+              <span class="grade-status live">已开启</span>
             </div>
-            <div class="unit-title"><span>${u.icon}</span><span>${esc(u.title)}</span></div>
-            <div class="unit-desc">${esc(u.desc)}</div>
+            <div class="grade-title">${esc(g.label)}</div>
+            <div class="grade-sub">${esc(g.sub)}</div>
+            <div class="grade-progress">
+              <span>✨ 已点亮 ${g1Stat.done}/${g1Stat.total} 单元</span>
+              <span>⭐ ${g1Stat.earned}/${g1Stat.maxStars}</span>
+            </div>
+            <div class="grade-cta">进入学习 ➜</div>
           </button>`;
-      })
-      .join('');
+      }
+      return `
+        <button class="grade-card locked" data-action="locked-grade" data-label="${esc(g.label)}" aria-disabled="true">
+          <div class="grade-top">
+            <span class="grade-icon">${g.icon}</span>
+            <span class="grade-status soon">即将上线</span>
+          </div>
+          <div class="grade-title">${esc(g.label)}</div>
+          <div class="grade-sub">新教材闯关制作中</div>
+        </button>`;
+    }).join('');
+
+    const quickResume = (p.unitStats && Object.keys(p.unitStats).length > 0) || p.totalAnswered > 0
+      ? `<button class="shortcut-pill" data-action="jump-last">回到上次：一年级 · ${esc(lastSem.short)} · ${lastSubj.icon} ${esc(lastSubj.name)} ➜</button>`
+      : '';
 
     const badgesHtml = DATA.BALANCE.badges
       .map((b) => `<div class="badge-item ${p.badges.includes(b.id) ? 'unlocked' : 'locked'}" title="${esc(b.desc)}"><span class="badge-icon">${b.icon}</span><span class="badge-name">${esc(b.name)}</span></div>`)
@@ -3110,32 +5664,32 @@ html, body {
       <section class="hero">
         ${svgMascot()}
         <div class="hero-copy">
-          <h1>早茶闯关记 v2</h1>
-          <p>按 2024–2026 广州一年级新教材逐单元闯关，集齐 12 枚徽章！</p>
+          <h1>早茶闯关记 v3</h1>
+          <p>广州小学新教材逐单元闯关，答对赢闯关币抽原创盲盒卡！</p>
           <div class="curriculum-tags">
             <span class="tag-chip">📕 新统编版语文</span>
             <span class="tag-chip">📗 新人教版数学</span>
             <span class="tag-chip">📘 广州版英语口语</span>
           </div>
+          ${quickResume}
         </div>
       </section>
-      ${resumeHtml}
-      <div class="semester-tabs">
-        <button class="sem-btn ${sem === '1A' ? 'active' : ''}" data-action="set-sem" data-sem="1A">📘 一年级上册</button>
-        <button class="sem-btn ${sem === '1B' ? 'active' : ''}" data-action="set-sem" data-sem="1B">📙 一年级下册</button>
-        <button class="sem-btn ${sem === 'all' ? 'active' : ''}" data-action="set-sem" data-sem="all">🌟 上下册全部</button>
+      ${renderResumeBanner()}
+      <div class="step-heading">
+        <span class="step-badge">第 1 步</span>
+        <h2>选择年级</h2>
       </div>
-      <div class="diff-row">${diffButtons}</div>
-      <div class="section-label">随机综合闯关（${esc(semLabel)}）</div>
-      <div class="mode-grid">${modeCards}</div>
-      <div class="section-label" style="margin-top:16px;">🗺️ 按教材单元逐关挑战（${filteredUnits.length} 个单元）</div>
-      <div class="subj-tabs">
-        <button class="subj-tab ${unitFilter === 'all' ? 'active' : ''}" data-action="filter-unit" data-subj="all">全部学科</button>
-        <button class="subj-tab ${unitFilter === 'cn' ? 'active' : ''}" data-action="filter-unit" data-subj="cn">🥟 语文</button>
-        <button class="subj-tab ${unitFilter === 'math' ? 'active' : ''}" data-action="filter-unit" data-subj="math">🚂 数学</button>
-        <button class="subj-tab ${unitFilter === 'en' ? 'active' : ''}" data-action="filter-unit" data-subj="en">🎈 英语</button>
-      </div>
-      <div class="unit-grid">${unitCardsHtml}</div>
+      <div class="grade-grid">${gradeCards}</div>
+      <section class="promo-strip" data-action="open-gacha">
+        <div class="promo-left">
+          <span class="promo-icons">🥚⚡🛰️</span>
+          <div>
+            <strong>盲盒奖品卡册（${ownedCardCount(p)}/${DATA.CARDS.length}）</strong>
+            <div class="promo-sub">当前拥有 <b>${p.coins}</b> 闯关币 · 50 币抽 1 包，200 币五连必出 SR+！</div>
+          </div>
+        </div>
+        <span class="promo-btn">${p.coins >= DATA.BALANCE.economy.singlePackCost ? '去抽盲盒 ➜' : '逛逛卡册 ➜'}</span>
+      </section>
       <section class="mini-badges">
         <div class="section-label" style="margin:0 0 10px;">🏅 我的羊城小徽章（${p.badges.length} / ${DATA.BALANCE.badges.length}）</div>
         <div class="badge-grid">${badgesHtml}</div>
@@ -3143,10 +5697,194 @@ html, body {
     `;
   }
 
+  // ==================== Step 2: 学期选择 ====================
+  function renderSemesterStep(state) {
+    const p = state.progress;
+    const semCards = DATA.SEMESTERS.map((s) => {
+      const units = engine.getUnitsFor(1, s.id, 'all');
+      const st = sumStats(units, p.unitStats);
+      const pct = st.total ? Math.round((st.done / st.total) * 100) : 0;
+      const isLast = p.semester === s.id;
+      return `
+        <button class="big-choice-card sem-${s.id} ${isLast ? 'remembered' : ''}" data-action="pick-sem" data-sem="${s.id}">
+          <div class="choice-top">
+            <span class="choice-icon">${s.icon}</span>
+            <span class="choice-pill">${st.total} 个单元</span>
+          </div>
+          <div class="choice-title">${esc(s.label)}</div>
+          <div class="choice-desc">${esc(s.desc)}</div>
+          <div class="choice-bar"><div class="choice-bar-fill" style="width:${pct}%"></div></div>
+          <div class="choice-foot">
+            <span>已点亮 ${st.done}/${st.total} 单元</span>
+            <span>⭐ ${st.earned}/${st.maxStars}</span>
+          </div>
+          <div class="choice-cta">选择学期 ➜</div>
+        </button>`;
+    }).join('');
+
+    return `
+      ${renderTopBar(state)}
+      <nav class="breadcrumb" aria-label="课程路径">
+        <button class="crumb-btn" data-action="nav-to" data-step="grade">🏠 年级</button>
+        <span class="crumb-sep">›</span>
+        <span class="crumb-cur">一年级</span>
+      </nav>
+      <div class="step-heading">
+        <span class="step-badge">第 2 步</span>
+        <h2>选择上 / 下学期</h2>
+      </div>
+      <div class="semester-grid">${semCards}</div>
+      <div class="step-hint-card">
+        <span>💡 小提示：</span>
+        <span>两个学期都包含 <b>语文</b>、<b>数学</b>、<b>英语</b> 三个独立科目；下册还收录了人民币欢乐购物街和房间方位捉迷藏哦！</span>
+      </div>
+    `;
+  }
+
+  // ==================== Step 3: 独立科目选择（严格分科） ====================
+  function renderSubjectStep(state) {
+    const p = state.progress;
+    const sem = semById(p.semester) || DATA.SEMESTERS[0];
+
+    const subjCards = DATA.SUBJECTS.map((sub) => {
+      const units = engine.getUnitsFor(1, sem.id, sub.id);
+      const st = sumStats(units, p.unitStats);
+      const pct = st.total ? Math.round((st.done / st.total) * 100) : 0;
+      const extraCount = units.filter((u) => u.isExtra).length;
+      const note =
+        sub.id === 'en' && sem.id === '1B'
+          ? '已核实核心 U3–U6（U1–U2 待补）'
+          : extraCount > 0
+            ? `含 ${extraCount} 个趣味拓展单元`
+            : `${st.total} 个教材同步单元`;
+
+      return `
+        <button class="subject-card theme-${sub.theme}" data-action="pick-subj" data-subj="${sub.id}">
+          <div class="subj-card-head">
+            <span class="subj-card-icon">${sub.icon}</span>
+            <span class="subj-version">${esc(sub.textbook)}</span>
+          </div>
+          <div class="subj-card-name">${esc(sub.name)}</div>
+          <div class="subj-card-tagline">${esc(sub.tagline)}</div>
+          <div class="subj-card-note">${esc(note)}</div>
+          <div class="choice-bar"><div class="choice-bar-fill" style="width:${pct}%"></div></div>
+          <div class="choice-foot">
+            <span>已点亮 ${st.done}/${st.total}</span>
+            <span>⭐ ${st.earned}/${st.maxStars}</span>
+          </div>
+          <div class="subj-card-cta">进入${esc(sub.name)}单元 ➜</div>
+        </button>`;
+    }).join('');
+
+    return `
+      ${renderTopBar(state)}
+      <nav class="breadcrumb" aria-label="课程路径">
+        <button class="crumb-btn" data-action="nav-to" data-step="grade">🏠 年级</button>
+        <span class="crumb-sep">›</span>
+        <button class="crumb-btn" data-action="nav-to" data-step="semester">一年级</button>
+        <span class="crumb-sep">›</span>
+        <span class="crumb-cur">${esc(sem.short)}</span>
+      </nav>
+      <div class="step-heading">
+        <span class="step-badge">第 3 步</span>
+        <h2>选择独立科目（${esc(sem.label)}）</h2>
+      </div>
+      <div class="subject-grid">${subjCards}</div>
+      <div class="mix-strip">
+        <div>
+          <strong>🐐 想来一局跨学科热身？</strong>
+          <div style="font-size:12px;color:var(--gz-sub);">${esc(sem.short)}语数英随机轮流上桌，不含拓展钟表</div>
+        </div>
+        <button class="btn-secondary btn-sm" data-action="start-mode" data-mode="mix">全科随机挑战</button>
+      </div>
+    `;
+  }
+
+  // ==================== Step 4: 专属单元列表（严格单一科目） ====================
+  function renderUnitsStep(state) {
+    const p = state.progress;
+    const sem = semById(p.semester) || DATA.SEMESTERS[0];
+    const subj = subjById(p.subject) || DATA.SUBJECTS[0];
+    const units = engine.getUnitsFor(1, sem.id, subj.id);
+    const st = sumStats(units, p.unitStats);
+    const diff = p.difficulty;
+
+    const semSwitch = DATA.SEMESTERS.map(
+      (s) => `<button class="quick-pill ${sem.id === s.id ? 'active' : ''}" data-action="switch-sem" data-sem="${s.id}">${s.icon} ${esc(s.short)}</button>`
+    ).join('');
+    const subjSwitch = DATA.SUBJECTS.map(
+      (s) => `<button class="quick-pill subj-${s.id} ${subj.id === s.id ? 'active' : ''}" data-action="switch-subj" data-subj="${s.id}">${s.icon} ${esc(s.name)}</button>`
+    ).join('');
+
+    const diffButtons = Object.entries(DATA.BALANCE.difficulties)
+      .map(([key, cfg]) => `
+        <button class="diff-btn ${diff === key ? 'active' : ''}" data-action="set-diff" data-diff="${key}">
+          <span class="diff-name">${esc(cfg.label)}</span>
+          <span class="diff-desc">${cfg.roundLength} 题</span>
+        </button>`)
+      .join('');
+
+    const unitCardsHtml = units.map((u) => {
+      const us = p.unitStats && p.unitStats[u.id];
+      const stars = us ? us.stars : 0;
+      const isCleared = stars >= 1;
+      return `
+        <button class="unit-card ${u.subject} ${u.isExtra ? 'extra' : ''} ${isCleared ? 'cleared' : ''}" data-action="start-unit" data-unit="${u.id}">
+          <div class="unit-top">
+            <span class="unit-code-group">
+              <span class="unit-code">${esc(u.code)}</span>
+              ${u.isExtra ? `<span class="extra-badge">拓展</span>` : ''}
+            </span>
+            <span class="unit-stars">${starsText(stars)}</span>
+          </div>
+          <div class="unit-title"><span>${u.icon}</span><span>${esc(u.title)}</span></div>
+          <div class="unit-desc">${esc(u.desc)}</div>
+          <div class="unit-foot">
+            <span>${isCleared ? `最佳 ${us.bestAccuracy}%` : '首次通关 +40 币'}</span>
+            <span class="unit-go">开始 ➜</span>
+          </div>
+        </button>`;
+    }).join('');
+
+    const enNotice = subj.id === 'en' && sem.id === '1B'
+      ? `<div class="step-hint-card" style="margin-top:12px;"><span>📝 说明：</span><span>广州出版社《英语口语》下册 Unit 1–2 公开目录暂未核实到精确标题，未作编造；当前收录已核实核心单元 U3–U6。</span></div>`
+      : '';
+
+    return `
+      ${renderTopBar(state)}
+      <nav class="breadcrumb" aria-label="课程路径">
+        <button class="crumb-btn" data-action="nav-to" data-step="grade">🏠 年级</button>
+        <span class="crumb-sep">›</span>
+        <button class="crumb-btn" data-action="nav-to" data-step="semester">一年级</button>
+        <span class="crumb-sep">›</span>
+        <button class="crumb-btn" data-action="nav-to" data-step="subject">${esc(sem.short)}</button>
+        <span class="crumb-sep">›</span>
+        <span class="crumb-cur">${subj.icon} ${esc(subj.name)}</span>
+      </nav>
+      <section class="unit-hero theme-${subj.theme}">
+        <div class="unit-hero-main">
+          <span class="unit-hero-icon">${subj.icon}</span>
+          <div>
+            <div class="unit-hero-version">${esc(subj.textbook)} · 一年级${esc(sem.label)}</div>
+            <h2>${esc(subj.name)}专属单元（${st.done}/${st.total} 已点亮）</h2>
+          </div>
+        </div>
+        <button class="btn-primary btn-sm" data-action="start-mode" data-mode="${subj.id}">本学科随机闯关</button>
+      </section>
+      <div class="quick-switch-bar">
+        <div class="quick-group">${subjSwitch}</div>
+        <div class="quick-group">${semSwitch}</div>
+      </div>
+      <div class="diff-row">${diffButtons}</div>
+      <div class="unit-grid">${unitCardsHtml}</div>
+      ${enNotice}
+    `;
+  }
+
+  // ==================== 数学/英语互动视觉 ====================
   function renderMathVisual(q) {
     const v = q.visual;
     if (!v) return '';
-
     if (v.type === 'tenframe') {
       const cap = v.target === 5 ? 5 : 10;
       let slots = '';
@@ -3157,7 +5895,6 @@ html, body {
       }
       return `<div class="tenframe-area"><div class="steamer ${v.a + v.b === cap ? 'full-ten' : ''}">${slots}</div></div>`;
     }
-
     if (v.type === 'make10') {
       const moved = Math.min(make10Moved, v.need);
       const isFull = v.a + moved === 10;
@@ -3173,19 +5910,14 @@ html, body {
       const note = isFull ? `✨ 蒸笼凑满 10 啦！右边剩 ${left}，10 + ${left}！` : `👆 点右边🍓放进蒸笼凑满 10（还差 ${v.need - moved} 个）`;
       return `<div class="tenframe-area"><div class="tenframe-row"><div class="steamer ${isFull ? 'full-ten' : ''}">${slots}</div>${left > 0 ? `<div class="dot-pile">${pile}</div>` : ''}</div><div class="helper-note">${note}</div></div>`;
     }
-
     if (v.type === 'takeaway') {
       let dots = '';
-      for (let i = 0; i < v.a; i++) {
-        dots += `<span class="tap-dot ${i >= v.a - v.b ? 'dim' : ''}" style="cursor:default;">🥟</span>`;
-      }
+      for (let i = 0; i < v.a; i++) dots += `<span class="tap-dot ${i >= v.a - v.b ? 'dim' : ''}" style="cursor:default;">🥟</span>`;
       return `<div class="dot-pile" style="max-width:340px;">${dots}</div>`;
     }
-
     if (v.type === 'compare') {
       return `<div class="compare-visual"><div class="compare-box">${v.left}</div>${svgCroc()}<div class="compare-box">${v.right}</div></div>`;
     }
-
     if (v.type === 'placevalue') {
       const tb = Array.from({ length: Math.min(9, v.tens) }, () => `<span class="bead tens"></span>`).join('');
       const ob = Array.from({ length: Math.min(9, v.ones) }, () => `<span class="bead ones"></span>`).join('');
@@ -3194,7 +5926,6 @@ html, body {
         <div class="abacus-col"><div class="abacus-rod">${ob}</div><span class="abacus-lbl">个位（${v.ones}）</span></div>
       </div>`;
     }
-
     if (v.type === 'column') {
       const t1 = Math.floor(v.a / 10), o1 = v.a % 10;
       const t2 = Math.floor(v.b / 10), o2 = v.b % 10;
@@ -3205,15 +5936,13 @@ html, body {
         <span></span><span>?</span><span>?</span>
       </div>`;
     }
-
     if (v.type === 'shop') {
       return `<div class="shop-stage">
         <div class="shop-tag"><div style="font-size:38px;">${v.item.emoji}</div><div style="font-size:14px;font-weight:900;">${esc(v.item.name)} · ${v.item.price}元</div></div>
-        <span style="font-size:22px;font-weight:900;">← 付款</span>
+        <span style="font-size:20px;font-weight:900;">← 付款</span>
         <div class="shop-bill">💴 ${v.pay} 元</div>
       </div>`;
     }
-
     if (v.type === 'position') return svgMathPosition(v.scene);
     if (v.type === 'room_prep') return svgRoomPrep(v.scene);
     if (v.type === 'clock') return svgClock(v.hour, v.minute);
@@ -3222,10 +5951,11 @@ html, body {
     return '';
   }
 
+  // ==================== 答题界面 ====================
   function renderPlaying(state) {
     const r = state.run;
     const q = r.currentQuestion;
-    if (!q) return renderHome(state);
+    if (!q) return renderHomeRouter(state);
     const pct = Math.min(100, Math.round((r.index / Math.max(1, r.total)) * 100));
     const fb = r.lastFeedback;
     const meta = r.unitId ? unitById(r.unitId) : null;
@@ -3274,7 +6004,7 @@ html, body {
       <section class="game-card subj-${q.subject}">
         <div class="progress-wrap">
           <div class="progress-meta">
-            <span>${esc(headerLabel)} · ${r.index + 1}/${r.total}</span>
+            <span class="progress-title">${esc(headerLabel)} · ${r.index + 1}/${r.total}</span>
             <span>本局 ⭐ ${r.starsEarned}</span>
           </div>
           <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
@@ -3292,11 +6022,21 @@ html, body {
     `;
   }
 
+  // ==================== 结算界面 ====================
   function renderSettled(state) {
     const r = state.run;
     const s = r.summary;
-    const unitStars = s.accuracy >= 100 ? 3 : s.accuracy >= 80 ? 2 : s.accuracy >= 60 ? 1 : 0;
-    const historyHtml = state.progress.history
+    const p = state.progress;
+    const unitStars = s.unitStars != null ? s.unitStars : (s.accuracy >= 100 ? 3 : s.accuracy >= 80 ? 2 : s.accuracy >= 60 ? 1 : 0);
+    const cb = s.coinBreakdown || { base: s.coinsEarned || 0, combo: 0, firstClear: 0 };
+    const packCost = DATA.BALANCE.economy.singlePackCost;
+    const canAfford = p.coins >= packCost;
+
+    const breakdownParts = [`基础 +${cb.base}`];
+    if (cb.combo > 0) breakdownParts.push(`连击 +${cb.combo}`);
+    if (cb.firstClear > 0) breakdownParts.push(`首通 +${cb.firstClear}`);
+
+    const historyHtml = p.history
       .map((h, i) => `
         <div class="history-row">
           <span>${i === 0 ? '🆕 ' : ''}${esc(h.unitLabel || (MODE_META[h.mode] ? MODE_META[h.mode].icon + ' ' + MODE_META[h.mode].name : h.mode))}</span>
@@ -3310,7 +6050,13 @@ html, body {
         <div style="font-size:48px;line-height:1.1;">${s.accuracy >= 85 ? '🏆' : '🎉'}</div>
         ${r.unitId ? `<div style="font-size:28px;margin-top:4px;">${starsText(unitStars)}</div>` : ''}
         <h2 style="margin:8px 0 4px;font-size:22px;color:var(--gz-kapok-dark);">${s.accuracy >= 90 ? '羊城小状元就是你！' : s.accuracy >= 70 ? '非常棒，再接再厉！' : '很努力啦，继续加油！'}</h2>
-        <div style="font-size:14px;color:var(--gz-sub);font-weight:600;">端上了 ${s.dimsumCount} 笼早茶点心！</div>
+        <div class="coin-reward-banner">
+          <div class="coin-reward-big">🪙 +${s.coinsEarned || 0} 闯关币</div>
+          <div class="coin-reward-sub">${breakdownParts.join(' · ')}（现有 ${p.coins} 币）</div>
+          ${canAfford
+            ? `<button class="btn-gacha-cta" data-action="open-gacha">🎁 去抽盲盒！（可开 ${Math.floor(p.coins / packCost)} 包）</button>`
+            : `<div class="coin-reward-hint">再攒 ${packCost - p.coins} 币就能抽一包盲盒啦！</div>`}
+        </div>
         <div class="summary-grid">
           <div class="stat-box"><span class="stat-val">${s.accuracy}%</span><span class="stat-lbl">正确率</span></div>
           <div class="stat-box"><span class="stat-val">+${s.starsEarned}</span><span class="stat-lbl">获得星星</span></div>
@@ -3324,10 +6070,276 @@ html, body {
         <div class="history-list">${historyHtml || '<div style="font-size:13px;color:var(--gz-sub);">暂无记录</div>'}</div>
         <div class="btn-row">
           <button class="btn-primary" data-action="replay" data-mode="${r.mode}" data-unit="${r.unitId || ''}">再来一局 🔁</button>
-          <button class="btn-secondary" data-action="go-home">回单元地图 🏠</button>
+          <button class="btn-secondary" data-action="go-units">回单元列表</button>
+          <button class="btn-secondary" data-action="go-home">回年级首页</button>
         </div>
       </section>
     `;
+  }
+
+  // ==================== 盲盒商店 & 卡册页面 ====================
+  function renderCollectibleCard(card, count, opts) {
+    const o = opts || {};
+    const rMeta = RARITY_META[card.rarity] || RARITY_META.R;
+    const isOwned = count > 0;
+    const holo = isOwned && (card.rarity === 'SR' || card.rarity === 'SSR' || card.rarity === 'UR');
+    return `
+      <div class="tgc-card rarity-${card.rarity} ${isOwned ? 'owned' : 'locked'} ${holo ? 'holo' : ''} ${o.compact ? 'compact' : ''}"
+           ${isOwned ? `data-action="inspect-card" data-card="${card.id}"` : ''}>
+        <div class="tgc-inner">
+          <div class="tgc-top">
+            <span class="rarity-pill r-${card.rarity}">${rMeta.label}</span>
+            ${isOwned && count > 1 ? `<span class="tgc-count">×${count}</span>` : ''}
+            ${o.isNew ? `<span class="new-badge">NEW</span>` : ''}
+          </div>
+          <div class="tgc-art">
+            ${isOwned ? CARDS_MOD.renderCardArt(card.id) : CARDS_MOD.renderLockedArt(card.rarity)}
+          </div>
+          <div class="tgc-name">${isOwned ? esc(card.name) : '???'}</div>
+          ${o.refund > 0 ? `<div class="dup-chip">重复转化 +${o.refund} 币</div>` : ''}
+        </div>
+      </div>`;
+  }
+
+  function renderPackOpeningStage() {
+    if (!packSession) return '';
+    const ser = seriesById(packSession.seriesId) || DATA.CARD_SERIES[0];
+    if (packSession.stage === 'sealed' || packSession.stage === 'ripping') {
+      return `
+        <div class="overlay-backdrop pack-backdrop">
+          <div class="pack-stage">
+            <div class="pack-stage-title">${ser.icon} ${esc(ser.name)}</div>
+            <button class="foil-pack ${packSession.stage === 'ripping' ? 'ripping' : 'shaking'}" style="background:${ser.packColor};" data-action="rip-pack">
+              <div class="foil-tear-line"></div>
+              <div class="foil-sheen"></div>
+              <div class="foil-icon">${ser.icon}</div>
+              <div class="foil-name">${esc(ser.short)}</div>
+              <div class="foil-sub">${packSession.result.drawCount === 5 ? '五连豪华包 · 保底 SR+' : '单抽盲盒包'}</div>
+              <div class="foil-hint">${packSession.stage === 'ripping' ? '✨ 正在撕开…' : '👆 点我撕开盲盒！'}</div>
+            </button>
+            <div class="pack-actions">
+              <button class="btn-secondary btn-sm" data-action="close-pack">先收起来</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // reveal stage
+    const results = packSession.result.results;
+    const allFlipped = packSession.flipped.every(Boolean);
+    const totalRefund = packSession.result.totalRefund;
+
+    const flipCardsHtml = results.map((res, idx) => {
+      const flipped = packSession.flipped[idx];
+      const rMeta = RARITY_META[res.rarity];
+      return `
+        <div class="flip-slot ${results.length === 1 ? 'single' : ''} ${flipped ? 'flipped' : ''}" data-action="flip-card" data-idx="${idx}">
+          <div class="flip-inner">
+            <div class="flip-back" style="background:${ser.packColor};">
+              <span class="flip-back-icon">${ser.icon}</span>
+              <span class="flip-back-txt">点我翻开</span>
+              <span class="rarity-pill r-${res.rarity}" style="margin-top:6px;">${rMeta.label} 光芒</span>
+            </div>
+            <div class="flip-front">
+              ${renderCollectibleCard(res.card, res.countAfter, { isNew: res.isNew, refund: res.refund })}
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+
+    return `
+      <div class="overlay-backdrop pack-backdrop">
+        <div class="pack-reveal-box">
+          <h2>🎉 ${esc(ser.name)} · 开箱惊喜</h2>
+          <div class="reveal-grid ${results.length === 1 ? 'single' : 'five'}">${flipCardsHtml}</div>
+          ${allFlipped && totalRefund > 0 ? `<div class="refund-summary">重复卡牌已自动转化为 <b>+${totalRefund} 闯关币</b>！</div>` : ''}
+          <div class="btn-row">
+            ${!allFlipped ? `<button class="btn-primary" data-action="flip-all">全部翻开 ✨</button>` : ''}
+            <button class="btn-primary" data-action="close-pack-to-album">看看我的卡册</button>
+            <button class="btn-secondary" data-action="close-pack">继续抽包</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderGachaPage(state) {
+    const p = state.progress;
+    const eco = DATA.BALANCE.economy;
+    const owned = ownedCardCount(p);
+
+    const seriesHtml = DATA.CARD_SERIES.map((ser) => {
+      const sCards = DATA.CARDS.filter((c) => c.series === ser.id);
+      const sOwned = sCards.filter((c) => (p.cards[c.id] || 0) > 0).length;
+      const can1 = p.coins >= eco.singlePackCost;
+      const can5 = p.coins >= eco.fivePackCost;
+      return `
+        <div class="pack-card">
+          <div class="pack-art" style="background:${ser.packColor};">
+            <div class="pack-art-sheen"></div>
+            <span class="pack-art-icon">${ser.icon}</span>
+            <span class="pack-art-badge">${sOwned}/${sCards.length}</span>
+          </div>
+          <div class="pack-info">
+            <div class="pack-title">${esc(ser.name)}</div>
+            <div class="pack-desc">${esc(ser.desc)}</div>
+            <div class="pack-odds">R 60% · SR 28% · SSR 9% · UR 3%</div>
+            <div class="pack-btns">
+              <button class="btn-draw-one ${can1 ? '' : 'disabled'}" data-action="draw-pack" data-series="${ser.id}" data-count="1" ${can1 ? '' : 'disabled'}>
+                单抽 🪙${eco.singlePackCost}
+              </button>
+              <button class="btn-draw-five ${can5 ? '' : 'disabled'}" data-action="draw-pack" data-series="${ser.id}" data-count="5" ${can5 ? '' : 'disabled'}>
+                五连 🪙${eco.fivePackCost} <span>必出SR+</span>
+              </button>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+
+    return `
+      ${renderTopBar(state)}
+      <div class="reward-nav">
+        <button class="btn-secondary btn-sm" data-action="close-overlay">← 返回学习</button>
+        <div class="reward-tabs">
+          <button class="rtab active" data-action="open-gacha">🎁 盲盒抽卡</button>
+          <button class="rtab" data-action="open-album">🃏 我的卡册 (${owned}/${DATA.CARDS.length})</button>
+        </div>
+      </div>
+      <section class="wallet-bar">
+        <div>
+          <div class="wallet-label">我的闯关币余额</div>
+          <div class="wallet-coins">🪙 ${p.coins}</div>
+        </div>
+        <div class="wallet-tips">
+          <span>3★ +60币 · 首通 +40币</span>
+          <span>重复自动返币：R+10 / SR+25 / SSR+60 / UR+120</span>
+        </div>
+      </section>
+      <div class="pack-list">${seriesHtml}</div>
+    `;
+  }
+
+  function renderAlbumPage(state) {
+    const p = state.progress;
+    const owned = ownedCardCount(p);
+    const filtered = DATA.CARDS.filter((c) => albumFilter === 'all' || c.series === albumFilter);
+
+    const tabs = [
+      { id: 'all', label: `全部 (${DATA.CARDS.length})` },
+      ...DATA.CARD_SERIES.map((s) => ({ id: s.id, label: `${s.icon} ${s.short}` })),
+    ].map((t) => `<button class="subj-tab ${albumFilter === t.id ? 'active' : ''}" data-action="filter-album" data-filter="${t.id}">${esc(t.label)}</button>`).join('');
+
+    const cardsHtml = filtered.map((c) => renderCollectibleCard(c, p.cards[c.id] || 0, { compact: true })).join('');
+
+    return `
+      ${renderTopBar(state)}
+      <div class="reward-nav">
+        <button class="btn-secondary btn-sm" data-action="close-overlay">← 返回学习</button>
+        <div class="reward-tabs">
+          <button class="rtab" data-action="open-gacha">🎁 盲盒抽卡</button>
+          <button class="rtab active" data-action="open-album">🃏 我的卡册 (${owned}/${DATA.CARDS.length})</button>
+        </div>
+      </div>
+      <div class="subj-tabs">${tabs}</div>
+      <div class="album-grid">${cardsHtml}</div>
+      <div class="step-hint-card" style="margin-top:12px;">
+        <span>✨ 图鉴小贴士：</span>
+        <span>点击已拥有的卡牌可以放大欣赏动态全息闪耀效果！</span>
+      </div>
+    `;
+  }
+
+  function renderInspectModal(state) {
+    if (!inspectCardId) return '';
+    const card = cardById(inspectCardId);
+    if (!card) return '';
+    const count = (state.progress.cards && state.progress.cards[card.id]) || 0;
+    const ser = seriesById(card.series);
+    const rMeta = RARITY_META[card.rarity];
+    return `
+      <div class="overlay-backdrop" data-action="close-inspect-bg">
+        <div class="inspect-modal rarity-${card.rarity}" id="inspect-card-stage">
+          <div class="inspect-glare" id="inspect-glare"></div>
+          <div class="inspect-top">
+            <span class="rarity-pill r-${card.rarity}">${rMeta.label} · ${rMeta.name}</span>
+            <span class="inspect-series">${ser ? ser.icon + ' ' + esc(ser.short) : ''}</span>
+          </div>
+          <div class="inspect-art">${CARDS_MOD.renderCardArt(card.id)}</div>
+          <h2 class="inspect-name">${esc(card.name)}</h2>
+          <div class="inspect-title">${esc(card.title)}</div>
+          <p class="inspect-flavor">${esc(card.flavor)}</p>
+          <div class="inspect-foot">
+            <span class="pill">已拥有 ×${count}</span>
+            <button class="btn-primary btn-sm" data-action="close-inspect">收好卡牌</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  // ==================== 弹窗：配音与音效设置 ====================
+  function renderAudioModal(state) {
+    const p = state.progress;
+    const a = p.audioSettings || {};
+    const zhVoices = rankVoices(true);
+    const enVoices = rankVoices(false);
+
+    const zhOptions = [
+      `<option value="" ${!a.zhVoiceURI ? 'selected' : ''}>✨ 智能优选中文（自动挑最好听）</option>`,
+      ...zhVoices.map((v) => `<option value="${esc(v.voiceURI)}" ${a.zhVoiceURI === v.voiceURI ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`),
+    ].join('');
+
+    const enOptions = [
+      `<option value="" ${!a.enVoiceURI ? 'selected' : ''}>✨ 智能优选英语（自动挑最好听）</option>`,
+      ...enVoices.map((v) => `<option value="${esc(v.voiceURI)}" ${a.enVoiceURI === v.voiceURI ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`),
+    ].join('');
+
+    const speedBtns = [
+      { id: 'slow', label: '慢速' },
+      { id: 'normal', label: '正常' },
+      { id: 'brisk', label: '轻快' },
+    ].map((sp) => `<button class="speed-btn ${a.speed === sp.id ? 'active' : ''}" data-action="set-speed" data-speed="${sp.id}">${sp.label}</button>`).join('');
+
+    return `<div class="overlay-backdrop" data-action="close-audio-bg"><div class="modal-box audio-modal">
+      <h2>🎧 配音与音效设置</h2>
+      <div class="audio-field">
+        <label>中文朗读音色（检测到 ${zhVoices.length} 个可用语音）</label>
+        <div class="voice-row">
+          <select id="sel-zh-voice" data-change="zh-voice">${zhOptions}</select>
+          <button class="icon-btn" data-action="test-zh-voice">▶ 试听</button>
+        </div>
+      </div>
+      <div class="audio-field">
+        <label>英语朗读音色（检测到 ${enVoices.length} 个可用语音）</label>
+        <div class="voice-row">
+          <select id="sel-en-voice" data-change="en-voice">${enOptions}</select>
+          <button class="icon-btn" data-action="test-en-voice">▶ 试听</button>
+        </div>
+      </div>
+      <div class="audio-field">
+        <label>朗读语速</label>
+        <div class="speed-group">${speedBtns}</div>
+      </div>
+      <div class="toggle-list">
+        <button class="toggle-row" data-action="toggle-sound">
+          <span>🔔 互动音效（弹出/连击/撕盲盒）</span>
+          <span class="switch ${p.soundOn ? 'on' : ''}">${p.soundOn ? '开' : '关'}</span>
+        </button>
+        <button class="toggle-row" data-action="toggle-speech">
+          <span>🗣️ 自动朗读题目与单词</span>
+          <span class="switch ${p.speechOn ? 'on' : ''}">${p.speechOn ? '开' : '关'}</span>
+        </button>
+        <button class="toggle-row" data-action="toggle-praise">
+          <span>🎉 答对语音夸奖与暖心鼓励</span>
+          <span class="switch ${a.praiseVoiceOn !== false ? 'on' : ''}">${a.praiseVoiceOn !== false ? '开' : '关'}</span>
+        </button>
+        <button class="toggle-row" data-action="toggle-bgm">
+          <span>🎵 轻快背景节奏（轻柔伴奏）</span>
+          <span class="switch ${a.bgmOn ? 'on' : ''}">${a.bgmOn ? '开' : '关'}</span>
+        </button>
+      </div>
+      <div class="btn-row" style="justify-content:flex-end;margin-top:14px;">
+        <button class="btn-primary btn-sm" data-action="close-audio">完成</button>
+      </div>
+    </div></div>`;
   }
 
   function renderPausedModal() {
@@ -3353,31 +6365,41 @@ html, body {
     const doneUnits = Object.values(p.unitStats || {}).filter((u) => u.stars >= 1).length;
 
     return `<div class="overlay-backdrop" data-action="close-parent-bg"><div class="modal-box">
-      <h2>👨‍👩‍👧 家长小看板（v2 新教材版）</h2>
+      <h2>👨‍👩‍👧 家长小看板（v3 新教材版）</h2>
       <div class="parent-stat-row"><span>今日答题</span><span>${p.today.correct} / ${p.today.answered} 题</span></div>
       <div class="parent-stat-row"><span>累计总星星</span><span>⭐ ${p.totalStars}（最高连对 ${p.bestStreak}）</span></div>
+      <div class="parent-stat-row"><span>闯关币 / 卡册</span><span>🪙 ${p.coins} · 🃏 ${ownedCardCount(p)}/${DATA.CARDS.length}</span></div>
       <div class="parent-stat-row"><span>已点亮单元</span><span>${doneUnits} / ${DATA.UNITS.length} 单元</span></div>
       <div class="parent-stat-row"><span>语文（新统编版）</span><span>${rate('cn')}</span></div>
       <div class="parent-stat-row"><span>数学（新人教版）</span><span>${rate('math')}</span></div>
       <div class="parent-stat-row"><span>英语（广州口语）</span><span>${rate('en')}</span></div>
       <div class="section-label" style="margin:12px 0 4px;">需要多鼓励的小知识点</div>
       <div style="margin-bottom:12px;">${weakHtml}</div>
-      <div style="font-size:12px;color:var(--gz-sub);margin-bottom:12px;">注：英语下册 U1–U2 公开目录暂未核实到原文，若孩子手头有课本拍目录即可补齐。</div>
+      <div style="font-size:12px;color:var(--gz-sub);margin-bottom:12px;">注：英语下册 U1–U2 公开目录暂未核实到原文，若孩子手头有课本拍目录即可补齐。二至六年级将在后续版本上线。</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
-        <button class="icon-btn" data-action="toggle-sound">${p.soundOn ? '🔔 音效：开' : '🔕 音效：关'}</button>
-        <button class="icon-btn" data-action="toggle-speech">${p.speechOn ? '🔊 朗读：开' : '🔇 朗读：关'}</button>
+        <button class="icon-btn" data-action="open-audio">🎧 配音与音效设置</button>
       </div>
       <div class="btn-row" style="justify-content:space-between;">
         <button class="btn-secondary" style="color:#b93822;border-color:#f0b5ab;" data-action="reset-all">清空全部进度</button>
-        <button class="btn-primary" style="min-height:44px;padding:8px 20px;font-size:15px;" data-action="close-parent">关闭</button>
+        <button class="btn-primary btn-sm" data-action="close-parent">关闭</button>
       </div>
     </div></div>`;
   }
 
+  function renderHomeRouter(state) {
+    if (navStep === 'semester') return renderSemesterStep(state);
+    if (navStep === 'subject') return renderSubjectStep(state);
+    if (navStep === 'units') return renderUnitsStep(state);
+    return renderGradeStep(state);
+  }
+
+  // ==================== 总渲染 ====================
+  const appEl = document.getElementById('app');
+
   function render() {
     const state = engine.getState();
     const curQ = state.run ? state.run.currentQuestion : null;
-    if (curQ && curQ.id !== lastQuestionId) {
+    if (!overlayPage && curQ && curQ.id !== lastQuestionId) {
       lastQuestionId = curQ.id;
       make10Moved = 0;
       if (state.phase === 'playing') speak(curQ.speakText, curQ.speakLang);
@@ -3385,47 +6407,122 @@ html, body {
     if (!curQ) lastQuestionId = '';
 
     let body = '';
-    if (state.phase === 'ready') body = renderHome(state);
+    if (overlayPage === 'gacha') body = renderGachaPage(state);
+    else if (overlayPage === 'album') body = renderAlbumPage(state);
+    else if (state.phase === 'ready') body = renderHomeRouter(state);
     else if (state.phase === 'playing' || state.phase === 'paused') body = renderPlaying(state);
     else if (state.phase === 'settled') body = renderSettled(state);
-    if (state.phase === 'paused') body += renderPausedModal();
+
+    if (state.phase === 'paused' && !overlayPage) body += renderPausedModal();
+    if (packSession) body += renderPackOpeningStage();
+    if (inspectCardId) body += renderInspectModal(state);
+    if (audioModalOpen) body += renderAudioModal(state);
     if (parentModalOpen) body += renderParentModal(state);
+    if (toastText) body += `<div class="toast-msg" role="status">${esc(toastText)}</div>`;
+
     appEl.innerHTML = body;
   }
 
+  function fireAnswerFeedback(fb) {
+    const a = engine.getState().progress.audioSettings || {};
+    if (fb.correct) {
+      sfxCorrect(fb.streak);
+      launchConfetti(fb.comboBonus ? 42 : 20);
+      if (a.praiseVoiceOn !== false) {
+        const isEn = /^[A-Za-z!\s]+$/.test(fb.praise);
+        speak(fb.praise, isEn ? 'en-US' : 'zh-CN');
+      }
+    } else {
+      sfxWrong();
+      if (a.praiseVoiceOn !== false) {
+        const isEn = /^[A-Za-z!\s'.]+$/.test(fb.praise);
+        speak(fb.praise, isEn ? 'en-US' : 'zh-CN');
+      }
+    }
+  }
+
   // ==================== 事件代理 ====================
+  appEl.addEventListener('change', (e) => {
+    const sel = e.target.closest('[data-change]');
+    if (!sel) return;
+    const type = sel.dataset.change;
+    if (type === 'zh-voice') {
+      engine.updateAudioSettings({ zhVoiceURI: sel.value });
+      persist();
+      speak('你好呀，我是羊城小状元！', 'zh-CN', true);
+    } else if (type === 'en-voice') {
+      engine.updateAudioSettings({ enVoiceURI: sel.value });
+      persist();
+      speak('Awesome! Super star!', 'en-US', true);
+    }
+  });
+
+  appEl.addEventListener('mousemove', (e) => {
+    const card = document.getElementById('inspect-card-stage');
+    const glare = document.getElementById('inspect-glare');
+    if (!card || !glare) return;
+    const rect = card.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width;
+    const y = (e.clientY - rect.top) / rect.height;
+    const rx = (0.5 - y) * 14;
+    const ry = (x - 0.5) * 14;
+    card.style.transform = `perspective(700px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
+    glare.style.background = `radial-gradient(circle at ${(x * 100).toFixed(0)}% ${(y * 100).toFixed(0)}%, rgba(255,255,255,0.45), transparent 60%)`;
+  });
+
   appEl.addEventListener('click', (e) => {
     const t = e.target.closest('[data-action]');
     if (!t) return;
     const action = t.dataset.action;
 
-    if (action === 'close-parent-bg') {
-      if (e.target === t) { parentModalOpen = false; render(); }
+    if (action === 'close-parent-bg') { if (e.target === t) { parentModalOpen = false; render(); } return; }
+    if (action === 'close-audio-bg') { if (e.target === t) { audioModalOpen = false; render(); } return; }
+    if (action === 'close-inspect-bg') { if (e.target === t) { inspectCardId = null; render(); } return; }
+
+    // 四级课程导航
+    if (action === 'nav-brand') {
+      sfxTap();
+      clearToast();
+      overlayPage = null;
+      const st = engine.getState();
+      if (st.phase === 'paused' && st.run) { pendingResumeSnapshot = engine.serialize(); writeSave(pendingResumeSnapshot); }
+      engine.goHome();
+      navStep = 'grade';
+      if (!pendingResumeSnapshot) persist();
+      render();
       return;
     }
-    if (action === 'set-sem') { sfxTap(); engine.setSemester(t.dataset.sem); persist(); render(); return; }
-    if (action === 'filter-unit') { sfxTap(); unitFilter = t.dataset.subj; render(); return; }
+    if (action === 'nav-to') { sfxTap(); clearToast(); navStep = t.dataset.step; render(); return; }
+    if (action === 'pick-grade') { sfxTap(); clearToast(); engine.setGrade(Number(t.dataset.grade)); navStep = 'semester'; persist(); render(); return; }
+    if (action === 'locked-grade') { sfxTap(); showToast(`「${t.dataset.label}」新教材正在火热制作中，先来一年级闯关攒盲盒吧！`); return; }
+    if (action === 'jump-last') { sfxTap(); clearToast(); navStep = 'units'; render(); return; }
+    if (action === 'pick-sem') { sfxTap(); clearToast(); engine.setSemester(t.dataset.sem); navStep = 'subject'; persist(); render(); return; }
+    if (action === 'pick-subj') { sfxTap(); clearToast(); engine.setSubject(t.dataset.subj); navStep = 'units'; persist(); render(); return; }
+    if (action === 'switch-sem') { sfxTap(); clearToast(); engine.setSemester(t.dataset.sem); persist(); render(); return; }
+    if (action === 'switch-subj') { sfxTap(); clearToast(); engine.setSubject(t.dataset.subj); persist(); render(); return; }
     if (action === 'set-diff') { sfxTap(); engine.setDifficulty(t.dataset.diff); persist(); render(); return; }
+
+    // 开局 / 答题
     if (action === 'start-mode') {
-      sfxTap(); pendingResumeSnapshot = null;
+      sfxTap(); pendingResumeSnapshot = null; overlayPage = null;
       const st = engine.getState();
       engine.startRun({ mode: t.dataset.mode, semester: st.progress.semester, difficulty: st.progress.difficulty });
       persist(); render(); return;
     }
     if (action === 'start-unit') {
-      sfxTap(); pendingResumeSnapshot = null;
+      sfxTap(); pendingResumeSnapshot = null; overlayPage = null;
       const st = engine.getState();
       engine.startRun({ unitId: t.dataset.unit, difficulty: st.progress.difficulty });
       persist(); render(); return;
     }
     if (action === 'replay') {
-      sfxTap(); pendingResumeSnapshot = null;
+      sfxTap(); pendingResumeSnapshot = null; overlayPage = null;
       const st = engine.getState();
       engine.startRun({ mode: t.dataset.mode, unitId: t.dataset.unit || null, semester: st.progress.semester, difficulty: st.progress.difficulty });
       persist(); render(); return;
     }
     if (action === 'resume-saved' && pendingResumeSnapshot) {
-      engine.restore(pendingResumeSnapshot); engine.resume(); pendingResumeSnapshot = null; sfxTap(); persist(); render(); return;
+      engine.restore(pendingResumeSnapshot); engine.resume(); pendingResumeSnapshot = null; overlayPage = null; sfxTap(); persist(); render(); return;
     }
     if (action === 'discard-saved') { pendingResumeSnapshot = null; sfxTap(); persist(); render(); return; }
     if (action === 'move-one') {
@@ -3440,8 +6537,7 @@ html, body {
     if (action === 'answer') {
       const res = engine.submitAnswer(t.dataset.value);
       if (res.ok) {
-        if (res.feedback.correct) { sfxCorrect(); launchConfetti(res.feedback.comboBonus ? 40 : 20); }
-        else sfxWrong();
+        fireAnswerFeedback(res.feedback);
         persist(); render();
       }
       return;
@@ -3449,12 +6545,12 @@ html, body {
     if (action === 'next') {
       sfxTap();
       const s = engine.nextQuestion();
-      if (s.phase === 'settled') { sfxFanfare(); launchConfetti(54); }
+      if (s.phase === 'settled') { sfxFanfare(); launchConfetti(58); }
       persist(); render(); return;
     }
     if (action === 'speak') {
       const q = engine.getState().run && engine.getState().run.currentQuestion;
-      if (q) speak(q.speakText, q.speakLang);
+      if (q) speak(q.speakText, q.speakLang, true);
       return;
     }
     if (action === 'pause') { engine.pause(); persist(); render(); return; }
@@ -3462,32 +6558,140 @@ html, body {
     if (action === 'go-home') {
       const st = engine.getState();
       if (st.phase === 'paused' && st.run) { pendingResumeSnapshot = engine.serialize(); writeSave(pendingResumeSnapshot); }
-      engine.goHome();
+      engine.goHome(); overlayPage = null; navStep = 'grade';
       if (!pendingResumeSnapshot) persist();
       render(); return;
     }
+    if (action === 'go-units') {
+      sfxTap(); engine.goHome(); overlayPage = null; navStep = 'units'; persist(); render(); return;
+    }
+
+    // 盲盒卡册
+    if (action === 'open-gacha') { sfxTap(); clearToast(); overlayPage = 'gacha'; render(); return; }
+    if (action === 'open-album') { sfxTap(); clearToast(); overlayPage = 'album'; render(); return; }
+    if (action === 'close-overlay') { sfxTap(); clearToast(); overlayPage = null; render(); return; }
+    if (action === 'filter-album') { sfxTap(); albumFilter = t.dataset.filter; render(); return; }
+    if (action === 'inspect-card') { sfxCardFlip(); inspectCardId = t.dataset.card; render(); return; }
+    if (action === 'close-inspect') { sfxTap(); inspectCardId = null; render(); return; }
+
+    if (action === 'draw-pack') {
+      const count = Number(t.dataset.count) === 5 ? 5 : 1;
+      const res = engine.drawPack(t.dataset.series, count);
+      if (!res.ok) {
+        showToast(`闯关币还差 ${res.needed || 0} 枚，再闯一关就能抽啦！`);
+        return;
+      }
+      sfxPackRiser();
+      packSession = {
+        seriesId: t.dataset.series,
+        stage: 'sealed',
+        result: res,
+        flipped: res.results.map(() => false),
+      };
+      persist();
+      render();
+      return;
+    }
+    if (action === 'rip-pack' && packSession && packSession.stage === 'sealed') {
+      packSession.stage = 'ripping';
+      sfxFoilRip();
+      render();
+      window.setTimeout(() => {
+        if (!packSession) return;
+        packSession.stage = 'reveal';
+        render();
+        // 单抽自动轻微高亮，让用户点翻开（或点全部翻开）
+      }, 420);
+      return;
+    }
+    if (action === 'flip-card' && packSession && packSession.stage === 'reveal') {
+      const idx = Number(t.dataset.idx);
+      if (packSession.flipped[idx]) {
+        inspectCardId = packSession.result.results[idx].card.id;
+        render();
+        return;
+      }
+      packSession.flipped[idx] = true;
+      const r = packSession.result.results[idx];
+      sfxCardFlip();
+      sfxReveal(r.rarity);
+      if (r.refund > 0) window.setTimeout(sfxDuplicate, 220);
+      if (r.rarity === 'UR') launchConfetti(70, ['#ff6b9d', '#ffd166', '#06d6a0', '#4cc9f0', '#c084fc']);
+      else if (r.rarity === 'SSR') launchConfetti(48, ['#fde047', '#f59e0b', '#fff', '#fb923c']);
+      else if (r.rarity === 'SR') launchConfetti(28, ['#a855f7', '#d8b4fe', '#fff', '#60a5fa']);
+      render();
+      return;
+    }
+    if (action === 'flip-all' && packSession && packSession.stage === 'reveal') {
+      let bestRank = 0;
+      const rank = { R: 1, SR: 2, SSR: 3, UR: 4 };
+      packSession.result.results.forEach((r, i) => {
+        packSession.flipped[i] = true;
+        if (rank[r.rarity] > bestRank) bestRank = rank[r.rarity];
+      });
+      const bestR = Object.keys(rank).find((k) => rank[k] === bestRank) || 'R';
+      sfxCardFlip();
+      sfxReveal(bestR);
+      if (packSession.result.totalRefund > 0) window.setTimeout(sfxDuplicate, 260);
+      if (bestR === 'UR') launchConfetti(72, ['#ff6b9d', '#ffd166', '#06d6a0', '#4cc9f0', '#c084fc']);
+      else if (bestR === 'SSR') launchConfetti(50, ['#fde047', '#f59e0b', '#fff']);
+      else if (bestR === 'SR') launchConfetti(30, ['#a855f7', '#d8b4fe', '#fff']);
+      render();
+      return;
+    }
+    if (action === 'close-pack') { sfxTap(); packSession = null; render(); return; }
+    if (action === 'close-pack-to-album') { sfxTap(); packSession = null; overlayPage = 'album'; render(); return; }
+
+    // 设置与家长面板
+    if (action === 'open-audio') { sfxTap(); refreshVoices(); parentModalOpen = false; audioModalOpen = true; render(); return; }
+    if (action === 'close-audio') { sfxTap(); audioModalOpen = false; render(); return; }
+    if (action === 'test-zh-voice') { speak('太厉害啦！欢迎来到羊城小状元！', 'zh-CN', true); return; }
+    if (action === 'test-en-voice') { speak('Hello! Super star! Awesome job!', 'en-US', true); return; }
+    if (action === 'set-speed') { sfxTap(); engine.updateAudioSettings({ speed: t.dataset.speed }); persist(); render(); return; }
+    if (action === 'toggle-sound') { engine.toggleSound(); syncBgm(); persist(); render(); return; }
+    if (action === 'toggle-speech') { engine.toggleSpeech(); persist(); render(); return; }
+    if (action === 'toggle-praise') {
+      const cur = engine.getState().progress.audioSettings.praiseVoiceOn !== false;
+      engine.updateAudioSettings({ praiseVoiceOn: !cur });
+      persist(); render(); return;
+    }
+    if (action === 'toggle-bgm') {
+      const cur = Boolean(engine.getState().progress.audioSettings.bgmOn);
+      engine.updateAudioSettings({ bgmOn: !cur });
+      syncBgm();
+      persist(); render(); return;
+    }
     if (action === 'open-parent') { parentModalOpen = true; render(); return; }
     if (action === 'close-parent') { parentModalOpen = false; render(); return; }
-    if (action === 'toggle-sound') { engine.toggleSound(); persist(); render(); return; }
-    if (action === 'toggle-speech') { engine.toggleSpeech(); persist(); render(); return; }
     if (action === 'reset-all') {
-      if (window.confirm('确定要清空所有星星、徽章和单元记录吗？')) {
-        pendingResumeSnapshot = null; engine.resetProgress(); parentModalOpen = false; persist(); render();
+      if (window.confirm('确定要清空所有星星、闯关币、卡册和单元记录吗？')) {
+        pendingResumeSnapshot = null;
+        packSession = null;
+        inspectCardId = null;
+        overlayPage = null;
+        navStep = 'grade';
+        engine.resetProgress();
+        syncBgm();
+        parentModalOpen = false;
+        persist();
+        render();
       }
     }
   });
 
   window.addEventListener('keydown', (e) => {
     const state = engine.getState();
+    if (inspectCardId) { if (e.key === 'Escape') { inspectCardId = null; render(); } return; }
+    if (audioModalOpen) { if (e.key === 'Escape') { audioModalOpen = false; render(); } return; }
     if (parentModalOpen) { if (e.key === 'Escape') { parentModalOpen = false; render(); } return; }
-    if (state.phase === 'paused') { if (e.key === 'Escape' || e.key.toLowerCase() === 'p') { engine.resume(); persist(); render(); } return; }
-    if (state.phase !== 'playing' || !state.run) return;
+    if (state.phase === 'paused' && !overlayPage) { if (e.key === 'Escape' || e.key.toLowerCase() === 'p') { engine.resume(); persist(); render(); } return; }
+    if (overlayPage || state.phase !== 'playing' || !state.run) return;
     if (e.key === 'Escape' || e.key.toLowerCase() === 'p') { engine.pause(); persist(); render(); return; }
-    if (e.key.toLowerCase() === 'r' && state.run.currentQuestion) { speak(state.run.currentQuestion.speakText, state.run.currentQuestion.speakLang); return; }
+    if (e.key.toLowerCase() === 'r' && state.run.currentQuestion) { speak(state.run.currentQuestion.speakText, state.run.currentQuestion.speakLang, true); return; }
     if (state.run.awaitingNext && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
       const s = engine.nextQuestion();
-      if (s.phase === 'settled') { sfxFanfare(); launchConfetti(54); }
+      if (s.phase === 'settled') { sfxFanfare(); launchConfetti(58); }
       persist(); render(); return;
     }
     const idx = ['1', '2', '3', '4'].indexOf(e.key);
@@ -3496,8 +6700,7 @@ html, body {
       if (opt) {
         const res = engine.submitAnswer(opt.value);
         if (res.ok) {
-          if (res.feedback.correct) { sfxCorrect(); launchConfetti(20); }
-          else sfxWrong();
+          fireAnswerFeedback(res.feedback);
           persist(); render();
         }
       }
@@ -3506,17 +6709,23 @@ html, body {
 
   window.__GA__ = {
     id: 'yangcheng-grade1-game',
-    version: '2.0.0',
-    title: '羊城小状元：早茶闯关记 v2',
+    version: '3.0.0',
+    title: '羊城小状元：早茶闯关记 v3',
     getState: () => engine.getState(),
+    getNav: () => ({ navStep, overlayPage, audioModalOpen, parentModalOpen, inspectCardId }),
+    setNav: (step) => { overlayPage = null; navStep = step; render(); },
     setSeed: (s) => engine.reseed(s),
-    startRun: (arg1, arg2) => { pendingResumeSnapshot = null; const st = engine.startRun(arg1, arg2); persist(); render(); return st; },
+    startRun: (arg1, arg2) => { pendingResumeSnapshot = null; overlayPage = null; const st = engine.startRun(arg1, arg2); persist(); render(); return st; },
     submitAnswer: (v) => { const r = engine.submitAnswer(v); persist(); render(); return r; },
     nextQuestion: () => { const st = engine.nextQuestion(); persist(); render(); return st; },
+    drawPack: (seriesId, count) => { const r = engine.drawPack(seriesId, count); persist(); render(); return r; },
+    openGacha: () => { overlayPage = 'gacha'; render(); },
+    openAlbum: () => { overlayPage = 'album'; render(); },
+    openAudio: () => { audioModalOpen = true; render(); },
     pause: () => { const st = engine.pause(); persist(); render(); return st; },
     resume: () => { const st = engine.resume(); persist(); render(); return st; },
-    goHome: () => { const st = engine.goHome(); persist(); render(); return st; },
-    resetProgress: () => { pendingResumeSnapshot = null; const st = engine.resetProgress(); persist(); render(); return st; },
+    goHome: () => { overlayPage = null; navStep = 'grade'; const st = engine.goHome(); persist(); render(); return st; },
+    resetProgress: () => { pendingResumeSnapshot = null; overlayPage = null; navStep = 'grade'; const st = engine.resetProgress(); persist(); render(); return st; },
   };
 
   render();

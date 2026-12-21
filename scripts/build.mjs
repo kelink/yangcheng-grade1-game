@@ -17,6 +17,7 @@ fs.mkdirSync(distDir, { recursive: true });
 let html = fs.readFileSync(path.join(gameDir, 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(gameDir, 'style.css'), 'utf8');
 const dataJs = fs.readFileSync(path.join(gameDir, 'data.js'), 'utf8');
+const cardsJs = fs.readFileSync(path.join(gameDir, 'cards.js'), 'utf8');
 const engineJs = fs.readFileSync(path.join(gameDir, 'engine.js'), 'utf8');
 const appJs = fs.readFileSync(path.join(gameDir, 'app.js'), 'utf8');
 
@@ -31,6 +32,10 @@ html = html
   .replace(
     /<script\s+src="\.\/data\.js"><\/script>/i,
     () => `<script>\n${safeJs(dataJs)}\n</script>`
+  )
+  .replace(
+    /<script\s+src="\.\/cards\.js"><\/script>/i,
+    () => `<script>\n${safeJs(cardsJs)}\n</script>`
   )
   .replace(
     /<script\s+src="\.\/engine\.js"><\/script>/i,

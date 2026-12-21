@@ -44,6 +44,18 @@
     return shuffle(set, rng);
   }
 
+  function createDefaultAudioSettings() {
+    return {
+      zhVoiceURI: '',
+      enVoiceURI: '',
+      speed: 'normal', // slow | normal | brisk
+      sfxOn: true,
+      speechOn: true,
+      bgmOn: false,
+      praiseVoiceOn: true,
+    };
+  }
+
   function createDefaultProgress() {
     return {
       totalStars: 0,
@@ -56,15 +68,68 @@
         en: { answered: 0, correct: 0 },
       },
       unitStats: {}, // { [unitId]: { runs, bestAccuracy, stars } }
+      firstClearedUnits: {}, // { [unitId]: true }
       badges: [],
       history: [],
       weakSpots: [],
       today: { date: '', answered: 0, correct: 0 },
+      grade: 1,
       semester: '1A',
+      subject: 'cn',
       difficulty: 'normal',
+      coins: 25,
+      cards: {}, // { [cardId]: count }
       soundOn: true,
       speechOn: true,
+      audioSettings: createDefaultAudioSettings(),
     };
+  }
+
+  function migrateProgress(raw, data) {
+    const def = createDefaultProgress();
+    const startCoins = (data && data.BALANCE && data.BALANCE.economy && typeof data.BALANCE.economy.startingCoins === 'number')
+      ? data.BALANCE.economy.startingCoins
+      : 25;
+    def.coins = startCoins;
+    if (!raw || typeof raw !== 'object') return def;
+
+    const p = Object.assign({}, def, clone(raw));
+    if (!p.bySubject || typeof p.bySubject !== 'object') p.bySubject = def.bySubject;
+    ['cn', 'math', 'en'].forEach((k) => {
+      if (!p.bySubject[k]) p.bySubject[k] = { answered: 0, correct: 0 };
+    });
+    if (!p.unitStats || typeof p.unitStats !== 'object') p.unitStats = {};
+    if (!raw.firstClearedUnits || typeof raw.firstClearedUnits !== 'object') {
+      p.firstClearedUnits = {};
+      // Backfill existing >= 1★ units so migrated v2 players aren't falsely double-awarded first-clear on already cleared units
+      for (const [uid, st] of Object.entries(p.unitStats)) {
+        if (st && st.stars >= 1) p.firstClearedUnits[uid] = true;
+      }
+    }
+    if (!Array.isArray(p.badges)) p.badges = [];
+    if (!Array.isArray(p.history)) p.history = [];
+    if (!Array.isArray(p.weakSpots)) p.weakSpots = [];
+    if (!p.today || typeof p.today !== 'object') p.today = { date: '', answered: 0, correct: 0 };
+    if (p.grade !== 1) p.grade = 1;
+    if (!['1A', '1B', 'all'].includes(p.semester)) p.semester = '1A';
+    if (!['cn', 'math', 'en'].includes(p.subject)) p.subject = 'cn';
+    if (!data || !data.BALANCE || !data.BALANCE.difficulties[p.difficulty]) p.difficulty = 'normal';
+    if (typeof p.coins !== 'number' || Number.isNaN(p.coins) || p.coins < 0) p.coins = startCoins;
+    if (!p.cards || typeof p.cards !== 'object' || Array.isArray(p.cards)) p.cards = {};
+
+    const aDef = createDefaultAudioSettings();
+    if (raw.audioSettings && typeof raw.audioSettings === 'object') {
+      p.audioSettings = Object.assign({}, aDef, clone(raw.audioSettings));
+    } else {
+      p.audioSettings = Object.assign({}, aDef, {
+        sfxOn: typeof raw.soundOn === 'boolean' ? raw.soundOn : true,
+        speechOn: typeof raw.speechOn === 'boolean' ? raw.speechOn : true,
+      });
+    }
+    if (!['slow', 'normal', 'brisk'].includes(p.audioSettings.speed)) p.audioSettings.speed = 'normal';
+    p.soundOn = Boolean(p.audioSettings.sfxOn);
+    p.speechOn = Boolean(p.audioSettings.speechOn);
+    return p;
   }
 
   function getTodayKey(nowMs) {
@@ -90,14 +155,7 @@
     let rng = mulberry32(seed);
     let seq = 0;
 
-    let progress = Object.assign(createDefaultProgress(), opts.progress ? clone(opts.progress) : {});
-    if (!progress.bySubject) progress.bySubject = createDefaultProgress().bySubject;
-    if (!progress.unitStats) progress.unitStats = {};
-    if (!Array.isArray(progress.badges)) progress.badges = [];
-    if (!Array.isArray(progress.history)) progress.history = [];
-    if (!Array.isArray(progress.weakSpots)) progress.weakSpots = [];
-    if (!progress.today) progress.today = { date: '', answered: 0, correct: 0 };
-    if (!['1A', '1B', 'all'].includes(progress.semester)) progress.semester = '1A';
+    let progress = migrateProgress(opts.progress, data);
 
     let phase = 'ready'; // ready | playing | paused | settled
     let activeRun = null;
@@ -779,13 +837,88 @@
     }
 
     function updateUnitStat(unitId, accuracy) {
-      if (!unitId) return;
+      if (!unitId) return { stars: 0, isFirstClear: false };
       const cur = progress.unitStats[unitId] || { runs: 0, bestAccuracy: 0, stars: 0 };
       const stars = accuracy >= 100 ? 3 : accuracy >= 80 ? 2 : accuracy >= 60 ? 1 : 0;
+      const isFirstClear = stars >= 1 && !progress.firstClearedUnits[unitId];
+      if (isFirstClear) progress.firstClearedUnits[unitId] = true;
       progress.unitStats[unitId] = {
         runs: cur.runs + 1,
         bestAccuracy: Math.max(cur.bestAccuracy, accuracy),
         stars: Math.max(cur.stars, stars),
+      };
+      return { stars, isFirstClear };
+    }
+
+    function getUnitsFor(grade, semester, subject) {
+      if (Number(grade) !== 1) return [];
+      return data.UNITS.filter((u) => {
+        const matchSem = !semester || semester === 'all' ? true : u.semester === semester;
+        const matchSubj = !subject || subject === 'all' ? true : u.subject === subject;
+        return matchSem && matchSubj;
+      });
+    }
+
+    function pickWeightedRarity(weights) {
+      const total = weights.reduce((acc, item) => acc + item.weight, 0);
+      let roll = rng() * total;
+      for (const item of weights) {
+        roll -= item.weight;
+        if (roll <= 0) return item.rarity;
+      }
+      return weights[0].rarity;
+    }
+
+    function drawPack(seriesId, count) {
+      const eco = data.BALANCE.economy;
+      const cards = data.CARDS || [];
+      const seriesCards = cards.filter((c) => c.series === seriesId);
+      if (!seriesCards.length) return { ok: false, reason: 'invalid_series' };
+      const drawCount = count === 5 ? 5 : 1;
+      const cost = drawCount === 5 ? eco.fivePackCost : eco.singlePackCost;
+      if (progress.coins < cost) return { ok: false, reason: 'insufficient_coins', needed: cost - progress.coins };
+
+      progress.coins -= cost;
+      const rarities = [];
+      for (let i = 0; i < drawCount; i++) {
+        rarities.push(pickWeightedRarity(eco.rarityWeights));
+      }
+      // 5-pack guarantee: at least 1 SR+
+      if (drawCount === 5 && !rarities.some((r) => r === 'SR' || r === 'SSR' || r === 'UR')) {
+        rarities[rarities.length - 1] = pickWeightedRarity(eco.srPlusWeights);
+      }
+
+      const results = [];
+      let totalRefund = 0;
+      for (const rarity of rarities) {
+        const pool = seriesCards.filter((c) => c.rarity === rarity);
+        const card = pick(pool.length ? pool : seriesCards, rng);
+        const prev = progress.cards[card.id] || 0;
+        const isNew = prev === 0;
+        progress.cards[card.id] = prev + 1;
+        const refund = isNew ? 0 : (eco.dupRefund[card.rarity] || 10);
+        if (refund > 0) {
+          progress.coins += refund;
+          totalRefund += refund;
+        }
+        results.push({
+          card: clone(card),
+          rarity: card.rarity,
+          isNew,
+          refund,
+          countAfter: progress.cards[card.id],
+        });
+      }
+
+      return {
+        ok: true,
+        seriesId,
+        cost,
+        drawCount,
+        totalRefund,
+        coinsAfter: progress.coins,
+        uniqueOwned: Object.keys(progress.cards).filter((k) => progress.cards[k] > 0).length,
+        results,
       };
     }
 
@@ -885,6 +1018,10 @@
         recordWeakSpot(q.topicLabel, -1);
         checkBadges(newlyUnlocked);
 
+        const praisePool = (activeRun.streak >= 3 && data.COMBO_PRAISE_WORDS && data.COMBO_PRAISE_WORDS.length)
+          ? data.COMBO_PRAISE_WORDS
+          : data.PRAISE_WORDS;
+
         activeRun.lastFeedback = {
           correct: true,
           chosen: String(value),
@@ -892,7 +1029,7 @@
           starsGained: gained,
           comboBonus: bonus > 0,
           streak: activeRun.streak,
-          praise: pick(data.PRAISE_WORDS, rng),
+          praise: pick(praisePool, rng),
           reward,
           hint: q.hint,
           isRetry,
@@ -911,6 +1048,9 @@
           activeRun.deck.splice(insertAt, 0, retryQ);
         }
         checkBadges(newlyUnlocked);
+        const encPool = (data.ENCOURAGE_WORDS && data.ENCOURAGE_WORDS.length)
+          ? data.ENCOURAGE_WORDS
+          : ['没关系，我们记住它！'];
         activeRun.lastFeedback = {
           correct: false,
           chosen: String(value),
@@ -918,7 +1058,7 @@
           starsGained: 0,
           comboBonus: false,
           streak: 0,
-          praise: '没关系，我们记住它！',
+          praise: pick(encPool, rng),
           reward: null,
           hint: q.hint,
           isRetry,
@@ -948,9 +1088,21 @@
         for (const b of newly) {
           if (!activeRun.newBadges.includes(b)) activeRun.newBadges.push(b);
         }
+        const eco = data.BALANCE.economy || { starCoins: { 0: 10, 1: 20, 2: 35, 3: 60 }, comboCoinStep: 3, comboCoinReward: 10, firstClearBonus: 40 };
+        const runStars = accuracy >= 100 ? 3 : accuracy >= 80 ? 2 : accuracy >= 60 ? 1 : 0;
+        let isFirstClear = false;
         if (activeRun.unitId) {
-          updateUnitStat(activeRun.unitId, accuracy);
+          const upd = updateUnitStat(activeRun.unitId, accuracy);
+          isFirstClear = upd.isFirstClear;
         }
+        const baseCoins = eco.starCoins[runStars] != null ? eco.starCoins[runStars] : 10;
+        const comboCoins = activeRun.maxStreak >= eco.comboCoinStep
+          ? Math.min(30, Math.floor(activeRun.maxStreak / eco.comboCoinStep) * eco.comboCoinReward)
+          : 0;
+        const firstClearCoins = isFirstClear ? eco.firstClearBonus : 0;
+        const coinsEarned = baseCoins + comboCoins + firstClearCoins;
+        progress.coins += coinsEarned;
+
         const meta = activeRun.unitId ? unitById(data, activeRun.unitId) : null;
         const summary = {
           id: activeRun.id,
@@ -962,7 +1114,11 @@
           correct: activeRun.correct,
           total: activeRun.answered,
           accuracy,
+          unitStars: runStars,
           starsEarned: activeRun.starsEarned,
+          coinsEarned,
+          coinBreakdown: { base: baseCoins, combo: comboCoins, firstClear: firstClearCoins },
+          isFirstClear,
           maxStreak: activeRun.maxStreak,
           dimsumCount: activeRun.dimsum.length,
           finishedAt: nowFn(),
@@ -992,20 +1148,39 @@
       if (data.BALANCE.difficulties[diff]) progress.difficulty = diff;
       return getState();
     }
+    function setGrade(grade) {
+      if (Number(grade) === 1) progress.grade = 1;
+      return getState();
+    }
     function setSemester(sem) {
       if (['1A', '1B', 'all'].includes(sem)) progress.semester = sem;
       return getState();
     }
+    function setSubject(subj) {
+      if (['cn', 'math', 'en'].includes(subj)) progress.subject = subj;
+      return getState();
+    }
+    function updateAudioSettings(patch) {
+      if (!patch || typeof patch !== 'object') return clone(progress.audioSettings);
+      const next = Object.assign({}, progress.audioSettings, patch);
+      if (!['slow', 'normal', 'brisk'].includes(next.speed)) next.speed = 'normal';
+      progress.audioSettings = next;
+      progress.soundOn = Boolean(next.sfxOn);
+      progress.speechOn = Boolean(next.speechOn);
+      return clone(progress.audioSettings);
+    }
     function toggleSound() {
       progress.soundOn = !progress.soundOn;
+      progress.audioSettings.sfxOn = progress.soundOn;
       return progress.soundOn;
     }
     function toggleSpeech() {
       progress.speechOn = !progress.speechOn;
+      progress.audioSettings.speechOn = progress.speechOn;
       return progress.speechOn;
     }
     function resetProgress() {
-      progress = createDefaultProgress();
+      progress = migrateProgress(null, data);
       phase = 'ready';
       activeRun = null;
       return getState();
@@ -1045,7 +1220,7 @@
     }
     function serialize() {
       return {
-        version: 2,
+        version: 3,
         seed,
         phase: phase === 'settled' ? 'ready' : phase,
         progress: clone(progress),
@@ -1055,7 +1230,7 @@
     function restore(snap) {
       if (!snap || typeof snap !== 'object') return false;
       if (snap.progress && typeof snap.progress === 'object') {
-        progress = Object.assign(createDefaultProgress(), clone(snap.progress));
+        progress = migrateProgress(snap.progress, data);
       }
       if (snap.activeRun && Array.isArray(snap.activeRun.deck) && snap.activeRun.index < snap.activeRun.deck.length) {
         activeRun = clone(snap.activeRun);
@@ -1079,7 +1254,12 @@
       resume,
       goHome,
       setDifficulty,
+      setGrade,
       setSemester,
+      setSubject,
+      getUnitsFor,
+      drawPack,
+      updateAudioSettings,
       toggleSound,
       toggleSpeech,
       resetProgress,
@@ -1090,7 +1270,7 @@
     };
   }
 
-  const API = { createGameEngine, createDefaultProgress };
+  const API = { createGameEngine, createDefaultProgress, migrateProgress };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = API;
   } else {

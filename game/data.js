@@ -9,7 +9,7 @@
   'use strict';
 
   const BALANCE = {
-    version: 2,
+    version: 3,
     difficulties: {
       easy: { label: '入门', desc: '每次 6 题 · 轻松闯关', roundLength: 6, unitLength: 6, starsPerCorrect: 1, comboBonusAt: 3 },
       normal: { label: '进阶', desc: '每次 8 题 · 稳步提升', roundLength: 8, unitLength: 8, starsPerCorrect: 1, comboBonusAt: 3 },
@@ -17,6 +17,27 @@
     },
     retryDelayQuestions: 2,
     maxHistoryEntries: 5,
+    economy: {
+      startingCoins: 25,
+      starCoins: { 0: 10, 1: 20, 2: 35, 3: 60 },
+      comboCoinStep: 3,
+      comboCoinReward: 10,
+      firstClearBonus: 40,
+      singlePackCost: 50,
+      fivePackCost: 200,
+      dupRefund: { R: 10, SR: 25, SSR: 60, UR: 120 },
+      rarityWeights: [
+        { rarity: 'R', weight: 60 },
+        { rarity: 'SR', weight: 28 },
+        { rarity: 'SSR', weight: 9 },
+        { rarity: 'UR', weight: 3 },
+      ],
+      srPlusWeights: [
+        { rarity: 'SR', weight: 70 },
+        { rarity: 'SSR', weight: 22.5 },
+        { rarity: 'UR', weight: 7.5 },
+      ],
+    },
     badges: [
       { id: 'first_star', icon: '🌸', name: '木棉新星', desc: '完成第 1 题' },
       { id: 'first_run', icon: '🏆', name: '早茶小客官', desc: '完成第 1 局闯关' },
@@ -32,6 +53,114 @@
       { id: 'all_round', icon: '🐐', name: '羊城小状元', desc: '单局正确率 ≥ 85% 且答对 ≥ 6 题' },
     ],
   };
+
+  // ==================== 四级课程导航元数据 ====================
+  const GRADES = [
+    { id: 1, label: '一年级', sub: '广州新教材 · 39 个单元', icon: '🌱', unlocked: true, accent: '#e5534b' },
+    { id: 2, label: '二年级', sub: '即将上线', icon: '🌿', unlocked: false, accent: '#1e9e75' },
+    { id: 3, label: '三年级', sub: '即将上线', icon: '🌻', unlocked: false, accent: '#f5a623' },
+    { id: 4, label: '四年级', sub: '即将上线', icon: '🚀', unlocked: false, accent: '#2c7be5' },
+    { id: 5, label: '五年级', sub: '即将上线', icon: '🧭', unlocked: false, accent: '#8e63d2' },
+    { id: 6, label: '六年级', sub: '即将上线', icon: '🎓', unlocked: false, accent: '#ec6fa9' },
+  ];
+
+  const SEMESTERS = [
+    { id: '1A', label: '上册（第一学期）', short: '上册', icon: '📘', desc: '秋季新学期 · 打牢基础启程' },
+    { id: '1B', label: '下册（第二学期）', short: '下册', icon: '📙', desc: '春季新学期 · 进阶挑战冲刺' },
+  ];
+
+  const SUBJECTS = [
+    {
+      id: 'cn',
+      name: '语文',
+      textbook: '新统编版',
+      icon: '🥟',
+      tagline: '拼音 · 识字 · 古诗 · 课文阅读',
+      theme: 'cn',
+      accent: '#d98a00',
+    },
+    {
+      id: 'math',
+      name: '数学',
+      textbook: '新人教版',
+      icon: '🚂',
+      tagline: '方位 · 凑十 · 图形 · 欢乐购物街',
+      theme: 'math',
+      accent: '#15845f',
+    },
+    {
+      id: 'en',
+      name: '英语',
+      textbook: '广州出版社《英语口语》',
+      icon: '🎈',
+      tagline: '听音 · 口语情境 · 房间捉迷藏',
+      theme: 'en',
+      accent: '#1f64c7',
+    },
+  ];
+
+  // ==================== 盲盒卡册系列（3 系列 × 8 张 = 24 张原创卡） ====================
+  const CARD_SERIES = [
+    {
+      id: 'egg',
+      name: 'Q萌派对卡包',
+      short: 'Q萌派对',
+      icon: '🥚',
+      desc: '圆滚滚的派对萌蛋小伙伴，戴帽踏浪闪亮登场！',
+      packColor: 'linear-gradient(145deg, #ffe066 0%, #ff9f43 52%, #ff6b9d 100%)',
+      accent: '#ff8a00',
+    },
+    {
+      id: 'hero',
+      name: '光之英雄卡包',
+      short: '光之英雄',
+      icon: '⚡',
+      desc: '胸口能量核心熠熠生辉，守护羊城的几何光之巨人！',
+      packColor: 'linear-gradient(145deg, #4facfe 0%, #5e60ce 55%, #f72585 100%)',
+      accent: '#3b82f6',
+    },
+    {
+      id: 'tactical',
+      name: '战术先锋道具包',
+      short: '战术先锋',
+      icon: '🛰️',
+      desc: '炫酷未来探索装备与荣耀徽章，开启智慧补给箱！',
+      packColor: 'linear-gradient(145deg, #2ec4b6 0%, #1d3557 55%, #457b9d 100%)',
+      accent: '#0f766e',
+    },
+  ];
+
+  const CARDS = [
+    // Q萌派对 (egg): 3 R, 3 SR, 1 SSR, 1 UR
+    { id: 'egg_r1', series: 'egg', rarity: 'R', name: '活力小蛋仔', title: '晨跑加油官', flavor: '每天早上系好头带，喊着“冲呀”去上一年级！' },
+    { id: 'egg_r2', series: 'egg', rarity: 'R', name: '草莓奶盖蛋', title: '甜品小队长', flavor: '头顶粉色奶盖配彩糖，答对一题就笑弯了眼。' },
+    { id: 'egg_r3', series: 'egg', rarity: 'R', name: '早茶虾饺蛋', title: '羊城小食客', flavor: '戴着竹蒸笼小帽子，走过珠江边散发暖暖香气。' },
+    { id: 'egg_sr1', series: 'egg', rarity: 'SR', name: '滑板闪电蛋', title: '酷炫追风侠', flavor: '踩着霓虹滑板稳稳漂移，连击三题也不晃！' },
+    { id: 'egg_sr2', series: 'egg', rarity: 'SR', name: '星夜画家蛋', title: '调色魔法师', flavor: '贝雷帽下藏着灵感，用星星画笔涂满整张答卷。' },
+    { id: 'egg_sr3', series: 'egg', rarity: 'SR', name: '派对DJ蛋', title: '节拍小达人', flavor: '戴上大耳机打起节拍，把背课文变成蹦迪歌！' },
+    { id: 'egg_ssr1', series: 'egg', rarity: 'SSR', name: '皇冠金蛋仔', title: '闪耀满分王', flavor: '通体洒满星光金粉，只有认真闯关的小状元才能遇见！' },
+    { id: 'egg_ur1', series: 'egg', rarity: 'UR', name: '彩虹极光蛋皇', title: '传说级派对星主', flavor: '身披七彩极光披风与小羽翼，点亮整座羊城夜空！' },
+
+    // 光之英雄 (hero): 3 R, 3 SR, 1 SSR, 1 UR
+    { id: 'hero_r1', series: 'hero', rarity: 'R', name: '晨光守卫', title: '初晓之光', flavor: '胸前蓝色核心温暖闪烁，默默守护每一张课桌。' },
+    { id: 'hero_r2', series: 'hero', rarity: 'R', name: '疾风飞羽', title: '云端斥候', flavor: '双肩舒展几何光翼，解题速度像风一样轻盈。' },
+    { id: 'hero_r3', series: 'hero', rarity: 'R', name: '赤焰勇者', title: '热血先锋', flavor: '遇上难题绝不退缩，点燃胸口赤红勇气勋章！' },
+    { id: 'hero_sr1', series: 'hero', rarity: 'SR', name: '星芒雷霆', title: '闪电护卫', flavor: '紫金护甲映出星轨，每答对一道题便充能一格！' },
+    { id: 'hero_sr2', series: 'hero', rarity: 'SR', name: '潮汐波光', title: '珠江水灵', flavor: '周身环绕清澈水环，冷静细心算出每一道凑十题。' },
+    { id: 'hero_sr3', series: 'hero', rarity: 'SR', name: '木棉赤光', title: '羊城花卫', flavor: '手握木棉花瓣光盾，把广州春天的力量带进考场。' },
+    { id: 'hero_ssr1', series: 'hero', rarity: 'SSR', name: '曜金破晓者', title: '耀眼旭日之翼', flavor: '背后绽放璀璨日轮光羽，驱散一切小粗心！' },
+    { id: 'hero_ur1', series: 'hero', rarity: 'UR', name: '极光银河尊', title: '传说级宇宙光神', flavor: '菱形星核牵引银河光环，见证小状元的每一次飞跃！' },
+
+    // 战术先锋 (tactical): 3 R, 3 SR, 1 SSR, 1 UR
+    { id: 'tac_r1', series: 'tactical', rarity: 'R', name: '夜视探索镜', title: '细心观察器', flavor: '戴上青光护目镜，拼音声调的细微差别一眼看穿！' },
+    { id: 'tac_r2', series: 'tactical', rarity: 'R', name: '侦察迷你机', title: '小巧飞行员', flavor: '四旋翼嗡嗡巡航，替你把错题提前扫描出来。' },
+    { id: 'tac_r3', series: 'tactical', rarity: 'R', name: '加密对讲机', title: '英语小频段', flavor: '滴滴两声连线好友，用清晰发音互道 Good morning!' },
+    { id: 'tac_sr1', series: 'tactical', rarity: 'SR', name: '黄金通行卡', title: '智慧密钥', flavor: '镌刻全息防伪条纹，刷开知识宝库的神秘大门！' },
+    { id: 'tac_sr2', series: 'tactical', rarity: 'SR', name: '霓虹补给箱', title: '惊喜能量舱', flavor: '缝隙透出翡翠微光，里面装满鼓励与闯关币。' },
+    { id: 'tac_sr3', series: 'tactical', rarity: 'SR', name: '全息罗盘仪', title: '方位领航腕表', flavor: '上下前后左右全掌握，校园寻宝从不迷路。' },
+    { id: 'tac_ssr1', series: 'tactical', rarity: 'SSR', name: '先锋荣耀章', title: '满星勋章', flavor: '金蓝羽翼托起五芒核心，颁给坚持完成挑战的你！' },
+    { id: 'tac_ur1', series: 'tactical', rarity: 'UR', name: '钻石核心匣', title: '传说级星辰秘宝', flavor: '悬浮于装甲光框中的彩虹棱晶，凝聚全部专注力！' },
+  ];
 
   // ==================== 单元地图清单 ====================
   const UNITS = [
@@ -69,7 +198,7 @@
     { id: 'math_1b_u5', subject: 'math', semester: '1B', code: '第五单元', title: '100 以内笔算加减', icon: '🧮', desc: '两位数对齐个位十位计算' },
     { id: 'math_1b_u6', subject: 'math', semester: '1B', code: '欢乐购物街', title: '人民币买早茶', icon: '💴', desc: '用 1元/5元/10元/20元 买点心算找零' },
     // 数学 拓展趣味
-    { id: 'math_extra_clock', subject: 'math', semester: '1A', code: '拓展趣味', title: '认识钟表（整点/半点）', icon: '⏰', desc: '新版已移出上册必修，保留为趣味加练' },
+    { id: 'math_extra_clock', subject: 'math', semester: '1A', code: '拓展趣味', title: '认识钟表（整点/半点）', icon: '⏰', desc: '新版已移出上册必修，保留为趣味加练', isExtra: true },
 
     // 英语 1A（广州出版社《英语口语》）
     { id: 'en_1a_u1', subject: 'en', semester: '1A', code: 'Unit 1', title: "Hello, I'm Andy", icon: '👋', desc: '打招呼、问好与自我介绍' },
@@ -417,16 +546,36 @@
   ];
 
   const PRAISE_WORDS = [
-    '劲啊！答对啦！',
+    '太厉害啦！',
+    '满分操作！',
     '哇，真系叻！',
-    '太棒了，继续冲！',
     '小状元就是你！',
-    '真聪明，端一笼点心！',
-    '漂亮！全对连击！',
+    '漂亮！稳稳拿捏！',
+    'Awesome!',
+    'Super star!',
+  ];
+
+  const COMBO_PRAISE_WORDS = [
+    '连击超神！',
+    '势不可挡！',
+    '太强啦，连连答对！',
+    'Unstoppable!',
+  ];
+
+  const ENCOURAGE_WORDS = [
+    '差一点点哦，加油！',
+    '没关系，我们记住它！',
+    '再试一次肯定行！',
+    'Nice try! You got this!',
   ];
 
   const DATA = {
     BALANCE,
+    GRADES,
+    SEMESTERS,
+    SUBJECTS,
+    CARD_SERIES,
+    CARDS,
     UNITS,
     CN_BANK,
     MATH_POSITIONS,
@@ -436,6 +585,8 @@
     EN_UNIT_DATA,
     DIMSUM_REWARDS,
     PRAISE_WORDS,
+    COMBO_PRAISE_WORDS,
+    ENCOURAGE_WORDS,
   };
 
   if (typeof module !== 'undefined' && module.exports) {
