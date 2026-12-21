@@ -1,10 +1,10 @@
 /**
- * 《羊城小状元：早茶闯关记》v4 视图与交互层
+ * 《羊城超能特训营 · 知识大乱斗》v5 视图与交互层
+ * - 全面去低龄化 · 抖音时尚有梗炫酷风 · 拒绝死记硬背，边打边学直接封神
+ * - 四大炫酷多宇宙主题剧场实时切换（紫晶灭建国 / 三角洲撤离 / 潮流蛋仔派 / 植物保卫战）
  * - 三阶教学闭环：① 学原理 → ② 学方法 → ③ 闯关练（含「跳过直接练」）
- * - 电影级科幻对决 Canvas VFX 引擎（苍穹光刃战士 vs 深空紫晶泰坦）持续 60fps 无闪烁运行
- * - 强化题量切换：8题 速练 / 12题 强化（默认）/ 16题 挑战
- * - 语文专项（拼音/拼读碰撞/田字格手写）、数学 7 大原理动画、英语专项（口语跟读/四线三格/缺字母/对话）
- * - 完整保留四级导航、潮流配音抽屉、24 张盲盒卡册与 v1/v2/v3 存档无损迁移
+ * - 强化题量切换：8题 速练 / 12题 强化（默认）/ 16题 排位
+ * - 弹幕 hype callouts + SSS/SS/S/A/B 结算段位勋章 + 32 张原创全息盲盒卡 + v1~v4 无损存档迁移
  */
 (function () {
   'use strict';
@@ -14,13 +14,13 @@
   const ENGINE_MOD = window.GZ_GRADE1_ENGINE;
   const PRACTICE_MOD = window.GZ_GRADE1_PRACTICE;
   const BATTLE_MOD = window.GZ_GRADE1_BATTLE;
-  const STORAGE_KEY = 'yangcheng_grade1_save_v4';
+  const STORAGE_KEY = 'yangcheng_grade1_save_v5';
 
   const MODE_META = {
-    mix: { name: '全科早茶闯关', icon: '🐐', sub: '语数英轮流上桌，综合冲刺' },
-    cn: { name: '早茶识字亭', icon: '🥟', sub: '新统编版语文（拼音·拼读·田字格·阅读）' },
-    math: { name: '点心凑十列车', icon: '🚂', sub: '新人教版数学（原理动画·凑十·购物街）' },
-    en: { name: '珠江英语气球屋', icon: '🎈', sub: '广州《英语口语》（听力·对话·口语·书写）' },
+    mix: { name: '全科巅峰大乱斗', icon: '🔥', sub: '语数英轮流上场，直接冲刺封神' },
+    cn: { name: '超能语文舱', icon: '🥟', sub: '新统编版语文（拼音·拼读·田字格·阅读）' },
+    math: { name: '高能数学实验室', icon: '🚂', sub: '新人教版数学（7大原理动画·凑十·购物街）' },
+    en: { name: '霓虹英语频道', icon: '🎧', sub: '广州《英语口语》（听力·对话·口语·书写）' },
   };
 
   const RARITY_META = {
@@ -44,6 +44,7 @@
     try {
       const raw =
         window.localStorage.getItem(STORAGE_KEY) ||
+        window.localStorage.getItem('yangcheng_grade1_save_v4') ||
         window.localStorage.getItem('yangcheng_grade1_save_v3') ||
         window.localStorage.getItem('yangcheng_grade1_save_v2') ||
         window.localStorage.getItem('yangcheng_grade1_save_v1');
@@ -103,43 +104,106 @@
   let toastText = '';
   let toastTimer = null;
 
-  // Persistent DOM scaffolding so BattleFX canvas runs continuously at 60fps with ZERO flicker!
+  const battleThemes = DATA.BATTLE_THEMES || [];
+  const themeById = (id) => battleThemes.find((t) => t.id === id) || battleThemes[0];
+
+  // Persistent DOM scaffolding so Topbar stays at top & BattleFX canvas runs continuously at 60fps with ZERO flicker!
   const appEl = document.getElementById('app');
+  const topbarDock = document.createElement('div');
+  topbarDock.id = 'topbar-dock';
   const battleDock = document.createElement('div');
   battleDock.id = 'battle-dock';
   battleDock.className = 'battle-dock hidden';
-  battleDock.innerHTML = `<canvas id="battle-canvas" aria-label="苍穹光刃战士对决深空紫晶泰坦"></canvas>`;
+  battleDock.innerHTML = `
+    <div class="arena-canvas-wrap">
+      <canvas id="battle-canvas" aria-label="四大超能多宇宙知识竞技场"></canvas>
+      <div id="danmaku-layer" class="danmaku-layer" aria-hidden="true"></div>
+    </div>
+    <div id="battle-theme-bar" class="battle-theme-bar" role="tablist" aria-label="切换战斗宇宙"></div>
+  `;
   const appBody = document.createElement('div');
   appBody.id = 'app-body';
   appEl.innerHTML = '';
+  appEl.appendChild(topbarDock);
   appEl.appendChild(battleDock);
   appEl.appendChild(appBody);
 
-  let battleCanvasEl = document.getElementById('battle-canvas');
+  const battleCanvasEl = document.getElementById('battle-canvas');
+  const danmakuLayerEl = document.getElementById('danmaku-layer');
+  const battleThemeBarEl = document.getElementById('battle-theme-bar');
   let battleFX = null;
+  let lastRenderedThemeBar = '';
+
+  function spawnDanmaku(text, styleCls) {
+    if (!danmakuLayerEl || !text) return;
+    const el = document.createElement('span');
+    el.className = `danmaku-item ${styleCls || ''}`;
+    el.textContent = text;
+    const lanes = [22, 42, 62, 78];
+    const laneY = lanes[Math.floor(Math.random() * lanes.length)];
+    el.style.top = `${laneY}%`;
+    danmakuLayerEl.appendChild(el);
+    window.setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 3400);
+    // Keep DOM lean
+    while (danmakuLayerEl.children.length > 6) {
+      danmakuLayerEl.removeChild(danmakuLayerEl.firstChild);
+    }
+  }
+
+  function applyThemeVars(themeId) {
+    const t = themeById(themeId);
+    if (!t) return;
+    appEl.dataset.theme = t.id;
+    appEl.style.setProperty('--arena-accent', t.accent);
+    appEl.style.setProperty('--arena-accent2', t.accent2);
+    appEl.style.setProperty('--arena-glow', t.glow);
+    if (lastRenderedThemeBar !== t.id) {
+      lastRenderedThemeBar = t.id;
+      battleThemeBarEl.innerHTML = battleThemes.map((th) => `
+        <button type="button" class="arena-pill ${th.id === t.id ? 'active' : ''}" data-action="set-theme" data-theme="${th.id}" role="tab" aria-selected="${th.id === t.id}">
+          <span class="ap-icon">${th.icon}</span>
+          <span class="ap-name">${esc(th.short)}</span>
+        </button>`).join('');
+    }
+  }
+
   function ensureBattleFX() {
     if (!BATTLE_MOD || !battleCanvasEl) return null;
+    const tId = engine.getState().progress.battleTheme || 'titan';
+    const t = themeById(tId);
     if (!battleFX) {
       battleFX = BATTLE_MOD.createBattleFX(battleCanvasEl, {
-        heroName: '苍穹光刃战士',
-        titanName: '深空紫晶泰坦',
+        theme: tId,
+        heroName: t ? t.heroName : '苍穹光刃战士',
+        bossName: t ? t.bossName : '紫晶霸主·灭建国',
       });
     }
     return battleFX;
   }
 
   function syncBattleVisibility(state) {
-    const show = !overlayPage && !drillModal && (Boolean(lessonView) || state.phase === 'playing' || state.phase === 'paused' || state.phase === 'settled');
+    const themeId = state.progress.battleTheme || 'titan';
+    applyThemeVars(themeId);
+    const isHomePreview = !overlayPage && !drillModal && !lessonView && state.phase === 'ready' && navStep === 'grade';
+    const isBattleActive = !overlayPage && !drillModal && (Boolean(lessonView) || state.phase === 'playing' || state.phase === 'paused' || state.phase === 'settled');
+    const show = isHomePreview || isBattleActive;
     battleDock.classList.toggle('hidden', !show);
+    battleDock.classList.toggle('is-preview', isHomePreview);
     if (show) {
       const fx = ensureBattleFX();
-      if (fx) fx.resize();
+      if (fx) {
+        if (fx.getState().theme !== themeId) {
+          const t = themeById(themeId);
+          fx.setTheme(themeId, t ? { heroName: t.heroName, bossName: t.bossName } : undefined);
+        }
+        fx.resize();
+      }
       if (state.phase === 'playing' && state.run) {
         const remaining = Math.max(0, 100 - Math.round((state.run.correct / Math.max(1, state.run.total)) * 100));
         fx && fx.setVitals(100, remaining);
       } else if (state.phase === 'settled') {
         fx && fx.setVitals(100, 0);
-      } else if (lessonView) {
+      } else {
         fx && fx.setVitals(100, 100);
       }
     }
@@ -333,9 +397,22 @@
 
   const PENTA = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
   function sfxCorrect(streak) {
+    const th = engine.getState().progress.battleTheme || 'titan';
     if (streak >= 5) { sfxUltimateKO(); return; }
     if (streak >= 3) { sfxBeamClash(); return; }
-    sfxBeamSlash();
+    if (th === 'delta') {
+      playNoiseBurst(0.08, 3200, 0, 0.14, 3);
+      playTone(1320, 0.08, 'square', 0, 0.04, 880);
+      playTone(1760, 0.12, 'sine', 0.06, 0.08);
+    } else if (th === 'eggy') {
+      playTone(480, 0.1, 'sine', 0, 0.11, 960);
+      playTone(720, 0.12, 'triangle', 0.06, 0.11, 1280);
+    } else if (th === 'pvz') {
+      playTone(420, 0.07, 'triangle', 0, 0.12, 180);
+      playTone(680, 0.12, 'sine', 0.05, 0.1, 1040);
+    } else {
+      sfxBeamSlash();
+    }
     const idx = Math.min(PENTA.length - 3, Math.max(0, (streak || 1) - 1));
     playTone(PENTA[idx + 1], 0.14, 'triangle', 0.08, 0.09);
     playTone(PENTA[idx + 2], 0.22, 'sine', 0.14, 0.11);
@@ -565,8 +642,8 @@
     const owned = ownedCardCount(p);
     return `
       <header class="topbar">
-        <button class="topbar-brand" data-action="nav-brand" title="回到年级选择">
-          <span>⚡</span><span>羊城小状元</span>
+        <button class="topbar-brand" data-action="nav-brand" title="回到首页大厅">
+          <span>⚡</span><span>羊城超能特训营</span>
         </button>
         <div class="topbar-stats">
           <button class="pill coin-pill" data-action="open-album" title="打开奖品卡册与盲盒">
@@ -644,13 +721,12 @@
       .join('');
 
     return `
-      ${renderTopBar(state)}
-      <section class="hero v4-hero">
+      <section class="hero v5-hero">
         ${svgMascot()}
         <div class="hero-copy">
-          <div class="hero-kicker">v4 科幻对决升级版 · 先学原理再闯关</div>
-          <h1>羊城小状元：早茶闯关记</h1>
-          <p>苍穹光刃战士 vs 深空紫晶泰坦！答对释放光束破盾，拼音写字·数学动画·英语跟读全面强化！</p>
+          <div class="hero-kicker">v5 多宇宙炫酷升级 · 拒绝死记硬背</div>
+          <h1>羊城超能特训营 · 知识大乱斗</h1>
+          <p>紫晶灭建国 · 三角洲撤离 · 潮流蛋仔派 · 植物保卫战！边打边学直接封神，全场MVP就是你！</p>
           <div class="curriculum-tags">
             <span class="tag-chip">📕 拼音拼读 + 田字格</span>
             <span class="tag-chip">📗 7大原理动画</span>
@@ -662,21 +738,21 @@
       ${renderResumeBanner()}
       <div class="step-heading">
         <span class="step-badge">第 1 步</span>
-        <h2>选择年级</h2>
+        <h2>选择年级上号</h2>
       </div>
       <div class="grade-grid">${gradeCards}</div>
       <section class="promo-strip" data-action="open-gacha">
         <div class="promo-left">
-          <span class="promo-icons">🥚⚡🛰️</span>
+          <span class="promo-icons">🥚⚡🛰️🌱</span>
           <div>
-            <strong>盲盒奖品卡册（${ownedCardCount(p)}/${DATA.CARDS.length}）</strong>
+            <strong>全息盲盒卡册（${ownedCardCount(p)}/${DATA.CARDS.length}）</strong>
             <div class="promo-sub">当前拥有 <b>${p.coins}</b> 闯关币 · 强化 12/16 题额外多得 +15/+35 币！</div>
           </div>
         </div>
-        <span class="promo-btn">${p.coins >= DATA.BALANCE.economy.singlePackCost ? '去抽盲盒 ➜' : '逛逛卡册 ➜'}</span>
+        <span class="promo-btn">${p.coins >= DATA.BALANCE.economy.singlePackCost ? '开空投盲盒 ➜' : '逛逛卡册 ➜'}</span>
       </section>
       <section class="mini-badges">
-        <div class="section-label" style="margin:0 0 10px;">🏅 我的羊城小徽章（${p.badges.length} / ${DATA.BALANCE.badges.length}）</div>
+        <div class="section-label" style="margin:0 0 10px;">🏅 我的超能荣耀徽章（${p.badges.length} / ${DATA.BALANCE.badges.length}）</div>
         <div class="badge-grid">${badgesHtml}</div>
       </section>
     `;
@@ -707,7 +783,6 @@
     }).join('');
 
     return `
-      ${renderTopBar(state)}
       <nav class="breadcrumb" aria-label="课程路径">
         <button class="crumb-btn" data-action="nav-to" data-step="grade">🏠 年级</button>
         <span class="crumb-sep">›</span>
@@ -752,7 +827,6 @@
     }).join('');
 
     return `
-      ${renderTopBar(state)}
       <nav class="breadcrumb" aria-label="课程路径">
         <button class="crumb-btn" data-action="nav-to" data-step="grade">🏠 年级</button>
         <span class="crumb-sep">›</span>
@@ -847,7 +921,6 @@
       : '';
 
     return `
-      ${renderTopBar(state)}
       <nav class="breadcrumb" aria-label="课程路径">
         <button class="crumb-btn" data-action="nav-to" data-step="grade">🏠 年级</button>
         <span class="crumb-sep">›</span>
@@ -952,8 +1025,7 @@
 
     if (lessonView.step === 'principle') {
       return `
-        ${renderTopBar(state)}
-        <section class="lesson-card">
+          <section class="lesson-card">
           ${renderLessonStepper('principle')}
           <div class="lesson-head">
             <div>
@@ -983,7 +1055,6 @@
     `).join('');
 
     return `
-      ${renderTopBar(state)}
       <section class="lesson-card">
         ${renderLessonStepper('method')}
         <div class="lesson-head">
@@ -994,7 +1065,7 @@
           <button class="icon-btn" data-action="lesson-speak">🔊 读口诀</button>
         </div>
         <div class="method-steps-list">${stepsHtml}</div>
-        <div class="lesson-tip-bar">💡 提示：点击每一条秘籍卡点亮能量，准备完毕就迎战泰坦！（本局 ${curLen} 题强化）</div>
+        <div class="lesson-tip-bar">💡 秘籍：点击每张卡点亮能量，准备好了直接开干拿捏对面！（本局 ${curLen} 题强化）</div>
         <div class="lesson-actions">
           <button class="btn-secondary btn-sm" data-action="lesson-back-principle">← 回看原理</button>
           <button class="btn-ghost btn-sm" data-action="lesson-skip">跳过直接练 ⏭</button>
@@ -1171,10 +1242,9 @@
 
     const trayHtml = r.dimsum.length
       ? r.dimsum.map((d) => `<span class="dimsum-icon" title="${esc(d.name)}">${d.emoji}</span>`).join('')
-      : `<span style="font-weight:600;opacity:0.75;">答对就释放光刃并获得能量早茶补给～</span>`;
+      : `<span style="font-weight:600;opacity:0.75;">答对触发炫酷连击特效 + 高能补给掉落～</span>`;
 
     return `
-      ${renderTopBar(state)}
       <section class="game-card subj-${q.subject}">
         ${r.unitId ? renderLessonStepper('practice') : ''}
         <div class="progress-wrap">
@@ -1306,12 +1376,19 @@
         </div>`)
       .join('');
 
+    const rank = engine.getRankForAccuracy ? engine.getRankForAccuracy(s.accuracy) : { tier: 'S', label: '稳稳拿捏', color: '#38bdf8' };
+    const th = themeById(p.battleTheme || 'titan');
+    const victoryLine = s.accuracy >= 90 ? '全场MVP！这局稳赢，直接起飞！' : s.accuracy >= 70 ? '漂亮胜利！快领空投盲盒！' : '稳住别慌，再来一局直接反杀！';
+
     return `
-      ${renderTopBar(state)}
       <section class="card-panel">
-        <div style="font-size:46px;line-height:1.1;">${s.accuracy >= 85 ? '🏆' : '🎉'}</div>
-        ${r.unitId ? `<div style="font-size:28px;margin-top:4px;">${starsText(unitStars)}</div>` : ''}
-        <h2 style="margin:8px 0 4px;font-size:22px;color:#fef08a;">${s.accuracy >= 90 ? '泰坦护盾已彻底击破！' : s.accuracy >= 70 ? '漂亮胜利！继续冲刺！' : '勇敢完赛！再练一次更强！'}</h2>
+        <div class="rank-badge-wrap" style="--rank-color:${rank.color};">
+          <span class="rank-tier">${esc(rank.tier)}</span>
+          <span class="rank-label">${esc(rank.label)}</span>
+        </div>
+        ${r.unitId ? `<div style="font-size:28px;margin-top:6px;">${starsText(unitStars)}</div>` : ''}
+        <h2 style="margin:8px 0 4px;font-size:22px;color:#fef08a;">${victoryLine}</h2>
+        <div style="font-size:12.5px;color:#a8b9d8;margin-bottom:6px;">战果：${th ? esc(th.bossName) : 'BOSS'} 已被拿下！</div>
         <div class="coin-reward-banner">
           <div class="coin-reward-big">🪙 +${s.coinsEarned || 0} 闯关币</div>
           <div class="coin-reward-sub">${breakdownParts.join(' · ')}（现有 ${p.coins} 币）</div>
@@ -1434,7 +1511,6 @@
         </div>`;
     }).join('');
     return `
-      ${renderTopBar(state)}
       <div class="reward-nav"><button class="btn-secondary btn-sm" data-action="close-overlay">← 返回学习</button><div class="reward-tabs"><button class="rtab active" data-action="open-gacha">🎁 盲盒抽卡</button><button class="rtab" data-action="open-album">🃏 我的卡册 (${owned}/${DATA.CARDS.length})</button></div></div>
       <section class="wallet-bar"><div><div class="wallet-label">我的闯关币余额</div><div class="wallet-coins">🪙 ${p.coins}</div></div><div class="wallet-tips"><span>3★ +60币 · 12题 +15 · 16题 +35 · 首通 +40</span><span>重复返币：R+10 / SR+25 / SSR+60 / UR+120</span></div></section>
       <div class="pack-list">${seriesHtml}</div>`;
@@ -1447,7 +1523,6 @@
     const tabs = [{ id: 'all', label: `全部 (${DATA.CARDS.length})` }, ...DATA.CARD_SERIES.map((s) => ({ id: s.id, label: `${s.icon} ${s.short}` }))]
       .map((t) => `<button class="subj-tab ${albumFilter === t.id ? 'active' : ''}" data-action="filter-album" data-filter="${t.id}">${esc(t.label)}</button>`).join('');
     return `
-      ${renderTopBar(state)}
       <div class="reward-nav"><button class="btn-secondary btn-sm" data-action="close-overlay">← 返回学习</button><div class="reward-tabs"><button class="rtab" data-action="open-gacha">🎁 盲盒抽卡</button><button class="rtab active" data-action="open-album">🃏 我的卡册 (${owned}/${DATA.CARDS.length})</button></div></div>
       <div class="subj-tabs">${tabs}</div>
       <div class="album-grid">${filtered.map((c) => renderCollectibleCard(c, p.cards[c.id] || 0, { compact: true })).join('')}</div>`;
@@ -1498,7 +1573,7 @@
     const weakHtml = p.weakSpots.length ? p.weakSpots.map((w) => `<span class="weak-chip">${esc(w.topic)} ×${w.count}</span>`).join('') : '<span style="font-size:13px;color:#34d399;font-weight:700;">目前没有薄弱知识点，真棒！</span>';
     const doneUnits = Object.values(p.unitStats || {}).filter((u) => u.stars >= 1).length;
     return `<div class="overlay-backdrop" data-action="close-parent-bg"><div class="modal-box">
-      <h2>👨‍👩‍👧 家长看板（v4 强化对决版）</h2>
+      <h2>👨‍👩‍👧 家长看板（v5 知识大乱斗）</h2>
       <div class="parent-stat-row"><span>今日答题</span><span>${p.today.correct} / ${p.today.answered} 题</span></div>
       <div class="parent-stat-row"><span>累计总星星</span><span>⭐ ${p.totalStars}（最高连对 ${p.bestStreak}）</span></div>
       <div class="parent-stat-row"><span>闯关币 / 卡册</span><span>🪙 ${p.coins} · 🃏 ${ownedCardCount(p)}/${DATA.CARDS.length}</span></div>
@@ -1591,6 +1666,7 @@
     if (parentModalOpen) body += renderParentModal(state);
     if (toastText) body += `<div class="toast-msg" role="status">${esc(toastText)}</div>`;
 
+    topbarDock.innerHTML = renderTopBar(state);
     appBody.innerHTML = body;
     mountTracerIfPresent(state);
   }
@@ -1599,14 +1675,17 @@
     const a = engine.getState().progress.audioSettings || {};
     const st = engine.getState();
     const fx = ensureBattleFX();
+    const th = themeById(st.progress.battleTheme || 'titan');
     if (fb.correct) {
       sfxCorrect(fb.streak);
       launchConfetti(fb.streak >= 5 ? 56 : fb.comboBonus ? 40 : 22);
+      const dmText = (fb.streak >= 3 && th && th.hype) ? th.hype[fb.streak % th.hype.length] : fb.praise;
+      spawnDanmaku(dmText, fb.streak >= 5 ? 'ultimate' : fb.comboBonus ? 'combo' : 'hit');
       if (fx && st.run) {
         const hpLeft = Math.max(0, 100 - Math.round((st.run.correct / Math.max(1, st.run.total)) * 100));
-        if (fb.streak >= 5) fx.trigger('ultimate', { titanHp: hpLeft, callout: '终极裂空破盾斩!' });
-        else if (fb.streak >= 3) fx.trigger('clash', { titanHp: hpLeft, callout: '超新星双束对波!' });
-        else fx.trigger('attack', { titanHp: hpLeft, callout: '音速光刃斩!' });
+        if (fb.streak >= 5) fx.trigger('ultimate', { bossHp: hpLeft });
+        else if (fb.streak >= 3) fx.trigger('clash', { bossHp: hpLeft });
+        else fx.trigger('attack', { bossHp: hpLeft });
       }
       if (a.praiseVoiceOn !== false) {
         const isEn = /^[A-Za-z!\s']+$/.test(fb.praise);
@@ -1614,7 +1693,8 @@
       }
     } else {
       sfxWrong();
-      if (fx) fx.trigger('shield', { callout: '六角护盾格挡!' });
+      spawnDanmaku(fb.praise, 'shield');
+      if (fx) fx.trigger('shield');
       if (a.praiseVoiceOn !== false) {
         const isEn = /^[A-Za-z!\s'.]+$/.test(fb.praise);
         speak(fb.praise, isEn ? 'en-US' : 'zh-CN');
@@ -1704,7 +1784,7 @@
   appEl.addEventListener('change', (e) => {
     const sel = e.target.closest('[data-change]');
     if (!sel) return;
-    if (sel.dataset.change === 'zh-voice') { engine.updateAudioSettings({ zhVoiceURI: sel.value }); persist(); speak('你好呀，我是羊城小状元！', 'zh-CN', true); }
+    if (sel.dataset.change === 'zh-voice') { engine.updateAudioSettings({ zhVoiceURI: sel.value }); persist(); speak('欢迎来到羊城超能特训营！准备开黑直接封神！', 'zh-CN', true); }
     else if (sel.dataset.change === 'en-voice') { engine.updateAudioSettings({ enVoiceURI: sel.value }); persist(); speak('Awesome! Super star!', 'en-US', true); }
   });
 
@@ -1748,6 +1828,22 @@
     if (action === 'switch-sem') { sfxTap(); clearToast(); engine.setSemester(t.dataset.sem); persist(); render(); return; }
     if (action === 'switch-subj') { sfxTap(); clearToast(); engine.setSubject(t.dataset.subj); persist(); render(); return; }
     if (action === 'set-length') { sfxTap(); engine.setPracticeLength(Number(t.dataset.len)); persist(); render(); return; }
+    if (action === 'set-theme') {
+      const nextTheme = t.dataset.theme;
+      if (!nextTheme) return;
+      engine.setBattleTheme(nextTheme);
+      const th = themeById(nextTheme);
+      sfxLaserCharge();
+      const fx = ensureBattleFX();
+      if (fx && th) {
+        fx.setTheme(nextTheme, { heroName: th.heroName, bossName: th.bossName });
+        fx.trigger('attack', { callout: th.short + ' 已切换!' });
+      }
+      if (th && th.hype && th.hype[0]) spawnDanmaku(th.hype[0], 'combo');
+      persist();
+      render();
+      return;
+    }
 
     // 专项操练弹窗
     if (action === 'open-drill') {
@@ -1973,7 +2069,8 @@
       if (s.phase === 'settled') {
         sfxFanfare(); launchConfetti(60);
         const fx = ensureBattleFX();
-        if (fx) fx.trigger('victory', { titanHp: 0, callout: '泰坦破盾击破!' });
+        if (fx) fx.trigger('victory', { bossHp: 0 });
+        spawnDanmaku('全场MVP！快领空投盲盒！', 'ultimate');
       }
       persist(); render(); return;
     }
@@ -2050,7 +2147,7 @@
     // 音频 & 家长面板
     if (action === 'open-audio') { sfxTap(); refreshVoices(); parentModalOpen = false; audioModalOpen = true; render(); return; }
     if (action === 'close-audio') { sfxTap(); audioModalOpen = false; render(); return; }
-    if (action === 'test-zh-voice') { speak('太厉害啦！苍穹光刃准备出击！', 'zh-CN', true); return; }
+    if (action === 'test-zh-voice') { speak('大脑CPU直接拉满！这波操作666，准备拿下对面！', 'zh-CN', true); return; }
     if (action === 'test-en-voice') { speak('Hello! Super star! Awesome strike!', 'en-US', true); return; }
     if (action === 'set-speed') { sfxTap(); engine.updateAudioSettings({ speed: t.dataset.speed }); persist(); render(); return; }
     if (action === 'toggle-sound') { engine.toggleSound(); syncBgm(); persist(); render(); return; }
@@ -2081,7 +2178,7 @@
     if (state.run.awaitingNext && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault(); clearTimers(); cleanupSpeechRec();
       const s = engine.nextQuestion();
-      if (s.phase === 'settled') { sfxFanfare(); launchConfetti(60); const fx = ensureBattleFX(); if (fx) fx.trigger('victory', { titanHp: 0 }); }
+      if (s.phase === 'settled') { sfxFanfare(); launchConfetti(60); const fx = ensureBattleFX(); if (fx) fx.trigger('victory', { bossHp: 0 }); spawnDanmaku('全场MVP！快领空投盲盒！', 'ultimate'); }
       persist(); render(); return;
     }
     const idx = ['1', '2', '3', '4'].indexOf(e.key);
@@ -2094,11 +2191,12 @@
 
   window.__GA__ = {
     id: 'yangcheng-grade1-game',
-    version: '4.0.0',
-    title: '羊城小状元：早茶闯关记 v4',
+    version: '5.0.0',
+    title: '羊城超能特训营 · 知识大乱斗 v5',
     getState: () => engine.getState(),
     getNav: () => ({ navStep, overlayPage, lessonView, drillModal, audioModalOpen, parentModalOpen }),
     setNav: (step) => { overlayPage = null; lessonView = null; drillModal = null; navStep = step; render(); },
+    setBattleTheme: (themeId) => { engine.setBattleTheme(themeId); const th = themeById(themeId); const fx = ensureBattleFX(); if (fx && th) fx.setTheme(themeId, { heroName: th.heroName, bossName: th.bossName }); persist(); render(); return themeId; },
     setSeed: (s) => engine.reseed(s),
     openLesson: (unitId) => { overlayPage = null; drillModal = null; lessonView = { unitId, step: 'principle', methodIdx: 0 }; render(); },
     openDrill: (type) => { overlayPage = null; lessonView = null; drillModal = { type, idx: 0 }; render(); },

@@ -1,9 +1,10 @@
 /**
- * 《羊城小状元》v3 盲盒卡册原创矢量插画库
- * 3 大原创系列 × 8 张 = 24 张全内联 SVG（无任何外部图片/版权素材）
- * - egg: Q萌派对卡包（圆滚滚派对萌蛋）
- * - hero: 光之英雄卡包（几何剪影与发光胸口能量核心）
- * - tactical: 战术先锋道具包（正向科技感探索装备，无暴力元素）
+ * 《羊城超能特训营 · 知识大乱斗》v5 盲盒卡册原创矢量插画库
+ * 4 大原创系列 × 8 张 = 32 张全内联 SVG（无任何外部图片/版权素材）
+ * - egg: 潮流蛋仔盲盒（霓虹派对赛博潮玩蛋）
+ * - hero: 灭霸紫晶英雄包（几何剪影与发光胸口能量核心）
+ * - tactical: 三角洲战术包（正向科技感探索装备，无暴力元素）
+ * - plant: 草坪防线道具包（赛博植物炮台与阳光核芯，零版权素材）
  */
 (function (root) {
   'use strict';
@@ -456,6 +457,164 @@
       <line x1="52" y1="96" x2="128" y2="96" stroke="#fff" stroke-width="2" opacity="0.75"/>
       <polygon points="34,46 37,54 45,57 37,60 34,68 31,60 23,57 31,54" fill="#fde047"/>
       <polygon points="148,142 151,150 159,153 151,156 148,164 145,156 137,153 145,150" fill="#67e8f9"/>
+    </svg>`,
+
+    // ==================== 草坪防线道具系列 (plant，原创赛博植物防线) ====================
+    plant_r1: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="机甲豌豆">
+      <defs>
+        <linearGradient id="bg_pr1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#052e16"/><stop offset="100%" stop-color="#15803d"/></linearGradient>
+        <radialGradient id="pea_pr1" cx="35%" cy="32%" r="65%"><stop offset="0%" stop-color="#bbf7d0"/><stop offset="60%" stop-color="#22c55e"/><stop offset="100%" stop-color="#14532d"/></radialGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_pr1)"/>
+      <circle cx="90" cy="100" r="64" fill="#4ade80" opacity="0.1"/>
+      <ellipse cx="64" cy="166" rx="28" ry="10" fill="#16a34a" stroke="#bbf7d0" stroke-width="2" transform="rotate(-14 64 166)"/>
+      <ellipse cx="116" cy="166" rx="28" ry="10" fill="#16a34a" stroke="#bbf7d0" stroke-width="2" transform="rotate(14 116 166)"/>
+      <path d="M84 166 Q80 132 88 106 L98 106 Q94 134 98 166 Z" fill="#15803d" stroke="#86efac" stroke-width="2.5"/>
+      <circle cx="84" cy="86" r="34" fill="url(#pea_pr1)" stroke="#86efac" stroke-width="3.5"/>
+      <rect x="104" y="69" width="44" height="32" rx="10" fill="#14532d" stroke="#4ade80" stroke-width="3.5"/>
+      <ellipse cx="146" cy="85" rx="9" ry="15" fill="#052e16" stroke="#a3e635" stroke-width="3"/>
+      <circle cx="146" cy="85" r="5" fill="#a3e635"/>
+      <circle cx="72" cy="76" r="6" fill="#052e16"/><circle cx="74" cy="74" r="2.2" fill="#86efac"/>
+      <circle cx="96" cy="76" r="6" fill="#052e16"/><circle cx="98" cy="74" r="2.2" fill="#86efac"/>
+      <path d="M56 64 Q42 46 34 56 Q44 74 58 72 Z" fill="#4ade80" stroke="#bbf7d0" stroke-width="2"/>
+      <circle cx="164" cy="85" r="7" fill="#d9f99d" stroke="#22c55e" stroke-width="2.5"/>
+    </svg>`,
+
+    plant_r2: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="极寒冰晶射手">
+      <defs>
+        <linearGradient id="bg_pr2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#082f49"/><stop offset="100%" stop-color="#0284c7"/></linearGradient>
+        <radialGradient id="ice_pr2" cx="35%" cy="32%" r="65%"><stop offset="0%" stop-color="#f0f9ff"/><stop offset="55%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></radialGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_pr2)"/>
+      <polygon points="32,40 36,48 44,50 36,52 32,60 28,52 20,50 28,48" fill="#bae6fd"/>
+      <polygon points="150,36 153,42 159,44 153,46 150,52 147,46 141,44 147,42" fill="#e0f2fe"/>
+      <ellipse cx="64" cy="166" rx="26" ry="9" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="2" transform="rotate(-12 64 166)"/>
+      <ellipse cx="116" cy="166" rx="26" ry="9" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="2" transform="rotate(12 116 166)"/>
+      <rect x="85" y="106" width="12" height="60" rx="5" fill="#0284c7" stroke="#bae6fd" stroke-width="2"/>
+      <polygon points="56,64 36,42 52,72" fill="#bae6fd" stroke="#fff" stroke-width="1.5"/>
+      <polygon points="62,56 50,30 70,56" fill="#7dd3fc" stroke="#fff" stroke-width="1.5"/>
+      <circle cx="84" cy="86" r="34" fill="url(#ice_pr2)" stroke="#e0f2fe" stroke-width="3.5"/>
+      <rect x="104" y="69" width="42" height="32" rx="10" fill="#0c4a6e" stroke="#7dd3fc" stroke-width="3.5"/>
+      <ellipse cx="144" cy="85" rx="8" ry="14" fill="#082f49" stroke="#e0f2fe" stroke-width="3"/>
+      <circle cx="163" cy="85" r="7" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2.5"/>
+      <polygon points="74,72 80,76 74,80 68,76" fill="#fff"/>
+      <polygon points="96,72 102,76 96,80 90,76" fill="#fff"/>
+    </svg>`,
+
+    plant_r3: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="合金坚果盾">
+      <defs>
+        <linearGradient id="bg_pr3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#451a03"/></linearGradient>
+        <linearGradient id="nut_pr3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde68a"/><stop offset="45%" stop-color="#b45309"/><stop offset="100%" stop-color="#451a03"/></linearGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_pr3)"/>
+      <path d="M90 36 C126 36, 140 76, 138 118 C136 154, 118 168, 90 168 C62 168, 44 154, 42 118 C40 76, 54 36, 90 36Z" fill="url(#nut_pr3)" stroke="#94a3b8" stroke-width="5"/>
+      <path d="M52 102 L128 102 M56 138 L124 138" stroke="#cbd5e1" stroke-width="3" stroke-dasharray="10,6" opacity="0.65"/>
+      <rect x="64" y="72" width="52" height="16" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+      <circle cx="78" cy="80" r="4" fill="#38bdf8"/><circle cx="102" cy="80" r="4" fill="#38bdf8"/>
+      <path d="M76 118 Q90 124 104 118" fill="none" stroke="#fef3c7" stroke-width="4" stroke-linecap="round"/>
+      <polygon points="90,48 99,56 90,64 81,56" fill="#fde047" stroke="#fff" stroke-width="1.5"/>
+      <ellipse cx="90" cy="172" rx="46" ry="8" fill="#000" opacity="0.32"/>
+    </svg>`,
+
+    plant_sr1: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="聚变向日葵">
+      <defs>
+        <linearGradient id="bg_psr1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#451a03"/><stop offset="55%" stop-color="#b45309"/><stop offset="100%" stop-color="#14532d"/></linearGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_psr1)"/>
+      <circle cx="90" cy="86" r="64" fill="#fde047" opacity="0.16"/>
+      <ellipse cx="64" cy="166" rx="26" ry="9" fill="#22c55e" stroke="#bbf7d0" stroke-width="2" transform="rotate(-14 64 166)"/>
+      <ellipse cx="116" cy="166" rx="26" ry="9" fill="#22c55e" stroke="#bbf7d0" stroke-width="2" transform="rotate(14 116 166)"/>
+      <rect x="84" y="114" width="12" height="52" rx="5" fill="#16a34a" stroke="#86efac" stroke-width="2"/>
+      <g transform="translate(90 86)">
+        <ellipse cx="0" cy="-42" rx="11" ry="20" fill="#fde047" stroke="#b45309" stroke-width="2"/>
+        <ellipse cx="0" cy="-42" rx="11" ry="20" fill="#fbbf24" stroke="#b45309" stroke-width="2" transform="rotate(45)"/>
+        <ellipse cx="0" cy="-42" rx="11" ry="20" fill="#fde047" stroke="#b45309" stroke-width="2" transform="rotate(90)"/>
+        <ellipse cx="0" cy="-42" rx="11" ry="20" fill="#fbbf24" stroke="#b45309" stroke-width="2" transform="rotate(135)"/>
+        <ellipse cx="0" cy="-42" rx="11" ry="20" fill="#fde047" stroke="#b45309" stroke-width="2" transform="rotate(180)"/>
+        <ellipse cx="0" cy="-42" rx="11" ry="20" fill="#fbbf24" stroke="#b45309" stroke-width="2" transform="rotate(225)"/>
+        <ellipse cx="0" cy="-42" rx="11" ry="20" fill="#fde047" stroke="#b45309" stroke-width="2" transform="rotate(270)"/>
+        <ellipse cx="0" cy="-42" rx="11" ry="20" fill="#fbbf24" stroke="#b45309" stroke-width="2" transform="rotate(315)"/>
+        <circle cx="0" cy="0" r="28" fill="#78350f" stroke="#fef08a" stroke-width="3.5"/>
+        <circle cx="-10" cy="-5" r="4.5" fill="#fef08a"/><circle cx="10" cy="-5" r="4.5" fill="#fef08a"/>
+        <path d="M-11 8 Q0 18 11 8" fill="none" stroke="#fef08a" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+    </svg>`,
+
+    plant_sr2: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="磁暴电磁菇">
+      <defs>
+        <linearGradient id="bg_psr2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="60%" stop-color="#581c87"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_psr2)"/>
+      <circle cx="90" cy="84" r="62" fill="none" stroke="#c084fc" stroke-width="2.5" stroke-dasharray="10,7" opacity="0.65"/>
+      <circle cx="90" cy="84" r="48" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6,6" opacity="0.6"/>
+      <path d="M74 114 L78 164 L102 164 L106 114 Z" fill="#e2e8f0" stroke="#4c1d95" stroke-width="3"/>
+      <path d="M40 110 C40 48, 140 48, 140 110 Z" fill="#7e22ce" stroke="#e9d5ff" stroke-width="3.5"/>
+      <path d="M56 72 C56 44, 124 44, 124 72" fill="none" stroke="#38bdf8" stroke-width="4"/>
+      <circle cx="90" cy="82" r="14" fill="#38bdf8" stroke="#fff" stroke-width="3"/>
+      <circle cx="90" cy="82" r="6" fill="#fff"/>
+      <polyline points="26,76 42,84 34,94 48,100" fill="none" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+      <polyline points="154,76 138,84 146,94 132,100" fill="none" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+      <rect x="82" y="132" width="16" height="5" rx="2" fill="#7e22ce"/>
+    </svg>`,
+
+    plant_sr3: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="闪电芦苇">
+      <defs>
+        <linearGradient id="bg_psr3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="55%" stop-color="#1d4ed8"/><stop offset="100%" stop-color="#065f46"/></linearGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_psr3)"/>
+      <polyline points="122,56 150,40 140,68 166,58 136,92" fill="none" stroke="#fde047" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline points="56,64 26,48 38,76 16,70 46,98" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M84 170 L84 96 M96 170 L96 106" stroke="#22c55e" stroke-width="8" stroke-linecap="round"/>
+      <ellipse cx="70" cy="158" rx="24" ry="8" fill="#16a34a" transform="rotate(-18 70 158)"/>
+      <ellipse cx="110" cy="158" rx="24" ry="8" fill="#16a34a" transform="rotate(18 110 158)"/>
+      <rect x="74" y="42" width="32" height="56" rx="16" fill="#0ea5e9" stroke="#fef08a" stroke-width="3.5"/>
+      <circle cx="90" cy="56" r="10" fill="#fde047" stroke="#fff" stroke-width="2.5"/>
+      <circle cx="82" cy="78" r="4" fill="#0f172a"/><circle cx="98" cy="78" r="4" fill="#0f172a"/>
+      <path d="M84 86 L96 86" stroke="#fef08a" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`,
+
+    plant_ssr1: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="量子玉米炮">
+      <defs>
+        <linearGradient id="bg_pssr1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#451a03"/><stop offset="50%" stop-color="#b45309"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>
+        <linearGradient id="corn_pssr1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#eab308"/></linearGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_pssr1)"/>
+      <rect x="28" y="136" width="124" height="22" rx="10" fill="#334155" stroke="#94a3b8" stroke-width="3"/>
+      <circle cx="54" cy="158" r="12" fill="#0f172a" stroke="#fde047" stroke-width="3"/>
+      <circle cx="126" cy="158" r="12" fill="#0f172a" stroke="#fde047" stroke-width="3"/>
+      <g transform="rotate(-24 90 104)">
+        <rect x="34" y="76" width="114" height="46" rx="22" fill="url(#corn_pssr1)" stroke="#fff" stroke-width="3.5"/>
+        <line x1="60" y1="78" x2="60" y2="120" stroke="#a16207" stroke-width="2"/>
+        <line x1="84" y1="78" x2="84" y2="120" stroke="#a16207" stroke-width="2"/>
+        <line x1="108" y1="78" x2="108" y2="120" stroke="#a16207" stroke-width="2"/>
+        <ellipse cx="144" cy="99" rx="9" ry="18" fill="#fef08a" stroke="#f97316" stroke-width="3"/>
+      </g>
+      <path d="M52 126 Q90 104 128 128 L120 142 Q90 132 60 142 Z" fill="#16a34a" stroke="#bbf7d0" stroke-width="2.5"/>
+      <polygon points="148,44 152,54 162,58 152,62 148,72 144,62 134,58 144,54" fill="#fef08a"/>
+    </svg>`,
+
+    plant_ur1: () => `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="时空太阳神">
+      <defs>
+        <linearGradient id="bg_pur1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="45%" stop-color="#7c2d12"/><stop offset="100%" stop-color="#065f46"/></linearGradient>
+        <linearGradient id="sun_pur1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="45%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#22c55e"/></linearGradient>
+      </defs>
+      <rect width="180" height="200" rx="18" fill="url(#bg_pur1)"/>
+      <circle cx="90" cy="94" r="70" fill="none" stroke="url(#sun_pur1)" stroke-width="3.5" stroke-dasharray="12,6" opacity="0.8"/>
+      <ellipse cx="90" cy="94" rx="76" ry="20" fill="none" stroke="#fde047" stroke-width="2.5" opacity="0.65" transform="rotate(-16 90 94)"/>
+      <g transform="translate(90 94)">
+        <polygon points="0,-60 12,-28 0,-18 -12,-28" fill="#fef08a"/>
+        <polygon points="0,60 12,28 0,18 -12,28" fill="#34d399"/>
+        <polygon points="-60,0 -28,-12 -18,0 -28,12" fill="#fde047"/>
+        <polygon points="60,0 28,-12 18,0 28,12" fill="#fde047"/>
+        <polygon points="-42,-42 -16,-24 -24,-16" fill="#38bdf8"/>
+        <polygon points="42,-42 16,-24 24,-16" fill="#f472b6"/>
+        <polygon points="-42,42 -16,24 -24,16" fill="#f472b6"/>
+        <polygon points="42,42 16,24 24,16" fill="#38bdf8"/>
+        <circle cx="0" cy="0" r="32" fill="url(#sun_pur1)" stroke="#fff" stroke-width="3.5"/>
+        <polygon points="0,-16 14,0 0,16 -14,0" fill="#fff"/>
+      </g>
+      <polygon points="34,36 37,44 45,47 37,50 34,58 31,50 23,47 31,44" fill="#fef08a"/>
+      <polygon points="148,148 151,156 159,159 151,162 148,170 145,162 137,159 145,156" fill="#34d399"/>
     </svg>`,
   };
 

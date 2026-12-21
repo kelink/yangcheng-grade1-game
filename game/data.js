@@ -1,5 +1,6 @@
 /**
- * 《羊城小状元：早茶闯关记》v4 广州新教材全单元强化题库与三阶教学配置
+ * 《羊城超能特训营 · 知识大乱斗》v5 广州新教材全单元强化题库与三阶教学配置
+ * 全面去低龄化 · 四大炫酷多宇宙竞技场 · 32 张原创全息盲盒卡
  * 对齐 2024–2026 新课标：
  * - 语文：新统编版（部编版）一年级上册(8单元) + 下册(8单元)（含拼音/拼读/田字格书写）
  * - 数学：新人教版一年级上册(数学游戏+5单元) + 下册(6单元) + 钟表趣味拓展（含7大原理动画）
@@ -10,18 +11,26 @@
   'use strict';
 
   const BALANCE = {
-    version: 4,
+    version: 5,
     defaultPracticeLength: 12,
+    defaultBattleTheme: 'titan',
     practiceLengths: [
-      { id: 8, label: '8题 速练', desc: '轻松热身', bonusCoins: 0 },
+      { id: 8, label: '8题 速练', desc: '热身开局', bonusCoins: 0 },
       { id: 12, label: '12题 强化', desc: '默认推荐', bonusCoins: 15 },
-      { id: 16, label: '16题 挑战', desc: '高能冲刺', bonusCoins: 35 },
+      { id: 16, label: '16题 排位', desc: '冲刺封神', bonusCoins: 35 },
     ],
     difficulties: {
-      easy: { label: '入门', desc: '每次 8 题 · 轻松闯关', roundLength: 8, unitLength: 8, starsPerCorrect: 1, comboBonusAt: 3 },
-      normal: { label: '强化', desc: '每次 12 题 · 稳步提升', roundLength: 12, unitLength: 12, starsPerCorrect: 1, comboBonusAt: 3 },
-      challenge: { label: '挑战', desc: '每次 16 题 · 双倍星星', roundLength: 16, unitLength: 16, starsPerCorrect: 2, comboBonusAt: 3 },
+      easy: { label: '热身', desc: '每次 8 题 · 极速上手', roundLength: 8, unitLength: 8, starsPerCorrect: 1, comboBonusAt: 3 },
+      normal: { label: '强化', desc: '每次 12 题 · 稳步上分', roundLength: 12, unitLength: 12, starsPerCorrect: 1, comboBonusAt: 3 },
+      challenge: { label: '排位', desc: '每次 16 题 · 双倍星星', roundLength: 16, unitLength: 16, starsPerCorrect: 2, comboBonusAt: 3 },
     },
+    rankTiers: [
+      { min: 100, tier: 'SSS', label: '教科书级封神！', color: '#fde047' },
+      { min: 90, tier: 'SS', label: '全场焦点', color: '#f472b6' },
+      { min: 80, tier: 'S', label: '稳稳拿捏', color: '#38bdf8' },
+      { min: 60, tier: 'A', label: '渐入佳境', color: '#34d399' },
+      { min: 0, tier: 'B', label: '萌新上号', color: '#94a3b8' },
+    ],
     retryDelayQuestions: 2,
     maxHistoryEntries: 5,
     economy: {
@@ -48,18 +57,18 @@
       ],
     },
     badges: [
-      { id: 'first_star', icon: '🌸', name: '木棉新星', desc: '完成第 1 题' },
-      { id: 'first_run', icon: '🏆', name: '早茶小客官', desc: '完成第 1 局闯关' },
-      { id: 'streak_3', icon: '🔥', name: '三连小火苗', desc: '连续答对 3 题' },
-      { id: 'streak_5', icon: '⚡', name: '五连小天才', desc: '连续答对 5 题' },
-      { id: 'streak_8', icon: '👑', name: '十项全能王', desc: '连续答对 8 题' },
-      { id: 'cn_5', icon: '🥟', name: '早茶识字星', desc: '累计答对 5 道语文题' },
-      { id: 'cn_15', icon: '📜', name: '小小木棉诗人', desc: '累计答对 15 道语文题' },
-      { id: 'math_5', icon: '🚂', name: '点心凑十手', desc: '累计答对 5 道数学题' },
-      { id: 'math_15', icon: '🧮', name: '珠江神算子', desc: '累计答对 15 道数学题' },
-      { id: 'en_5', icon: '🎈', name: '气球英语星', desc: '累计答对 5 道英语题' },
-      { id: 'en_15', icon: '🌍', name: '羊城小翻译', desc: '累计答对 15 道英语题' },
-      { id: 'all_round', icon: '🐐', name: '羊城小状元', desc: '单局正确率 ≥ 85% 且答对 ≥ 6 题' },
+      { id: 'first_star', icon: '⚡', name: '首胜上号', desc: '完成第 1 题' },
+      { id: 'first_run', icon: '🏆', name: '全场MVP', desc: '完成第 1 局特训' },
+      { id: 'streak_3', icon: '🔥', name: '三连起飞', desc: '连续答对 3 题' },
+      { id: 'streak_5', icon: '💥', name: '五连泰裤辣', desc: '连续答对 5 题' },
+      { id: 'streak_8', icon: '👑', name: '八连直接封神', desc: '连续答对 8 题' },
+      { id: 'cn_5', icon: '🥟', name: '语文破盾手', desc: '累计答对 5 道语文题' },
+      { id: 'cn_15', icon: '📜', name: '诗词大魔王', desc: '累计答对 15 道语文题' },
+      { id: 'math_5', icon: '🚂', name: '凑十秒算王', desc: '累计答对 5 道数学题' },
+      { id: 'math_15', icon: '🧮', name: 'CPU拉满神算', desc: '累计答对 15 道数学题' },
+      { id: 'en_5', icon: '🎧', name: '英语听力星', desc: '累计答对 5 道英语题' },
+      { id: 'en_15', icon: '🌍', name: '口语全能王', desc: '累计答对 15 道英语题' },
+      { id: 'all_round', icon: '🐐', name: '羊城封神王', desc: '单局正确率 ≥ 85% 且答对 ≥ 6 题' },
     ],
   };
 
@@ -108,34 +117,99 @@
     },
   ];
 
-  // ==================== 盲盒卡册系列（3 系列 × 8 张 = 24 张原创卡） ====================
+  // ==================== 4 大多宇宙战斗主题 ====================
+  const BATTLE_THEMES = [
+    {
+      id: 'titan',
+      short: '紫晶灭建国',
+      title: '灭霸终局·紫晶战场',
+      sub: '紫晶霸主「灭建国」梗彩蛋',
+      icon: '💎',
+      heroName: '苍穹光刃战士',
+      bossName: '紫晶霸主·灭建国',
+      accent: '#a855f7',
+      accent2: '#38bdf8',
+      glow: 'rgba(168, 85, 247, 0.42)',
+      hype: ['响指被我挡下啦！', '灭建国直接破防！', '紫晶护盾已碎！'],
+    },
+    {
+      id: 'delta',
+      short: '三角洲撤离',
+      title: '战术先锋·三角洲撤离',
+      sub: '暗影特战 · 知识撤离行动',
+      icon: '🎯',
+      heroName: '暗影特战先锋',
+      bossName: '重装机甲卫兵',
+      accent: '#10b981',
+      accent2: '#f59e0b',
+      glow: 'rgba(16, 185, 129, 0.42)',
+      hype: ['破甲暴击！', '空投已锁定！', '信号弹拉满，准备撤离！'],
+    },
+    {
+      id: 'eggy',
+      short: '潮流蛋仔派',
+      title: '潮流派对·蛋仔竞速夜赛',
+      sub: '超燃霓虹冲关赛',
+      icon: '🥚',
+      heroName: '霓虹超跑蛋仔',
+      bossName: '重锤合金霸王机',
+      accent: '#f472b6',
+      accent2: '#fde047',
+      glow: 'rgba(244, 114, 182, 0.46)',
+      hype: ['撞飞对面霸王机！', '涡轮加速直接起飞！', '霓虹冲线MVP！'],
+    },
+    {
+      id: 'pvz',
+      short: '植物保卫战',
+      title: '草坪防线·植物保卫战',
+      sub: '知识防线 · 炮台守卫战',
+      icon: '🌱',
+      heroName: '量子机甲豌豆',
+      bossName: '铁桶机甲僵尸',
+      accent: '#22c55e',
+      accent2: '#facc15',
+      glow: 'rgba(34, 197, 94, 0.46)',
+      hype: ['双发豌豆火力全开！', '铁桶直接轰飞！', '阳光能量拉满！'],
+    },
+  ];
+
+  // ==================== 盲盒卡册系列（4 系列 × 8 张 = 32 张原创全息闪卡） ====================
   const CARD_SERIES = [
     {
       id: 'egg',
-      name: 'Q萌派对卡包',
-      short: 'Q萌派对',
+      name: '潮流蛋仔盲盒',
+      short: '潮流蛋仔',
       icon: '🥚',
-      desc: '圆滚滚的派对萌蛋小伙伴，戴帽踏浪闪亮登场！',
+      desc: '霓虹派对限定潮玩蛋仔，全息涂装冲关夜赛直接C位出道！',
       packColor: 'linear-gradient(145deg, #ffe066 0%, #ff9f43 52%, #ff6b9d 100%)',
-      accent: '#ff8a00',
+      accent: '#f472b6',
     },
     {
       id: 'hero',
-      name: '光之英雄卡包',
-      short: '光之英雄',
+      name: '灭霸紫晶英雄包',
+      short: '灭霸紫晶',
       icon: '⚡',
-      desc: '胸口能量核心熠熠生辉，守护羊城的几何光之巨人！',
+      desc: '胸口能量核全功率爆燃，直面紫晶霸主灭建国的传奇战甲！',
       packColor: 'linear-gradient(145deg, #4facfe 0%, #5e60ce 55%, #f72585 100%)',
-      accent: '#3b82f6',
+      accent: '#a855f7',
     },
     {
       id: 'tactical',
-      name: '战术先锋道具包',
-      short: '战术先锋',
+      name: '三角洲战术包',
+      short: '三角洲',
       icon: '🛰️',
-      desc: '炫酷未来探索装备与荣耀徽章，开启智慧补给箱！',
-      packColor: 'linear-gradient(145deg, #2ec4b6 0%, #1d3557 55%, #457b9d 100%)',
-      accent: '#0f766e',
+      desc: '硬核夜视装备、黄金通行卡与空投秘宝，锁定满星撤离！',
+      packColor: 'linear-gradient(145deg, #10b981 0%, #0f172a 55%, #f59e0b 100%)',
+      accent: '#10b981',
+    },
+    {
+      id: 'plant',
+      name: '草坪防线道具包',
+      short: '植物防线',
+      icon: '🌱',
+      desc: '赛博草坪硬核火力炮台与阳光核芯，守住知识防线绝不破防！',
+      packColor: 'linear-gradient(145deg, #22c55e 0%, #065f46 55%, #facc15 100%)',
+      accent: '#22c55e',
     },
   ];
 
@@ -146,7 +220,7 @@
     { id: 'egg_sr1', series: 'egg', rarity: 'SR', name: '滑板闪电蛋', title: '酷炫追风侠', flavor: '踩着霓虹滑板稳稳漂移，连击三题也不晃！' },
     { id: 'egg_sr2', series: 'egg', rarity: 'SR', name: '星夜画家蛋', title: '调色魔法师', flavor: '贝雷帽下藏着灵感，用星星画笔涂满整张答卷。' },
     { id: 'egg_sr3', series: 'egg', rarity: 'SR', name: '派对DJ蛋', title: '节拍小达人', flavor: '戴上大耳机打起节拍，把背课文变成蹦迪歌！' },
-    { id: 'egg_ssr1', series: 'egg', rarity: 'SSR', name: '皇冠金蛋仔', title: '闪耀满分王', flavor: '通体洒满星光金粉，只有认真闯关的小状元才能遇见！' },
+    { id: 'egg_ssr1', series: 'egg', rarity: 'SSR', name: '皇冠金蛋仔', title: '全场MVP', flavor: '通体洒满星光金粉，只有连胜封神的超能玩家才能遇见！' },
     { id: 'egg_ur1', series: 'egg', rarity: 'UR', name: '彩虹极光蛋皇', title: '传说级派对星主', flavor: '身披七彩极光披风与小羽翼，点亮整座羊城夜空！' },
 
     { id: 'hero_r1', series: 'hero', rarity: 'R', name: '晨光守卫', title: '初晓之光', flavor: '胸前蓝色核心温暖闪烁，默默守护每一张课桌。' },
@@ -156,7 +230,7 @@
     { id: 'hero_sr2', series: 'hero', rarity: 'SR', name: '潮汐波光', title: '珠江水灵', flavor: '周身环绕清澈水环，冷静细心算出每一道凑十题。' },
     { id: 'hero_sr3', series: 'hero', rarity: 'SR', name: '木棉赤光', title: '羊城花卫', flavor: '手握木棉花瓣光盾，把广州春天的力量带进考场。' },
     { id: 'hero_ssr1', series: 'hero', rarity: 'SSR', name: '曜金破晓者', title: '耀眼旭日之翼', flavor: '背后绽放璀璨日轮光羽，驱散一切小粗心！' },
-    { id: 'hero_ur1', series: 'hero', rarity: 'UR', name: '极光银河尊', title: '传说级宇宙光神', flavor: '菱形星核牵引银河光环，见证小状元的每一次飞跃！' },
+    { id: 'hero_ur1', series: 'hero', rarity: 'UR', name: '极光银河尊', title: '传说级宇宙光神', flavor: '菱形星核牵引银河光环，见证羊城超能王的每一次起飞！' },
 
     { id: 'tac_r1', series: 'tactical', rarity: 'R', name: '夜视探索镜', title: '细心观察器', flavor: '戴上青光护目镜，拼音声调的细微差别一眼看穿！' },
     { id: 'tac_r2', series: 'tactical', rarity: 'R', name: '侦察迷你机', title: '小巧飞行员', flavor: '四旋翼嗡嗡巡航，替你把错题提前扫描出来。' },
@@ -166,6 +240,15 @@
     { id: 'tac_sr3', series: 'tactical', rarity: 'SR', name: '全息罗盘仪', title: '方位领航腕表', flavor: '上下前后左右全掌握，校园寻宝从不迷路。' },
     { id: 'tac_ssr1', series: 'tactical', rarity: 'SSR', name: '先锋荣耀章', title: '满星勋章', flavor: '金蓝羽翼托起五芒核心，颁给坚持完成挑战的你！' },
     { id: 'tac_ur1', series: 'tactical', rarity: 'UR', name: '钻石核心匣', title: '传说级星辰秘宝', flavor: '悬浮于装甲光框中的彩虹棱晶，凝聚全部专注力！' },
+
+    { id: 'plant_r1', series: 'plant', rarity: 'R', name: '机甲豌豆', title: '草坪主力射手', flavor: '赛博翡翠炮管装填完毕，答对一题连发等离子豌豆！' },
+    { id: 'plant_r2', series: 'plant', rarity: 'R', name: '极寒冰晶射手', title: '霜冻控场核心', flavor: '零下冰晶弹精准命中，瞬间冻结铁桶怪的行动节奏！' },
+    { id: 'plant_r3', series: 'plant', rarity: 'R', name: '合金坚果盾', title: '前排硬核坦克', flavor: '钛合金外壳硬接所有难题，稳住阵型给大脑充能反打！' },
+    { id: 'plant_sr1', series: 'plant', rarity: 'SR', name: '聚变向日葵', title: '高能阳光引擎', flavor: '黄金光环持续输出高能阳光，刷题效率直接拉满！' },
+    { id: 'plant_sr2', series: 'plant', rarity: 'SR', name: '磁暴电磁菇', title: '破甲干扰专家', flavor: '一发脉冲把铁桶帽吸飞上天，难题再硬也秒变透明！' },
+    { id: 'plant_sr3', series: 'plant', rarity: 'SR', name: '闪电芦苇', title: '链式雷电输出', flavor: '电弧在草坪格之间疯狂弹跳，连击 3+ 直接清场！' },
+    { id: 'plant_ssr1', series: 'plant', rarity: 'SSR', name: '量子玉米炮', title: '终极轨道重炮', flavor: '蓄力发射金色量子玉米弹，一炮轰出满屏 SSS 光波！' },
+    { id: 'plant_ur1', series: 'plant', rarity: 'UR', name: '时空太阳神', title: '传说级防线主宰', flavor: '执掌昼夜星轨的终极植物核心，全场MVP非它莫属！' },
   ];
 
   // ==================== 单元地图清单（一年级共 39 个单元） ====================
@@ -437,7 +520,7 @@
     { unit: 'cn_1b_u5', kind: 'tone', char: '虫', emoji: '🐛', prompt: '「虫子」的「虫」拼音是？', ans: 'chóng', opts: ['chóng', 'cóng', 'chón', 'chōng'], hint: '翘舌 ch + 后鼻音 óng', speak: '虫' },
     { unit: 'cn_1b_u6', kind: 'tone', char: '荷', emoji: '🪷', prompt: '「荷叶」的「荷」正确拼音是？', ans: 'hé', opts: ['hé', 'hē', 'hě', 'hè'], hint: '第二声 hé', speak: '荷' },
     { unit: 'cn_1b_u7', kind: 'tone', char: '钟', emoji: '⏰', prompt: '「分钟」的「钟」拼音是？', ans: 'zhōng', opts: ['zhōng', 'zōng', 'zhōn', 'zhóng'], hint: '翘舌 zh + 后鼻音 ōng', speak: '钟' },
-    { unit: 'cn_1b_u8', kind: 'tone', char: '星', emoji: '🐞', prompt: '「七星瓢虫」的「瓢」拼音是？', ans: 'piáo', opts: ['piáo', 'piāo', 'piǎo', 'biáo'], hint: '送气音 p + i + áo', speak: '瓢' },
+    { unit: 'cn_1b_u8', kind: 'tone', char: '瓢', emoji: '🐞', prompt: '「七星瓢虫」的「瓢」拼音是？', ans: 'piáo', opts: ['piáo', 'piāo', 'piǎo', 'biáo'], hint: '送气音 p + i + áo', speak: '瓢' },
   ];
 
   // ==================== 语文拼读工坊（声母 + 韵母 + 声调碰撞合体） ====================
@@ -468,7 +551,7 @@
     { unit: 'cn_1a_u7', initial: 'ch', medial: 'u', final: 'an', toneFinal: 'án', syllable: 'chuán', char: '船', word: '小船', emoji: '⛵', tip: '三拼音节 ch-u-án！', distractors: ['月', '天', '星'] },
     { unit: 'cn_1a_u7', initial: 'b', final: 'ao', toneFinal: 'ǎo', syllable: 'bǎo', char: '宝', word: '两件宝', emoji: '💎', tip: 'b + ǎo → bǎo！', distractors: ['脑', '手', '工'] },
     { unit: 'cn_1a_u8', initial: 'b', final: 'i', toneFinal: 'ǐ', syllable: 'bǐ', char: '比', word: '比尾巴', emoji: '⚖️', tip: 'b + ǐ → bǐ！', distractors: ['长', '短', '把'] },
-    { unit: 'cn_1a_u8', initial: 'w', final: 'a', toneFinal: 'ā', syllable: 'wā', char: '哇', word: '青蛙', emoji: '🐸', tip: 'w + ā → wā！', distractors: ['猫', '鸭', '鸟'] },
+    { unit: 'cn_1a_u8', initial: 'w', final: 'a', toneFinal: 'ā', syllable: 'wā', char: '蛙', word: '青蛙', emoji: '🐸', tip: 'w + ā → wā！', distractors: ['猫', '鸭', '鸟'] },
 
     // 1B
     { unit: 'cn_1b_u1', initial: 'q', final: 'ing', toneFinal: 'īng', syllable: 'qīng', char: '青', word: '青蛙', emoji: '🐸', tip: '青字族声旁，q + īng → qīng！', distractors: ['晴', '请', '情'] },
@@ -530,7 +613,7 @@
     { unit: 'cn_1a_u7', char: '右', pinyin: 'yòu', strokes: 5, tip: '横长撇短，下面口字略扁' },
     { unit: 'cn_1a_u7', char: '我', pinyin: 'wǒ', strokes: 7, tip: '斜钩弯度优美有力，最后别忘右上点' },
 
-    { unit: 'cn_1a_u8', char: '比', pinyin: 'bǐ', strokes: 4, tip: '左横右竖提，右边竖弯钩写舒展' },
+    { unit: 'cn_1a_u8', char: '比', pinyin: 'bǐ', strokes: 4, tip: '先左后右：横→竖提→撇→竖弯钩，右边舒展' },
     { unit: 'cn_1a_u8', char: '长', pinyin: 'cháng', strokes: 4, tip: '撇、横、竖提、捺，横画略上斜' },
     { unit: 'cn_1a_u8', char: '半', pinyin: 'bàn', strokes: 5, tip: '点撇呼应，下横长，悬针竖居中' },
     { unit: 'cn_1a_u8', char: '问', pinyin: 'wèn', strokes: 6, tip: '先写门字框（点、竖、横折钩），再写口' },
@@ -541,9 +624,9 @@
     { unit: 'cn_1b_u1', char: '清', pinyin: 'qīng', strokes: 11, tip: '三点水呈弧形，右边青字紧靠左旁' },
     { unit: 'cn_1b_u1', char: '晴', pinyin: 'qíng', strokes: 12, tip: '日字旁写瘦高，右边青字横画对齐' },
 
-    { unit: 'cn_1b_u2', char: '吃', pinyin: 'chī', strokes: 6, tip: '口字旁写小靠上，右边横斜钩舒展' },
+    { unit: 'cn_1b_u2', char: '吃', pinyin: 'chī', strokes: 6, tip: '口字旁写小靠上，右边撇→横→横斜钩舒展' },
     { unit: 'cn_1b_u2', char: '江', pinyin: 'jiāng', strokes: 6, tip: '三点水左低右微高，工字下横拉长' },
-    { unit: 'cn_1b_u2', char: '北', pinyin: 'běi', strokes: 5, tip: '先左竖横提，再右撇竖弯钩' },
+    { unit: 'cn_1b_u2', char: '北', pinyin: 'běi', strokes: 5, tip: '先左（竖→横→提），再右（撇→竖弯钩）' },
     { unit: 'cn_1b_u2', char: '京', pinyin: 'jīng', strokes: 8, tip: '点横盖住扁口，下面小字居中对称' },
 
     { unit: 'cn_1b_u3', char: '他', pinyin: 'tā', strokes: 5, tip: '单人旁挺立，右边也字横折钩要倾斜' },
@@ -567,8 +650,8 @@
     { unit: 'cn_1b_u6', char: '美', pinyin: 'měi', strokes: 9, tip: '上面羊字不出头，下面大字横最长' },
 
     { unit: 'cn_1b_u7', char: '文', pinyin: 'wén', strokes: 4, tip: '点居中、横平稳、撇捺交叉在中心' },
-    { unit: 'cn_1b_u7', char: '包', pinyin: 'bāo', strokes: 5, tip: '撇横折钩包围，巳封口后竖弯钩舒展' },
-    { unit: 'cn_1b_u7', char: '平', pinyin: 'píng', strokes: 5, tip: '点撇对称，下横最长，中竖直立' },
+    { unit: 'cn_1b_u7', char: '包', pinyin: 'bāo', strokes: 5, tip: '撇、横折钩包围，里面横折→横→竖弯钩舒展' },
+    { unit: 'cn_1b_u7', char: '平', pinyin: 'píng', strokes: 5, tip: '先上短横，再点撇对称，下横最长，中竖直立' },
     { unit: 'cn_1b_u7', char: '坐', pinyin: 'zuò', strokes: 7, tip: '两人站在土上，最后长横托住整字' },
 
     { unit: 'cn_1b_u8', char: '七', pinyin: 'qī', strokes: 2, tip: '短横略向上斜，竖弯钩舒展圆润' },
@@ -753,7 +836,7 @@
         { en: 'door', zh: '门', emoji: '🚪' },
         { en: 'floor', zh: '地板', emoji: '🪵' },
         { en: 'box', zh: '盒子', emoji: '📦' },
-        { en: 'lamp', zh: '台灯', emoji: '🛋️' },
+        { en: 'lamp', zh: '台灯', emoji: '💡' },
       ],
       prepositions: [
         { prep: 'in', zh: '在……里面', prompt: 'Look! The cat is ___ the box.', scene: 'in', hint: 'in 表示在箱子里面' },
@@ -1011,31 +1094,41 @@
   ];
 
   const PRAISE_WORDS = [
-    '光刃命中！太厉害啦！',
-    '满分操作！能量爆表！',
-    '哇，真系叻！',
-    '小状元就是你！',
-    '漂亮！稳稳拿捏！',
-    'Awesome strike!',
-    'Super star!',
+    '这波操作666！',
+    '直接拿下！',
+    '泰裤辣！',
+    '遥遥领先！',
+    '大脑CPU直接拉满！',
+    '对面已经破防！',
+    '秀翻全场，请求出战！',
+    '稳稳拿捏！',
+    '智商飙升1000点！',
+    '教科书级绝杀！',
   ];
 
   const COMBO_PRAISE_WORDS = [
-    '双束对波！连击超神！',
-    '势不可挡！泰坦护盾颤抖啦！',
-    '太强啦，连连破防！',
-    'Unstoppable combo!',
+    '遥遥领先！对面已经破防！',
+    '泰裤辣！秀翻全场！',
+    '大脑CPU直接拉满，起飞！',
+    '智商飙升1000点，教科书级绝杀！',
   ];
 
   const ENCOURAGE_WORDS = [
-    '护盾稳稳挡住了！再看原理反击吧！',
-    '没关系，能量充能中！',
-    '差一点点，下次一定命中！',
-    'Nice try! Shield held strong!',
+    '稳住别慌，咱能赢！',
+    '护盾硬接，看原理反杀！',
+    '差点绝杀！充波能量再来！',
+    '大招在CD，先看解析反打！',
+  ];
+
+  const VICTORY_LINES = [
+    '全场MVP！',
+    '这局稳赢，直接起飞！',
+    '快领空投盲盒！',
   ];
 
   const DATA = {
     BALANCE,
+    BATTLE_THEMES,
     GRADES,
     SEMESTERS,
     SUBJECTS,
@@ -1056,6 +1149,7 @@
     PRAISE_WORDS,
     COMBO_PRAISE_WORDS,
     ENCOURAGE_WORDS,
+    VICTORY_LINES,
   };
 
   if (typeof module !== 'undefined' && module.exports) {

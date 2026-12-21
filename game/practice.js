@@ -1,5 +1,5 @@
 /**
- * 《羊城小状元：早茶闯关记》v4 专项互动组件模块
+ * 《羊城超能特训营 · 知识大乱斗》v5 专项互动组件模块
  * - 田字格 / 四线三格 HTML5 Canvas 手写临摹（支持撤销/重写/范字开关/墨迹检测）
  * - 语文声母 + 韵母 + 声调拼读动画工坊
  * - 数学 7 大动态原理动画演示器（凑十笼/破十法/分与合/青蛙跳数轴/满十进一/图形特征/购物找零）
@@ -417,12 +417,12 @@
           <span class="tile-glyph">∅</span>
         </div>`;
 
-    const midPlus = blend.medial
-      ? `<span class="blend-plus">+</span>
-         <button type="button" class="blend-tile medial ${collided ? 'collide-mid' : ''}" data-action="blend-tap" data-part="medial">
+    const midTile = blend.medial
+      ? `<button type="button" class="blend-tile medial ${collided ? 'collide-mid' : ''}" data-action="blend-tap" data-part="medial">
            <span class="tile-role">介母</span>
            <span class="tile-glyph">${esc(blend.medial)}</span>
-         </button>`
+         </button>
+         <span class="blend-plus">+</span>`
       : '';
 
     const finalTile = `<button type="button" class="blend-tile final ${tappedFinal ? 'tapped' : ''} ${collided ? 'collide-right' : ''}" data-action="blend-tap" data-part="final">
@@ -443,7 +443,7 @@
         <div class="blend-track">
           ${initTile}
           <span class="blend-plus">+</span>
-          ${midPlus}
+          ${midTile}
           ${finalTile}
         </div>
         ${resultBadge}
@@ -667,30 +667,40 @@
   function renderAbacusCarryAnim(a, step, hideAnswer) {
     const s = Math.max(0, Math.min(2, step));
     const isCarry = Boolean(a.carry);
-    const showTens = isCarry ? (s >= 2 ? a.resultTens : a.tens) : a.tens;
-    const showOnes = isCarry
-      ? (s === 0 ? a.ones : s === 1 ? Math.min(10, a.ones + a.addOnes) : a.resultOnes)
+    const addT = Number(a.addTens) || 0;
+    const addO = Number(a.addOnes) || 0;
+    const showTens = (isCarry || addT > 0)
+      ? (s >= 2 ? a.resultTens : (s === 1 && !isCarry ? a.tens + addT : a.tens))
+      : a.tens;
+    const showOnes = (isCarry || addO > 0)
+      ? (s === 0 ? a.ones : s === 1 ? Math.min(10, a.ones + addO) : a.resultOnes)
       : a.ones;
 
     const tensBeads = Array.from({ length: Math.min(9, showTens) }, (_, i) =>
-      `<span class="ma-bead tens ${isCarry && s === 2 && i === showTens - 1 ? 'pop-gold' : ''}"></span>`
+      `<span class="ma-bead tens ${(isCarry && s === 2 && i === showTens - 1) ? 'pop-gold' : ''}"></span>`
     ).join('');
     const onesBeads = Array.from({ length: Math.min(10, showOnes) }, () =>
-      `<span class="ma-bead ones ${isCarry && s === 1 ? 'glow-gold' : ''}"></span>`
+      `<span class="ma-bead ones ${(isCarry && s === 1) ? 'glow-gold' : ''}"></span>`
     ).join('');
 
     const ansDisplay = hideAnswer && s < 2 ? '?' : hideAnswer ? '?' : `${a.resultTens != null ? a.resultTens : a.tens}${a.resultOnes != null ? a.resultOnes : a.ones}`;
     const captions = isCarry
       ? [
-          `① 十位有 <b>${a.tens}</b> 颗，个位有 <b>${a.ones}</b> 颗`,
-          `② 个位再拨 <b>${a.addOnes}</b> 颗，满 <b>10</b> 颗闪金光准备搬家！`,
-          `③ 满十进一！10 颗个位合体变成十位 <b>1</b> 颗 → <b>${ansDisplay}</b>`,
+          `① 起始数位：十位 <b>${a.tens}</b> 颗，个位 <b>${a.ones}</b> 颗${addT > 0 ? `（待加 ${addT} 个十和 ${addO} 个一）` : ''}`,
+          `② 个位先加 <b>${addO}</b> 颗 → ${a.ones + addO} 颗，满 <b>10</b> 闪金光准备进位！`,
+          `③ 满十进一！${addT > 0 ? `十位 ${a.tens}+${addT}+1=${a.resultTens}，` : ''}得 <b>${ansDisplay}</b>`,
         ]
-      : [
-          `① 先看十位杆：有 <b>${a.tens}</b> 颗珠子，表示 <b>${a.tens * 10}</b>`,
-          `② 再看个位杆：有 <b>${a.ones}</b> 颗珠子，表示 <b>${a.ones}</b>`,
-          `③ 十位和个位合起来就是：<b>${ansDisplay}</b>`,
-        ];
+      : addT > 0
+        ? [
+            `① 起始数位：十位 <b>${a.tens}</b> 颗，个位 <b>${a.ones}</b> 颗（加 <b>${addT * 10 + addO}</b>）`,
+            `② 十位加 <b>${addT}</b> 颗，个位加 <b>${addO}</b> 颗（同数位对齐！）`,
+            `③ 合起来：十位 <b>${a.resultTens}</b>、个位 <b>${a.resultOnes}</b> → <b>${ansDisplay}</b>`,
+          ]
+        : [
+            `① 先看十位杆：有 <b>${a.tens}</b> 颗珠子，表示 <b>${a.tens * 10}</b>`,
+            `② 再看个位杆：有 <b>${a.ones}</b> 颗珠子，表示 <b>${a.ones}</b>`,
+            `③ 十位和个位合起来就是：<b>${ansDisplay}</b>`,
+          ];
 
     return `
       <div class="ma-scene ma-abacus step-${s}">

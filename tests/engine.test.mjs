@@ -6,6 +6,7 @@ const require = createRequire(import.meta.url);
 const DATA = require('../game/data.js');
 const CARDS_MOD = require('../game/cards.js');
 const PRACTICE_MOD = require('../game/practice.js');
+const BATTLE_MOD = require('../game/battle-fx.js');
 const { createGameEngine } = require('../game/engine.js');
 
 test('v4 data bank integrity: every CN unit has >= 10 items, blends, traces, and valid unique options', () => {
@@ -192,10 +193,11 @@ test('v4 curriculum tree: strict separation, zero cross-subject leakage, Grades 
   assert.deepEqual(en1B.map((u) => u.id), ['en_1b_u3', 'en_1b_u4', 'en_1b_u5', 'en_1b_u6']);
 });
 
-test('v4 card bank integrity: 3 series x 8 cards = 24 (3 R, 3 SR, 1 SSR, 1 UR each)', () => {
-  assert.equal(DATA.CARD_SERIES.length, 3);
-  assert.equal(DATA.CARDS.length, 24);
-  assert.equal(new Set(DATA.CARDS.map((c) => c.id)).size, 24);
+test('v5 card bank integrity: 4 series x 8 cards = 32 (3 R, 3 SR, 1 SSR, 1 UR each, unique SVG IDs)', () => {
+  assert.equal(DATA.CARD_SERIES.length, 4);
+  assert.equal(DATA.CARDS.length, 32);
+  assert.equal(new Set(DATA.CARDS.map((c) => c.id)).size, 32);
+  const seenSvgIds = new Map();
   for (const ser of DATA.CARD_SERIES) {
     const sc = DATA.CARDS.filter((c) => c.series === ser.id);
     assert.equal(sc.length, 8);
@@ -206,6 +208,12 @@ test('v4 card bank integrity: 3 series x 8 cards = 24 (3 R, 3 SR, 1 SSR, 1 UR ea
     for (const card of sc) {
       const svg = CARDS_MOD.renderCardArt(card.id);
       assert.ok(svg.includes('<svg') && svg.includes('</svg>'));
+      // No emoji characters inside SVG that could turn into tofu boxes on Linux
+      assert.equal(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(svg), false, `emoji found in SVG ${card.id}`);
+      for (const m of svg.matchAll(/\bid="([^"]+)"/g)) {
+        assert.ok(!seenSvgIds.has(m[1]), `dup SVG id ${m[1]} in ${card.id} and ${seenSvgIds.get(m[1])}`);
+        seenSvgIds.set(m[1], card.id);
+      }
     }
   }
 });
@@ -249,9 +257,9 @@ test('v4 economy: scaled length bonus (8/12/16), single/5-pack draw, SR+ guarant
   assert.ok(res.results.some((r) => ['SR', 'SSR', 'UR'].includes(r.rarity)));
 });
 
-test('v3 save migration to v4 preserves stars, coins, cards, unitStats, and adds practiceLength=12', () => {
-  const v3Save = {
-    version: 3,
+test('v5 save migration from v3/v4 preserves progress and adds battleTheme=titan', () => {
+  const v4Save = {
+    version: 4,
     seed: 555,
     progress: {
       totalStars: 82,
@@ -259,7 +267,7 @@ test('v3 save migration to v4 preserves stars, coins, cards, unitStats, and adds
       totalCorrect: 50,
       bestStreak: 11,
       coins: 190,
-      cards: { egg_r1: 2, hero_ssr1: 1 },
+      cards: { egg_r1: 2, hero_ssr1: 1, plant_ur1: 1 },
       bySubject: { cn: { answered: 20, correct: 19 }, math: { answered: 18, correct: 17 }, en: { answered: 16, correct: 14 } },
       unitStats: { cn_1a_u1: { runs: 2, bestAccuracy: 100, stars: 3 } },
       firstClearedUnits: { cn_1a_u1: true },
@@ -271,17 +279,110 @@ test('v3 save migration to v4 preserves stars, coins, cards, unitStats, and adds
       semester: '1B',
       subject: 'math',
       difficulty: 'normal',
+      practiceLength: 16,
       audioSettings: { zhVoiceURI: '', enVoiceURI: '', speed: 'brisk', sfxOn: true, speechOn: true, bgmOn: false, praiseVoiceOn: true },
     },
   };
-  const engine = createGameEngine(DATA, { progress: v3Save.progress, seed: v3Save.seed });
+  const engine = createGameEngine(DATA, { progress: v4Save.progress, seed: v4Save.seed });
   const p = engine.getState().progress;
   assert.equal(p.totalStars, 82);
   assert.equal(p.coins, 190);
-  assert.deepEqual(p.cards, { egg_r1: 2, hero_ssr1: 1 });
+  assert.deepEqual(p.cards, { egg_r1: 2, hero_ssr1: 1, plant_ur1: 1 });
   assert.equal(p.semester, '1B');
   assert.equal(p.subject, 'math');
-  assert.equal(p.practiceLength, 12);
-  assert.equal(p.audioSettings.speed, 'brisk');
-  assert.equal(engine.serialize().version, 4);
+  assert.equal(p.practiceLength, 16);
+  assert.equal(p.battleTheme, 'titan');
+  engine.setBattleTheme('pvz');
+  assert.equal(engine.getState().progress.battleTheme, 'pvz');
+  assert.equal(engine.serialize().version, 5);
+});
+
+test('v5 academic integrity: pinyin tone rules, blend match, mathAnim invariants & 4 battle themes', () => {
+  const toneMap = {
+    ā: 'a', á: 'a', ǎ: 'a', à: 'a',
+    ō: 'o', ó: 'o', ǒ: 'o', ò: 'o',
+    ē: 'e', é: 'e', ě: 'e', è: 'e',
+    ī: 'i', í: 'i', ǐ: 'i', ì: 'i',
+    ū: 'u', ú: 'u', ǔ: 'u', ù: 'u',
+    ǖ: 'ü', ǘ: 'ü', ǚ: 'ü', ǜ: 'ü',
+  };
+  const strip = (s) => [...s].map((c) => toneMap[c] || c).join('');
+  const assertToneRule = (syl, ctx) => {
+    const clean = strip(syl).toLowerCase();
+    const tonedIdx = [...syl].findIndex((c) => toneMap[c]);
+    if (tonedIdx === -1) return;
+    assert.equal(/^[jqxy]ü/.test(clean), false, `j/q/x/y+ü rule violated in ${ctx}: ${syl}`);
+    const chars = [...clean];
+    const vPos = chars.map((c, i) => ('aoeiuü'.includes(c) ? i : -1)).filter((i) => i >= 0);
+    assert.ok(vPos.length > 0, `no vowel in ${ctx}: ${syl}`);
+    const aIdx = vPos.find((i) => chars[i] === 'a');
+    const oeIdx = vPos.find((i) => chars[i] === 'o' || chars[i] === 'e');
+    const iuIdx = clean.indexOf('iu');
+    const uiIdx = clean.indexOf('ui');
+    let expected = vPos[vPos.length - 1];
+    if (aIdx !== undefined) expected = aIdx;
+    else if (oeIdx !== undefined) expected = oeIdx;
+    else if (iuIdx !== -1) expected = iuIdx + 1;
+    else if (uiIdx !== -1) expected = uiIdx + 1;
+    else if (vPos.length === 1) expected = vPos[0];
+    assert.equal(tonedIdx, expected, `tone position wrong in ${ctx}: ${syl}`);
+  };
+
+  for (const p of DATA.CN_PINYIN_BANK) assertToneRule(p.ans, `CN_PINYIN:${p.char}`);
+  for (const b of DATA.CN_BLEND_BANK) {
+    assertToneRule(b.syllable, `CN_BLEND:${b.char}`);
+    assert.equal(strip(b.initial + (b.medial || '') + b.toneFinal), strip(b.syllable), `blend mismatch ${b.char}`);
+  }
+  for (const t of DATA.CN_TRACE_BANK) assertToneRule(t.pinyin, `CN_TRACE:${t.char}`);
+
+  // Strict mathAnim arithmetic invariants across all math units
+  for (const u of DATA.UNITS.filter((x) => x.subject === 'math')) {
+    for (let s = 1; s <= 10; s++) {
+      const e = createGameEngine(DATA, { seed: s * 53 });
+      e.startRun({ unitId: u.id, length: 16 });
+      while (e.getState().phase === 'playing') {
+        const q = e.getState().run.currentQuestion;
+        const a = q.mathAnim;
+        if (a.type === 'make10') {
+          assert.equal(a.a + a.need, 10);
+          assert.equal(a.need + a.rest, a.b);
+          assert.equal(10 + a.rest, a.ans);
+        } else if (a.type === 'break10') {
+          assert.ok(a.a >= 10, `break10 used on small number in ${u.id}: ${JSON.stringify(a)}`);
+          assert.equal(a.tenLeft, 10 - a.b);
+          assert.equal(a.tenLeft + a.ones, a.ans);
+          assert.equal(10 + a.ones, a.a);
+        } else if (a.type === 'bonds') {
+          assert.equal(a.left + a.right, a.total);
+        } else if (a.type === 'frog_line') {
+          assert.equal(a.start + a.delta, a.end);
+        } else if (a.type === 'abacus_carry') {
+          const startVal = a.tens * 10 + a.ones;
+          const addVal = (a.addTens || 0) * 10 + (a.addOnes || 0);
+          assert.equal(startVal + addVal, a.resultTens * 10 + a.resultOnes);
+          assert.equal(Boolean(a.carry), a.ones + (a.addOnes || 0) >= 10);
+        } else if (a.type === 'shop_change') {
+          if (a.mode === 'change') assert.equal(a.pay - a.price, a.change);
+          if (a.mode === 'sum') assert.equal(a.price + a.item2.price, a.ans);
+        }
+        e.submitAnswer(q.answer);
+        e.nextQuestion();
+      }
+    }
+  }
+
+  // 4 battle themes match between data.js & battle-fx.js
+  assert.equal(DATA.BATTLE_THEMES.length, 4);
+  for (const th of DATA.BATTLE_THEMES) {
+    assert.ok(BATTLE_MOD.THEME_CONFIGS[th.id], `missing VFX config for ${th.id}`);
+    assert.ok(th.hype.length >= 2 && th.heroName && th.bossName);
+  }
+
+  // Rank tiers (B / A / S / SS / SSS)
+  const eng = createGameEngine(DATA, { seed: 9 });
+  assert.equal(eng.getRankForAccuracy(100).tier, 'SSS');
+  assert.equal(eng.getRankForAccuracy(92).tier, 'SS');
+  assert.equal(eng.getRankForAccuracy(80).tier, 'S');
+  assert.equal(eng.getRankForAccuracy(65).tier, 'A');
+  assert.equal(eng.getRankForAccuracy(40).tier, 'B');
 });

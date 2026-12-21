@@ -1,12 +1,13 @@
 /**
- * 《羊城小状元：早茶闯关记》v4 纯确定性游戏引擎
+ * 《羊城超能特训营 · 知识大乱斗》v5 纯确定性游戏引擎
  * 支持：
  * - 四级课程筛选与严格分科（年级 → 上/下学期 → 独立科目 → 专属单元）
- * - 强化题量切换：8题 速练 / 12题 强化（默认）/ 16题 挑战
+ * - 四大炫酷多宇宙战斗主题 persisted (`battleTheme`: titan | delta | eggy | pvz)
+ * - 强化题量切换：8题 速练 / 12题 强化（默认）/ 16题 排位
  * - 语文专项题型：常规识字阅读 + 拼音声调辨析 + 互动拼读碰撞 + 田字格书写
  * - 数学全单元 7 大动态原理动画元数据 (`mathAnim`)
  * - 英语专项题型：听音辨词 + 情景对话 + 缺字母拼写 + 口语跟读 + 四线三格书写
- * - 无缝迁移 v1 / v2 / v3 存档
+ * - 无缝迁移 v1 / v2 / v3 / v4 存档
  */
 (function (root) {
   'use strict';
@@ -84,6 +85,7 @@
       subject: 'cn',
       difficulty: 'normal',
       practiceLength: 12, // 8 | 12 | 16
+      battleTheme: 'titan', // titan | delta | eggy | pvz
       coins: 25,
       cards: {}, // { [cardId]: count }
       soundOn: true,
@@ -126,6 +128,8 @@
     if (!data || !data.BALANCE || !data.BALANCE.difficulties[p.difficulty]) p.difficulty = 'normal';
     if (![8, 12, 16].includes(Number(p.practiceLength))) p.practiceLength = defaultLen;
     else p.practiceLength = Number(p.practiceLength);
+    const validThemes = ['titan', 'delta', 'eggy', 'pvz'];
+    if (!validThemes.includes(p.battleTheme)) p.battleTheme = (data && data.BALANCE && data.BALANCE.defaultBattleTheme) || 'titan';
     if (typeof p.coins !== 'number' || Number.isNaN(p.coins) || p.coins < 0) p.coins = startCoins;
     if (!p.cards || typeof p.cards !== 'object' || Array.isArray(p.cards)) p.cards = {};
 
@@ -389,7 +393,7 @@
           prompt: `吃掉 ${b} 个，还剩几个？`,
           bigDisplay: `${a} - ${b} = ?`,
           visual: { type: 'takeaway', a, b },
-          mathAnim: { type: 'break10', a, b, tenLeft: ans, ones: 0, ans },
+          mathAnim: { type: 'frog_line', start: a, delta: -b, end: ans, min: 0, max: 5 },
           speakText: `${a} 减 ${b} 等于几？`,
           speakLang: 'zh-CN',
           hint: `数一数还亮着的点心有几个`,
@@ -487,7 +491,7 @@
           prompt: `原来 ${a} 个，吃掉 ${b} 个，还剩几个？`,
           bigDisplay: `${a} - ${b} = ?`,
           visual: { type: 'takeaway', a, b },
-          mathAnim: { type: 'break10', a, b, tenLeft: ans, ones: 0, ans },
+          mathAnim: { type: 'frog_line', start: a, delta: -b, end: ans, min: 0, max: 10 },
           speakText: `${a} 减 ${b} 等于几？`,
           speakLang: 'zh-CN',
           hint: `数一数没划掉的还剩几个`,
@@ -703,7 +707,7 @@
           prompt: '先比十位，再比个位：',
           bigDisplay: `${left} ○ ${right}`,
           visual: { type: 'compare', left, right },
-          mathAnim: { type: 'abacus_carry', tens: Math.floor(left / 10), ones: left % 10, carry: false, resultTens: Math.floor(left / 10), resultOnes: left % 10 },
+          mathAnim: { type: 'frog_line', start: left, delta: right - left, end: right, min: 0, max: 100 },
           speakText: `${left} 和 ${right} 比大小`,
           speakLang: 'zh-CN',
           hint: '两位数比大小，先看十位谁更大！',
@@ -720,9 +724,10 @@
       if (unitId === 'math_1b_u4') {
         const modeRoll = rng();
         if (modeRoll < 0.35) {
-          const a = (2 + Math.floor(rng() * 6)) * 10;
-          const b = (1 + Math.floor(rng() * 3)) * 10;
           const op = rng() < 0.5 ? '+' : '-';
+          const a = op === '-' ? (3 + Math.floor(rng() * 6)) * 10 : (2 + Math.floor(rng() * 5)) * 10;
+          const maxB = op === '-' ? Math.min(3, a / 10 - 1) : Math.min(3, 9 - a / 10);
+          const b = (1 + Math.floor(rng() * Math.max(1, maxB))) * 10;
           const ans = op === '+' ? a + b : a - b;
           const pool = [ans - 10, ans + 10, ans - 20, ans + 20].filter((n) => n >= 0 && n <= 99);
           return {
@@ -778,30 +783,36 @@
 
       if (unitId === 'math_1b_u5') {
         const op = rng() < 0.58 ? '+' : '-';
-        const t1 = 2 + Math.floor(rng() * 5);
-        const o1 = op === '+' ? 2 + Math.floor(rng() * 5) : 4 + Math.floor(rng() * 5);
+        const doCarry = op === '+' && rng() < 0.45;
+        const t1 = 2 + Math.floor(rng() * 4); // 2..5
         const t2 = 1 + Math.floor(rng() * (op === '+' ? 3 : t1 - 1));
-        const o2 = op === '+' ? 1 + Math.floor(rng() * (9 - o1)) : 1 + Math.floor(rng() * o1);
+        const o1 = op === '+' ? (doCarry ? 5 + Math.floor(rng() * 4) : 2 + Math.floor(rng() * 5)) : 4 + Math.floor(rng() * 5);
+        const o2 = op === '+'
+          ? (doCarry ? (10 - o1) + Math.floor(rng() * Math.min(3, o1 - 4)) : 1 + Math.floor(rng() * Math.max(1, 9 - o1)))
+          : 1 + Math.floor(rng() * o1);
         const a = t1 * 10 + o1;
         const b = t2 * 10 + o2;
         const ans = op === '+' ? a + b : a - b;
         const pool = [ans + 10, ans - 10, ans + 1, ans - 1, ans + 2].filter((n) => n >= 10 && n <= 99);
+        const isCarry = op === '+' && o1 + o2 >= 10;
         return {
           id: nextId('m_col100'),
           subject: 'math',
           unitId,
           unitCode: unitMeta.code,
           kind: 'column100',
-          tag: `${tagPrefix}竖式对齐算`,
-          prompt: '相同数位对齐，先算个位再算十位：',
+          tag: `${tagPrefix}${isCarry ? '竖式进位算' : '竖式对齐算'}`,
+          prompt: isCarry ? '个位满十向十位进 1，竖式对齐算：' : '相同数位对齐，先算个位再算十位：',
           bigDisplay: `${a} ${op} ${b} = ?`,
           visual: { type: 'column', a, b, op },
           mathAnim: op === '+'
-            ? { type: 'abacus_carry', tens: t1, ones: o1, addOnes: o2, carry: o1 + o2 >= 10, resultTens: Math.floor(ans / 10), resultOnes: ans % 10 }
+            ? { type: 'abacus_carry', tens: t1, ones: o1, addTens: t2, addOnes: o2, carry: isCarry, resultTens: Math.floor(ans / 10), resultOnes: ans % 10 }
             : { type: 'bonds', total: a, left: b, right: ans, mode: 'split' },
           speakText: `${a} ${op === '+' ? '加' : '减'} ${b} 等于几？`,
           speakLang: 'zh-CN',
-          hint: `个位：${o1} ${op} ${o2} = ${op === '+' ? o1 + o2 : o1 - o2}；十位：${t1} ${op} ${t2} = ${op === '+' ? t1 + t2 : t1 - t2}`,
+          hint: isCarry
+            ? `个位 ${o1} + ${o2} = ${o1 + o2}（写 ${o1 + o2 - 10} 进 1）；十位 ${t1} + ${t2} + 1 = ${Math.floor(ans / 10)}`
+            : `个位：${o1} ${op} ${o2} = ${op === '+' ? o1 + o2 : o1 - o2}；十位：${t1} ${op} ${t2} = ${op === '+' ? t1 + t2 : t1 - t2}`,
           options: uniqueChoices(ans, pool, 4, rng).map((n) => ({ value: String(n), label: String(n) })),
           answer: String(ans),
           topicLabel: '数学·100以内笔算',
@@ -875,7 +886,9 @@
         prompt: '看一看时针和分针，现在是几点？',
         bigDisplay: '',
         visual: { type: 'clock', hour, minute },
-        mathAnim: { type: 'frog_line', start: hour, delta: 1, end: alt1, min: 1, max: 12 },
+        mathAnim: hour === 12
+          ? { type: 'frog_line', start: 12, delta: -1, end: 11, min: 1, max: 12 }
+          : { type: 'frog_line', start: hour, delta: 1, end: hour + 1, min: 1, max: 12 },
         speakText: '现在钟表上是几点？',
         speakLang: 'zh-CN',
         hint: half ? '分针指着 6 就是半点，看时针刚过几！' : '分针指着 12 就是整点，时针指几就是几时！',
@@ -1540,6 +1553,20 @@
       if ([8, 12, 16].includes(n)) progress.practiceLength = n;
       return getState();
     }
+    function setBattleTheme(themeId) {
+      if (['titan', 'delta', 'eggy', 'pvz'].includes(themeId)) progress.battleTheme = themeId;
+      return getState();
+    }
+    function getRankForAccuracy(acc) {
+      const tiers = (data.BALANCE && data.BALANCE.rankTiers) || [
+        { min: 100, tier: 'SSS', label: '教科书级封神！', color: '#fde047' },
+        { min: 90, tier: 'SS', label: '全场焦点', color: '#f472b6' },
+        { min: 80, tier: 'S', label: '稳稳拿捏', color: '#38bdf8' },
+        { min: 60, tier: 'A', label: '渐入佳境', color: '#34d399' },
+        { min: 0, tier: 'B', label: '萌新上号', color: '#94a3b8' },
+      ];
+      return tiers.find((t) => acc >= t.min) || tiers[tiers.length - 1];
+    }
     function setGrade(grade) { if (Number(grade) === 1) progress.grade = 1; return getState(); }
     function setSemester(sem) { if (['1A', '1B', 'all'].includes(sem)) progress.semester = sem; return getState(); }
     function setSubject(subj) { if (['cn', 'math', 'en'].includes(subj)) progress.subject = subj; return getState(); }
@@ -1588,7 +1615,7 @@
     }
     function serialize() {
       return {
-        version: 4,
+        version: 5,
         seed,
         phase: phase === 'settled' ? 'ready' : phase,
         progress: clone(progress),
@@ -1623,6 +1650,8 @@
       goHome,
       setDifficulty,
       setPracticeLength,
+      setBattleTheme,
+      getRankForAccuracy,
       setGrade,
       setSemester,
       setSubject,
