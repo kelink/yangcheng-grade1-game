@@ -19,6 +19,8 @@ const css = fs.readFileSync(path.join(gameDir, 'style.css'), 'utf8');
 const dataJs = fs.readFileSync(path.join(gameDir, 'data.js'), 'utf8');
 const cardsJs = fs.readFileSync(path.join(gameDir, 'cards.js'), 'utf8');
 const engineJs = fs.readFileSync(path.join(gameDir, 'engine.js'), 'utf8');
+const practiceJs = fs.readFileSync(path.join(gameDir, 'practice.js'), 'utf8');
+const battleFxJs = fs.readFileSync(path.join(gameDir, 'battle-fx.js'), 'utf8');
 const appJs = fs.readFileSync(path.join(gameDir, 'app.js'), 'utf8');
 
 // Safely inline CSS and scripts (prevent accidental </script> termination)
@@ -42,6 +44,14 @@ html = html
     () => `<script>\n${safeJs(engineJs)}\n</script>`
   )
   .replace(
+    /<script\s+src="\.\/practice\.js"><\/script>/i,
+    () => `<script>\n${safeJs(practiceJs)}\n</script>`
+  )
+  .replace(
+    /<script\s+src="\.\/battle-fx\.js"><\/script>/i,
+    () => `<script>\n${safeJs(battleFxJs)}\n</script>`
+  )
+  .replace(
     /<script\s+src="\.\/app\.js"><\/script>/i,
     () => `<script>\n${safeJs(appJs)}\n</script>`
   );
@@ -51,6 +61,6 @@ fs.writeFileSync(outFile, html, 'utf8');
 
 const bytes = Buffer.byteLength(html, 'utf8');
 console.log(`Built ${path.relative(root, outFile)} (${(bytes / 1024).toFixed(1)} KB)`);
-if (bytes > 500 * 1024) {
-  console.warn('Warning: bundle exceeds 500 KB inline budget');
+if (bytes > 750 * 1024) {
+  console.warn('Warning: bundle exceeds 750 KB inline budget');
 }

@@ -1,10 +1,12 @@
 /**
- * 《羊城小状元：早茶闯关记》v2 纯确定性游戏引擎
+ * 《羊城小状元：早茶闯关记》v4 纯确定性游戏引擎
  * 支持：
- * - 按学期（1A 上册 / 1B 下册 / all 全部）
- * - 按科目（mix 全科 / cn / math / en）
- * - 按教材具体单元（unitId，例如 cn_1b_u1 / math_1b_u6 / en_1b_u3）
- * - 每单元星级掌握度（0~3 ⭐）自动记录
+ * - 四级课程筛选与严格分科（年级 → 上/下学期 → 独立科目 → 专属单元）
+ * - 强化题量切换：8题 速练 / 12题 强化（默认）/ 16题 挑战
+ * - 语文专项题型：常规识字阅读 + 拼音声调辨析 + 互动拼读碰撞 + 田字格书写
+ * - 数学全单元 7 大动态原理动画元数据 (`mathAnim`)
+ * - 英语专项题型：听音辨词 + 情景对话 + 缺字母拼写 + 口语跟读 + 四线三格书写
+ * - 无缝迁移 v1 / v2 / v3 存档
  */
 (function (root) {
   'use strict';
@@ -44,6 +46,10 @@
     return shuffle(set, rng);
   }
 
+  function clone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
   function createDefaultAudioSettings() {
     return {
       zhVoiceURI: '',
@@ -77,6 +83,7 @@
       semester: '1A',
       subject: 'cn',
       difficulty: 'normal',
+      practiceLength: 12, // 8 | 12 | 16
       coins: 25,
       cards: {}, // { [cardId]: count }
       soundOn: true,
@@ -90,7 +97,11 @@
     const startCoins = (data && data.BALANCE && data.BALANCE.economy && typeof data.BALANCE.economy.startingCoins === 'number')
       ? data.BALANCE.economy.startingCoins
       : 25;
+    const defaultLen = (data && data.BALANCE && typeof data.BALANCE.defaultPracticeLength === 'number')
+      ? data.BALANCE.defaultPracticeLength
+      : 12;
     def.coins = startCoins;
+    def.practiceLength = defaultLen;
     if (!raw || typeof raw !== 'object') return def;
 
     const p = Object.assign({}, def, clone(raw));
@@ -101,7 +112,6 @@
     if (!p.unitStats || typeof p.unitStats !== 'object') p.unitStats = {};
     if (!raw.firstClearedUnits || typeof raw.firstClearedUnits !== 'object') {
       p.firstClearedUnits = {};
-      // Backfill existing >= 1★ units so migrated v2 players aren't falsely double-awarded first-clear on already cleared units
       for (const [uid, st] of Object.entries(p.unitStats)) {
         if (st && st.stars >= 1) p.firstClearedUnits[uid] = true;
       }
@@ -114,6 +124,8 @@
     if (!['1A', '1B', 'all'].includes(p.semester)) p.semester = '1A';
     if (!['cn', 'math', 'en'].includes(p.subject)) p.subject = 'cn';
     if (!data || !data.BALANCE || !data.BALANCE.difficulties[p.difficulty]) p.difficulty = 'normal';
+    if (![8, 12, 16].includes(Number(p.practiceLength))) p.practiceLength = defaultLen;
+    else p.practiceLength = Number(p.practiceLength);
     if (typeof p.coins !== 'number' || Number.isNaN(p.coins) || p.coins < 0) p.coins = startCoins;
     if (!p.cards || typeof p.cards !== 'object' || Array.isArray(p.cards)) p.cards = {};
 
@@ -137,17 +149,13 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
-  function clone(obj) {
-    return JSON.parse(JSON.stringify(obj));
-  }
-
   function unitById(data, unitId) {
     return data.UNITS.find((u) => u.id === unitId) || null;
   }
 
   function createGameEngine(data, options) {
     if (!data || !data.BALANCE || !Array.isArray(data.UNITS)) {
-      throw new Error('createGameEngine requires v2 GZ_GRADE1_DATA');
+      throw new Error('createGameEngine requires GZ_GRADE1_DATA');
     }
     const opts = options || {};
     const nowFn = typeof opts.now === 'function' ? opts.now : () => Date.now();
@@ -165,8 +173,8 @@
       return `${prefix}_${seed}_${seq}`;
     }
 
-    // ==================== 语文按单元出题 ====================
-    function makeCnForUnit(unitId, usedKeys) {
+    // ==================== 语文按单元强化出题（识字 + 拼音 + 拼读 + 田字格） ====================
+    function makeCnUnitChoice(unitId, usedKeys) {
       const unitMeta = unitById(data, unitId);
       const bank = data.CN_BANK.filter((x) => x.unit === unitId);
       const fresh = bank.filter((x) => !usedKeys.has(`cn_${x.unit}_${x.prompt}_${x.big}`));
@@ -194,15 +202,109 @@
       };
     }
 
-    // ==================== 数学按单元出题 ====================
+    function makeCnPinyinTone(unitId, usedKeys) {
+      const unitMeta = unitById(data, unitId);
+      const unitPool = (data.CN_PINYIN_BANK || []).filter((x) => x.unit === unitId);
+      const pool = unitPool.length ? unitPool : (data.CN_PINYIN_BANK || []);
+      if (!pool.length) return makeCnUnitChoice(unitId, usedKeys);
+      const fresh = pool.filter((x) => !usedKeys.has(`cn_py_${x.unit}_${x.char}_${x.ans}`));
+      const item = pick(fresh.length ? fresh : pool, rng);
+      usedKeys.add(`cn_py_${item.unit}_${item.char}_${item.ans}`);
+      return {
+        id: nextId('cn_py'),
+        subject: 'cn',
+        unitId,
+        unitCode: unitMeta ? unitMeta.code : '',
+        kind: 'cn_pinyin_tone',
+        tag: `${unitMeta ? unitMeta.code + ' · ' : ''}拼音辨音`,
+        prompt: item.prompt,
+        bigDisplay: item.char,
+        emoji: item.emoji,
+        speakText: item.speak || item.char,
+        speakLang: 'zh-CN',
+        speakOptions: true,
+        hint: item.hint,
+        options: shuffle(item.opts, rng).map((o) => ({ value: o, label: o, speak: o.replace(/（.*）/, '') })),
+        answer: item.ans,
+        topicLabel: '语文·拼音声调',
+      };
+    }
+
+    function makeCnBlend(unitId, usedKeys) {
+      const unitMeta = unitById(data, unitId);
+      const unitPool = (data.CN_BLEND_BANK || []).filter((x) => x.unit === unitId);
+      const pool = unitPool.length ? unitPool : (data.CN_BLEND_BANK || []);
+      if (!pool.length) return makeCnUnitChoice(unitId, usedKeys);
+      const fresh = pool.filter((x) => !usedKeys.has(`cn_bl_${x.syllable}_${x.char}`));
+      const item = pick(fresh.length ? fresh : pool, rng);
+      usedKeys.add(`cn_bl_${item.syllable}_${item.char}`);
+      const opts = shuffle([item.char, ...(item.distractors || []).slice(0, 3)], rng);
+      return {
+        id: nextId('cn_bl'),
+        subject: 'cn',
+        unitId,
+        unitCode: unitMeta ? unitMeta.code : '',
+        kind: 'cn_blend',
+        tag: `${unitMeta ? unitMeta.code + ' · ' : ''}互动拼读`,
+        prompt: '先点声母、韵母听声音，再点「拼一拼！」合体找汉字：',
+        bigDisplay: '',
+        blend: clone(item),
+        speakText: `${item.initial}，${item.toneFinal}，${item.syllable}，${item.word}`,
+        speakLang: 'zh-CN',
+        hint: `${item.tip} 合起来读作 ${item.syllable}「${item.char}」（${item.word}）`,
+        options: opts.map((c) => ({ value: c, label: c })),
+        answer: item.char,
+        topicLabel: '语文·拼音拼读',
+      };
+    }
+
+    function makeCnTrace(unitId, usedKeys) {
+      const unitMeta = unitById(data, unitId);
+      const unitPool = (data.CN_TRACE_BANK || []).filter((x) => x.unit === unitId);
+      const pool = unitPool.length ? unitPool : (data.CN_TRACE_BANK || []);
+      if (!pool.length) return makeCnUnitChoice(unitId, usedKeys);
+      const fresh = pool.filter((x) => !usedKeys.has(`cn_tr_${x.char}`));
+      const item = pick(fresh.length ? fresh : pool, rng);
+      usedKeys.add(`cn_tr_${item.char}`);
+      return {
+        id: nextId('cn_tr'),
+        subject: 'cn',
+        unitId,
+        unitCode: unitMeta ? unitMeta.code : '',
+        kind: 'cn_trace',
+        interactive: true,
+        tag: `${unitMeta ? unitMeta.code + ' · ' : ''}田字格书写`,
+        prompt: `在田字格里一笔一划临摹「${item.char}」（${item.pinyin} · ${item.strokes}画）：`,
+        bigDisplay: '',
+        trace: { mode: 'tianzige', target: item.char, pinyin: item.pinyin, strokes: item.strokes, tip: item.tip },
+        speakText: `${item.char}，${item.pinyin}，共 ${item.strokes} 画。${item.tip}`,
+        speakLang: 'zh-CN',
+        hint: `共 ${item.strokes} 画 · ${item.tip}`,
+        options: [{ value: '__PASS__', label: '写好啦！' }],
+        answer: '__PASS__',
+        topicLabel: '语文·田字格书写',
+      };
+    }
+
+    function makeCnForUnit(unitId, usedKeys, slotIdx) {
+      // Guarantee varied mix including pinyin, interactive blending, and Tianzige writing in every unit run!
+      if (slotIdx === 2) return makeCnPinyinTone(unitId, usedKeys);
+      if (slotIdx === 4) return makeCnBlend(unitId, usedKeys);
+      if (slotIdx === 6) return makeCnTrace(unitId, usedKeys);
+      if (slotIdx === 10) return makeCnBlend(unitId, usedKeys);
+      if (slotIdx === 13) return makeCnTrace(unitId, usedKeys);
+      return makeCnUnitChoice(unitId, usedKeys);
+    }
+
+    // ==================== 数学按单元出题（100% 附带准确 mathAnim 原理动画元数据） ====================
     function makeMathForUnit(unitId, usedKeys) {
       const unitMeta = unitById(data, unitId);
       const tagPrefix = unitMeta ? `${unitMeta.code} · ` : '';
 
       if (unitId === 'math_1a_u0') {
-        const fresh = data.MATH_POSITIONS.filter((x) => !usedKeys.has(`m_pos_${x.scene}`));
+        const fresh = data.MATH_POSITIONS.filter((x) => !usedKeys.has(`m_pos_${x.prompt}`));
         const item = pick(fresh.length ? fresh : data.MATH_POSITIONS, rng);
-        usedKeys.add(`m_pos_${item.scene}`);
+        usedKeys.add(`m_pos_${item.prompt}`);
         return {
           id: nextId('m_pos'),
           subject: 'math',
@@ -213,6 +315,7 @@
           prompt: item.prompt,
           bigDisplay: '',
           visual: { type: 'position', scene: item.scene },
+          mathAnim: { type: 'frog_line', start: 3, delta: item.scene === '左' ? -2 : 2, end: item.scene === '左' ? 1 : 5, min: 0, max: 6 },
           speakText: item.speak,
           speakLang: 'zh-CN',
           hint: item.hint,
@@ -228,7 +331,6 @@
           const total = 2 + Math.floor(rng() * 4); // 2..5
           const left = 1 + Math.floor(rng() * (total - 1));
           const ans = total - left;
-          const pool = [0, 1, 2, 3, 4, 5];
           return {
             id: nextId('m_bond5'),
             subject: 'math',
@@ -239,10 +341,11 @@
             prompt: `${total} 可以分成 ${left} 和几？`,
             bigDisplay: `${total} = ${left} + □`,
             visual: { type: 'takeaway', a: total, b: left },
+            mathAnim: { type: 'bonds', total, left, right: ans, mode: 'split' },
             speakText: `${total} 可以分成 ${left} 和几？`,
             speakLang: 'zh-CN',
             hint: `划掉 ${left} 个，看还剩下几个就是答案！`,
-            options: uniqueChoices(ans, pool, 4, rng).map((n) => ({ value: String(n), label: String(n) })),
+            options: uniqueChoices(ans, [0, 1, 2, 3, 4, 5], 4, rng).map((n) => ({ value: String(n), label: String(n) })),
             answer: String(ans),
             topicLabel: '数学·5以内分与合',
           };
@@ -251,6 +354,7 @@
           const a = 1 + Math.floor(rng() * 4);
           const b = 1 + Math.floor(rng() * (5 - a));
           const ans = a + b;
+          const useFrog = rng() < 0.5;
           return {
             id: nextId('m_add5'),
             subject: 'math',
@@ -261,6 +365,9 @@
             prompt: `盘子里合起来有几个点心？`,
             bigDisplay: `${a} + ${b} = ?`,
             visual: { type: 'tenframe', a, b, target: 5 },
+            mathAnim: useFrog
+              ? { type: 'frog_line', start: a, delta: b, end: ans, min: 0, max: 6 }
+              : { type: 'bonds', total: ans, left: a, right: b, mode: 'join' },
             speakText: `${a} 加 ${b} 等于几？`,
             speakLang: 'zh-CN',
             hint: `左边 ${a} 个，右边 ${b} 个，合起来数一数`,
@@ -269,7 +376,7 @@
             topicLabel: '数学·5以内加法',
           };
         }
-        const a = 2 + Math.floor(rng() * 4); // 2..5
+        const a = 2 + Math.floor(rng() * 4);
         const b = 1 + Math.floor(rng() * a);
         const ans = a - b;
         return {
@@ -282,6 +389,7 @@
           prompt: `吃掉 ${b} 个，还剩几个？`,
           bigDisplay: `${a} - ${b} = ?`,
           visual: { type: 'takeaway', a, b },
+          mathAnim: { type: 'break10', a, b, tenLeft: ans, ones: 0, ans },
           speakText: `${a} 减 ${b} 等于几？`,
           speakLang: 'zh-CN',
           hint: `数一数还亮着的点心有几个`,
@@ -293,9 +401,9 @@
 
       if (unitId === 'math_1a_u2') {
         const r = rng();
-        if (r < 0.25) {
+        if (r < 0.24) {
           const left = 1 + Math.floor(rng() * 10);
-          let right = rng() < 0.25 ? left : 1 + Math.floor(rng() * 10);
+          const right = rng() < 0.25 ? left : 1 + Math.floor(rng() * 10);
           const ans = left > right ? '>' : left < right ? '<' : '=';
           return {
             id: nextId('m_cmp10'),
@@ -307,6 +415,7 @@
             prompt: '鳄鱼大嘴朝向更大的一边：',
             bigDisplay: `${left} ○ ${right}`,
             visual: { type: 'compare', left, right },
+            mathAnim: { type: 'frog_line', start: left, delta: right - left, end: right, min: 0, max: 11 },
             speakText: `${left} 和 ${right} 比大小`,
             speakLang: 'zh-CN',
             hint: '大口朝大数，尖尖朝小数，一样大填等于号',
@@ -319,7 +428,30 @@
             topicLabel: '数学·10以内比大小',
           };
         }
-        if (r < 0.65) {
+        if (r < 0.45) {
+          const total = 6 + Math.floor(rng() * 5); // 6..10
+          const left = 1 + Math.floor(rng() * (total - 1));
+          const ans = total - left;
+          return {
+            id: nextId('m_miss10'),
+            subject: 'math',
+            unitId,
+            unitCode: unitMeta.code,
+            kind: 'missing10',
+            tag: `${tagPrefix}分与合填空`,
+            prompt: `蒸笼里凑 ${total} 个，已经放了 ${left} 个，还要放几个？`,
+            bigDisplay: `${left} + □ = ${total}`,
+            visual: { type: 'tenframe', a: left, b: 0, target: 10 },
+            mathAnim: { type: 'bonds', total, left, right: ans, mode: 'split' },
+            speakText: `${left} 加几等于 ${total}？`,
+            speakLang: 'zh-CN',
+            hint: `把 ${total} 分成 ${left} 和 ${ans}`,
+            options: uniqueChoices(ans, [ans - 2, ans - 1, ans + 1, ans + 2, total].filter((n) => n >= 0 && n <= 10), 4, rng).map((n) => ({ value: String(n), label: String(n) })),
+            answer: String(ans),
+            topicLabel: '数学·6~10分与合',
+          };
+        }
+        if (r < 0.72) {
           const a = 1 + Math.floor(rng() * 8);
           const b = 1 + Math.floor(rng() * (10 - a));
           const ans = a + b;
@@ -330,18 +462,19 @@
             unitCode: unitMeta.code,
             kind: 'add10',
             tag: `${tagPrefix}10以内加法`,
-            prompt: '十格点心盘里一共有几个？',
+            prompt: '十格能量盘里一共有几个？',
             bigDisplay: `${a} + ${b} = ?`,
             visual: { type: 'tenframe', a, b, target: 10 },
+            mathAnim: { type: 'frog_line', start: a, delta: b, end: ans, min: 0, max: 11 },
             speakText: `${a} 加 ${b} 等于几？`,
             speakLang: 'zh-CN',
-            hint: `先看 ${a}，再接着数 ${b} 个！`,
+            hint: `先看 ${a}，再向右跳 ${b} 下！`,
             options: uniqueChoices(ans, [ans - 2, ans - 1, ans + 1, ans + 2, 10].filter((n) => n >= 0 && n <= 12), 4, rng).map((n) => ({ value: String(n), label: String(n) })),
             answer: String(ans),
             topicLabel: '数学·6~10加减法',
           };
         }
-        const a = 6 + Math.floor(rng() * 5); // 6..10
+        const a = 6 + Math.floor(rng() * 5);
         const b = 1 + Math.floor(rng() * (a - 1));
         const ans = a - b;
         return {
@@ -354,6 +487,7 @@
           prompt: `原来 ${a} 个，吃掉 ${b} 个，还剩几个？`,
           bigDisplay: `${a} - ${b} = ?`,
           visual: { type: 'takeaway', a, b },
+          mathAnim: { type: 'break10', a, b, tenLeft: ans, ones: 0, ans },
           speakText: `${a} 减 ${b} 等于几？`,
           speakLang: 'zh-CN',
           hint: `数一数没划掉的还剩几个`,
@@ -375,6 +509,7 @@
           prompt: '这个立体图形叫什么名字？',
           bigDisplay: '',
           visual: { type: 'shape3d', shapeId: s.id },
+          mathAnim: { type: 'shape_demo', dim: '3d', shapeId: s.id, name: s.name, feature: s.hint, rollable: s.rollable },
           speakText: '这个立体图形叫什么名字？',
           speakLang: 'zh-CN',
           hint: s.hint,
@@ -385,7 +520,29 @@
       }
 
       if (unitId === 'math_1a_u4') {
-        const num = 11 + Math.floor(rng() * 10); // 11..20
+        if (rng() < 0.32) {
+          const ones = 1 + Math.floor(rng() * 9);
+          const ans = 10 + ones;
+          return {
+            id: nextId('m_10add'),
+            subject: 'math',
+            unitId,
+            unitCode: unitMeta.code,
+            kind: 'ten_plus',
+            tag: `${tagPrefix}十加几`,
+            prompt: `1 个十和 ${ones} 个一合起来是多少？`,
+            bigDisplay: `10 + ${ones} = ?`,
+            visual: { type: 'placevalue', tens: 1, ones },
+            mathAnim: { type: 'abacus_carry', tens: 1, ones, carry: false, resultTens: 1, resultOnes: ones },
+            speakText: `10 加 ${ones} 等于几？`,
+            speakLang: 'zh-CN',
+            hint: `十位是 1，个位是 ${ones}，合起来就是 ${ans}`,
+            options: uniqueChoices(ans, [ans - 1, ans + 1, ans + 2, ones * 10].filter((n) => n >= 10 && n <= 20), 4, rng).map((n) => ({ value: String(n), label: String(n) })),
+            answer: String(ans),
+            topicLabel: '数学·11~20数位认识',
+          };
+        }
+        const num = 11 + Math.floor(rng() * 10);
         const tens = Math.floor(num / 10);
         const ones = num % 10;
         const pool = [num - 2, num - 1, num + 1, num + 2, ones * 10 + tens].filter((n) => n >= 10 && n <= 20);
@@ -399,6 +556,7 @@
           prompt: `数位小计数器表示的数字是？`,
           bigDisplay: `${tens} 个十 + ${ones} 个一`,
           visual: { type: 'placevalue', tens, ones },
+          mathAnim: { type: 'abacus_carry', tens, ones, carry: false, resultTens: tens, resultOnes: ones },
           speakText: `${tens} 个十和 ${ones} 个一合起来是多少？`,
           speakLang: 'zh-CN',
           hint: `十位上是 ${tens}，个位上是 ${ones}，合起来就是 ${num}`,
@@ -421,9 +579,10 @@
           unitCode: unitMeta.code,
           kind: 'make10',
           tag: `${tagPrefix}黄金凑十笼`,
-          prompt: '点右边🍓把蒸笼凑满 10，再选得数：',
+          prompt: '点右边🍓把蒸笼凑满 10，或看「💡 动画讲一讲」选得数：',
           bigDisplay: `${a} + ${b} = ?`,
           visual: { type: 'make10', a, b, need, rest },
+          mathAnim: { type: 'make10', a, b, need, rest, ans },
           speakText: `${a} 加 ${b} 等于几？先把 ${a} 凑成 10`,
           speakLang: 'zh-CN',
           hint: `${a} 凑 ${need} 成 10，右边剩 ${rest}，10 + ${rest} = ${ans}`,
@@ -435,6 +594,7 @@
 
       if (unitId === 'math_1b_u1') {
         const s = pick(data.MATH_SHAPES_2D, rng);
+        const choices = shuffle([s, ...shuffle(data.MATH_SHAPES_2D.filter((x) => x.id !== s.id), rng).slice(0, 3)], rng);
         return {
           id: nextId('m_s2d'),
           subject: 'math',
@@ -445,12 +605,11 @@
           prompt: '这个平面图形叫什么名字？',
           bigDisplay: '',
           visual: { type: 'shape2d', shapeId: s.id },
+          mathAnim: { type: 'shape_demo', dim: '2d', shapeId: s.id, name: s.name, feature: s.hint, rollable: s.rollable },
           speakText: '这个平面图形叫什么名字？',
           speakLang: 'zh-CN',
           hint: s.hint,
-          options: shuffle(data.MATH_SHAPES_2D, rng).slice(0, 4).some((x) => x.id === s.id)
-            ? shuffle(data.MATH_SHAPES_2D, rng).slice(0, 4).map((x) => ({ value: x.name, label: x.name }))
-            : shuffle([s, ...shuffle(data.MATH_SHAPES_2D.filter((x) => x.id !== s.id), rng).slice(0, 3)], rng).map((x) => ({ value: x.name, label: x.name })),
+          options: choices.map((x) => ({ value: x.name, label: x.name })),
           answer: s.name,
           topicLabel: '数学·认识平面图形',
         };
@@ -458,8 +617,9 @@
 
       if (unitId === 'math_1b_u2') {
         const a = 11 + Math.floor(rng() * 8); // 11..18
-        const b = (a - 10) + 1 + Math.floor(rng() * Math.max(1, 9 - (a - 10))); // force borrow
+        const b = (a - 10) + 1 + Math.floor(rng() * Math.max(1, 9 - (a - 10)));
         const ans = a - b;
+        const useFrog = rng() < 0.28;
         return {
           id: nextId('m_sub20'),
           subject: 'math',
@@ -467,9 +627,12 @@
           unitCode: unitMeta.code,
           kind: 'sub20',
           tag: `${tagPrefix}破十法减法`,
-          prompt: `算一算还剩几个点心？`,
+          prompt: `用破十法算一算还剩几个点心？`,
           bigDisplay: `${a} - ${b} = ?`,
           visual: { type: 'takeaway', a, b },
+          mathAnim: useFrog
+            ? { type: 'frog_line', start: a, delta: -b, end: ans, min: 0, max: 20 }
+            : { type: 'break10', a, b, tenLeft: 10 - b, ones: a - 10, ans },
           speakText: `${a} 减 ${b} 等于几？`,
           speakLang: 'zh-CN',
           hint: `破十法：把 ${a} 分成 10 和 ${a - 10}，先算 10 - ${b} = ${10 - b}，再加上 ${a - 10} = ${ans}！`,
@@ -480,11 +643,12 @@
       }
 
       if (unitId === 'math_1b_u3') {
-        if (rng() < 0.5) {
-          const tens = 2 + Math.floor(rng() * 8); // 2..9
+        const r = rng();
+        if (r < 0.45) {
+          const tens = 2 + Math.floor(rng() * 8);
           const ones = 1 + Math.floor(rng() * 9);
           const num = tens * 10 + ones;
-          const pool = [ones * 10 + tens, num + 10, num - 10, num + 1].filter((n) => n >= 10 && n <= 99);
+          const pool = [ones * 10 + tens, num + 10, num - 10, num + 1, num - 1, num + 2, num - 2].filter((n) => n >= 10 && n <= 99);
           return {
             id: nextId('m_pv100'),
             subject: 'math',
@@ -495,6 +659,7 @@
             prompt: '看计数器，它表示哪个两位数？',
             bigDisplay: `${tens} 个十 + ${ones} 个一`,
             visual: { type: 'placevalue', tens, ones },
+            mathAnim: { type: 'abacus_carry', tens, ones, carry: false, resultTens: tens, resultOnes: ones },
             speakText: `${tens} 个十和 ${ones} 个一是多少？`,
             speakLang: 'zh-CN',
             hint: `十位写 ${tens}，个位写 ${ones}，读作 ${num}`,
@@ -503,8 +668,30 @@
             topicLabel: '数学·100以内数的认识',
           };
         }
+        if (r < 0.72) {
+          const mid = 21 + Math.floor(rng() * 68);
+          const askNext = rng() < 0.5;
+          const ans = askNext ? mid + 1 : mid - 1;
+          return {
+            id: nextId('m_nei100'),
+            subject: 'math',
+            unitId,
+            unitCode: unitMeta.code,
+            kind: 'neighbor100',
+            tag: `${tagPrefix}相邻数`,
+            prompt: `${mid} ${askNext ? '后面紧挨着' : '前面紧挨着'}哪个数？`,
+            bigDisplay: askNext ? `${mid} → ?` : `? ← ${mid}`,
+            mathAnim: { type: 'frog_line', start: mid, delta: askNext ? 1 : -1, end: ans, min: mid - 4, max: mid + 4 },
+            speakText: `${mid} ${askNext ? '后面' : '前面'}相邻的数是几？`,
+            speakLang: 'zh-CN',
+            hint: `相邻数就是相差 1：${mid - 1}、${mid}、${mid + 1}`,
+            options: uniqueChoices(ans, [mid - 2, mid - 1, mid + 1, mid + 2, mid + 10], 4, rng).map((n) => ({ value: String(n), label: String(n) })),
+            answer: String(ans),
+            topicLabel: '数学·100以内数的认识',
+          };
+        }
         const left = 12 + Math.floor(rng() * 85);
-        let right = rng() < 0.2 ? left : 12 + Math.floor(rng() * 85);
+        const right = rng() < 0.2 ? left : 12 + Math.floor(rng() * 85);
         const ans = left > right ? '>' : left < right ? '<' : '=';
         return {
           id: nextId('m_cmp100'),
@@ -516,6 +703,7 @@
           prompt: '先比十位，再比个位：',
           bigDisplay: `${left} ○ ${right}`,
           visual: { type: 'compare', left, right },
+          mathAnim: { type: 'abacus_carry', tens: Math.floor(left / 10), ones: left % 10, carry: false, resultTens: Math.floor(left / 10), resultOnes: left % 10 },
           speakText: `${left} 和 ${right} 比大小`,
           speakLang: 'zh-CN',
           hint: '两位数比大小，先看十位谁更大！',
@@ -530,43 +718,68 @@
       }
 
       if (unitId === 'math_1b_u4') {
-        const isTens = rng() < 0.5;
-        let a, b, op, ans;
-        if (isTens) {
-          a = (2 + Math.floor(rng() * 6)) * 10;
-          b = (1 + Math.floor(rng() * 3)) * 10;
-          op = rng() < 0.5 ? '+' : '-';
-          ans = op === '+' ? a + b : a - b;
-        } else {
-          a = 20 + Math.floor(rng() * 60);
-          b = 2 + Math.floor(rng() * 7);
-          const canAdd = (a % 10) + b < 10;
-          op = canAdd && rng() < 0.5 ? '+' : (a % 10 >= b ? '-' : '+');
-          ans = op === '+' ? a + b : a - b;
+        const modeRoll = rng();
+        if (modeRoll < 0.35) {
+          const a = (2 + Math.floor(rng() * 6)) * 10;
+          const b = (1 + Math.floor(rng() * 3)) * 10;
+          const op = rng() < 0.5 ? '+' : '-';
+          const ans = op === '+' ? a + b : a - b;
+          const pool = [ans - 10, ans + 10, ans - 20, ans + 20].filter((n) => n >= 0 && n <= 99);
+          return {
+            id: nextId('m_t100'),
+            subject: 'math',
+            unitId,
+            unitCode: unitMeta.code,
+            kind: 'mental100',
+            tag: `${tagPrefix}整十口算`,
+            prompt: '十位直接相加减：',
+            bigDisplay: `${a} ${op} ${b} = ?`,
+            mathAnim: { type: 'frog_line', start: a, delta: op === '+' ? b : -b, end: ans, min: 0, max: 100 },
+            speakText: `${a} ${op === '+' ? '加' : '减'} ${b} 等于几？`,
+            speakLang: 'zh-CN',
+            hint: `${a / 10} 个十 ${op === '+' ? '加' : '减'} ${b / 10} 个十 = ${ans / 10} 个十`,
+            options: uniqueChoices(ans, pool, 4, rng).map((n) => ({ value: String(n), label: String(n) })),
+            answer: String(ans),
+            topicLabel: '数学·100以内口算',
+          };
         }
-        const pool = [ans - 10, ans + 10, ans - 1, ans + 1, ans + 2].filter((n) => n >= 0 && n <= 99);
+        // Include carry-over example on abacus_carry!
+        const tens = 2 + Math.floor(rng() * 5);
+        const ones = 5 + Math.floor(rng() * 4);
+        const b = 10 - ones + Math.floor(rng() * 3); // triggers carry!
+        const ans = tens * 10 + ones + b;
+        const pool = [ans - 10, ans + 10, ans - 1, ans + 1, ans - 2, ans + 2].filter((n) => n >= 10 && n <= 99);
         return {
-          id: nextId('m_m100'),
+          id: nextId('m_c100'),
           subject: 'math',
           unitId,
           unitCode: unitMeta.code,
-          kind: 'mental100',
-          tag: `${tagPrefix}口算小能手`,
-          prompt: '直接口算得出答案：',
-          bigDisplay: `${a} ${op} ${b} = ?`,
-          speakText: `${a} ${op === '+' ? '加' : '减'} ${b} 等于几？`,
+          kind: 'mental100_carry',
+          tag: `${tagPrefix}满十进一口算`,
+          prompt: '个位满十向十位进 1：',
+          bigDisplay: `${tens * 10 + ones} + ${b} = ?`,
+          mathAnim: {
+            type: 'abacus_carry',
+            tens,
+            ones,
+            addOnes: b,
+            carry: true,
+            resultTens: Math.floor(ans / 10),
+            resultOnes: ans % 10,
+          },
+          speakText: `${tens * 10 + ones} 加 ${b} 等于几？`,
           speakLang: 'zh-CN',
-          hint: '十位跟十位算，个位跟个位算！',
+          hint: `个位 ${ones} + ${b} = ${ones + b}，满 10 进 1 到十位，得 ${ans}！`,
           options: uniqueChoices(ans, pool, 4, rng).map((n) => ({ value: String(n), label: String(n) })),
           answer: String(ans),
-          topicLabel: '数学·100以内口算',
+          topicLabel: '数学·100以内进位口算',
         };
       }
 
       if (unitId === 'math_1b_u5') {
-        const op = rng() < 0.55 ? '+' : '-';
+        const op = rng() < 0.58 ? '+' : '-';
         const t1 = 2 + Math.floor(rng() * 5);
-        const o1 = op === '+' ? 1 + Math.floor(rng() * 5) : 4 + Math.floor(rng() * 5);
+        const o1 = op === '+' ? 2 + Math.floor(rng() * 5) : 4 + Math.floor(rng() * 5);
         const t2 = 1 + Math.floor(rng() * (op === '+' ? 3 : t1 - 1));
         const o2 = op === '+' ? 1 + Math.floor(rng() * (9 - o1)) : 1 + Math.floor(rng() * o1);
         const a = t1 * 10 + o1;
@@ -583,6 +796,9 @@
           prompt: '相同数位对齐，先算个位再算十位：',
           bigDisplay: `${a} ${op} ${b} = ?`,
           visual: { type: 'column', a, b, op },
+          mathAnim: op === '+'
+            ? { type: 'abacus_carry', tens: t1, ones: o1, addOnes: o2, carry: o1 + o2 >= 10, resultTens: Math.floor(ans / 10), resultOnes: ans % 10 }
+            : { type: 'bonds', total: a, left: b, right: ans, mode: 'split' },
           speakText: `${a} ${op === '+' ? '加' : '减'} ${b} 等于几？`,
           speakLang: 'zh-CN',
           hint: `个位：${o1} ${op} ${o2} = ${op === '+' ? o1 + o2 : o1 - o2}；十位：${t1} ${op} ${t2} = ${op === '+' ? t1 + t2 : t1 - t2}`,
@@ -593,8 +809,32 @@
       }
 
       if (unitId === 'math_1b_u6') {
-        const item = pick(data.MATH_SHOP_ITEMS, rng);
-        const pay = item.price <= 5 ? pick([5, 10], rng) : pick([10, 20], rng);
+        if (rng() < 0.35) {
+          const item1 = pick(data.MATH_SHOP_ITEMS, rng);
+          const item2 = pick(data.MATH_SHOP_ITEMS.filter((x) => x.name !== item1.name), rng);
+          const ans = item1.price + item2.price;
+          const pool = [ans - 2, ans - 1, ans + 1, ans + 2, ans + 3].filter((n) => n >= 2 && n <= 30);
+          return {
+            id: nextId('m_shop_sum'),
+            subject: 'math',
+            unitId,
+            unitCode: unitMeta.code,
+            kind: 'shop_sum',
+            tag: `${tagPrefix}买两样算总价`,
+            prompt: `买「${item1.name}」${item1.price}元和「${item2.name}」${item2.price}元，一共多少钱？`,
+            bigDisplay: `${item1.price}元 + ${item2.price}元 = ?`,
+            mathAnim: { type: 'shop_change', mode: 'sum', itemName: item1.name, emoji: item1.emoji, price: item1.price, item2, ans },
+            speakText: `买${item1.name}${item1.price}元和${item2.name}${item2.price}元，一共多少元？`,
+            speakLang: 'zh-CN',
+            hint: `两样合起来用加法：${item1.price} + ${item2.price} = ${ans} 元！`,
+            options: uniqueChoices(ans, pool, 4, rng).map((n) => ({ value: String(n), label: `${n} 元` })),
+            answer: String(ans),
+            topicLabel: '数学·人民币购物合算',
+          };
+        }
+        const affordable = data.MATH_SHOP_ITEMS.filter((x) => x.price <= 11);
+        const item = pick(affordable.length ? affordable : data.MATH_SHOP_ITEMS, rng);
+        const pay = item.price <= 5 ? pick([5, 10], rng) : item.price <= 10 ? pick([10, 20], rng) : 20;
         const ans = pay - item.price;
         const pool = [ans - 2, ans - 1, ans + 1, ans + 2, ans + 3, item.price].filter((n) => n >= 0 && n <= 20);
         return {
@@ -607,6 +847,7 @@
           prompt: `买一份「${item.name}」${item.price}元，付给老板 ${pay}元，应找回多少元？`,
           bigDisplay: `${pay}元 - ${item.price}元 = ?`,
           visual: { type: 'shop', item, pay },
+          mathAnim: { type: 'shop_change', mode: 'change', itemName: item.name, emoji: item.emoji, price: item.price, pay, change: ans },
           speakText: `买一份${item.name}${item.price}元，付了${pay}元，应该找回多少钱？`,
           speakLang: 'zh-CN',
           hint: `用付的 ${pay} 元减去价格 ${item.price} 元，就是找回的 ${ans} 元！`,
@@ -634,6 +875,7 @@
         prompt: '看一看时针和分针，现在是几点？',
         bigDisplay: '',
         visual: { type: 'clock', hour, minute },
+        mathAnim: { type: 'frog_line', start: hour, delta: 1, end: alt1, min: 1, max: 12 },
         speakText: '现在钟表上是几点？',
         speakLang: 'zh-CN',
         hint: half ? '分针指着 6 就是半点，看时针刚过几！' : '分针指着 12 就是整点，时针指几就是几时！',
@@ -643,67 +885,12 @@
       };
     }
 
-    // ==================== 英语按广州《英语口语》单元出题 ====================
-    function makeEnForUnit(unitId, usedKeys) {
-      const unitMeta = unitById(data, unitId);
-      const pack = data.EN_UNIT_DATA[unitId];
-      if (!pack) return makeEnForUnit('en_1a_u4', usedKeys);
-
-      const tagPrefix = unitMeta ? `${unitMeta.code} · ` : '';
-
-      // 优先出特色题型：方位介词捉迷藏（U3 下册）
-      if (pack.prepositions && pack.prepositions.length && rng() < 0.55) {
-        const fresh = pack.prepositions.filter((p) => !usedKeys.has(`en_prep_${p.prep}`));
-        const item = pick(fresh.length ? fresh : pack.prepositions, rng);
-        usedKeys.add(`en_prep_${item.prep}`);
-        return {
-          id: nextId('en_prep'),
-          subject: 'en',
-          unitId,
-          unitCode: unitMeta.code,
-          kind: 'en_prep',
-          tag: `${tagPrefix}房间捉迷藏`,
-          prompt: item.prompt,
-          bigDisplay: '',
-          visual: { type: 'room_prep', scene: item.scene },
-          speakText: item.prompt.replace('___', item.prep),
-          speakLang: 'en-US',
-          hint: item.hint,
-          options: shuffle(pack.prepositions, rng).map((p) => ({ value: p.prep, label: p.prep })),
-          answer: item.prep,
-          topicLabel: `英语·${unitMeta.code} 方位介词`,
-        };
-      }
-
-      // 情景口语
-      if (pack.phrases && pack.phrases.length && rng() < 0.38) {
-        const fresh = pack.phrases.filter((p) => !usedKeys.has(`en_ph_${p.en}`));
-        const item = pick(fresh.length ? fresh : pack.phrases, rng);
-        usedKeys.add(`en_ph_${item.en}`);
-        return {
-          id: nextId('en_ph'),
-          subject: 'en',
-          unitId,
-          unitCode: unitMeta.code,
-          kind: 'en_phrase',
-          tag: `${tagPrefix}口语情境`,
-          prompt: item.sit,
-          bigDisplay: '',
-          emoji: item.emoji,
-          speakText: item.en,
-          speakLang: 'en-US',
-          hint: item.hint,
-          options: shuffle(item.opts, rng).map((o) => ({ value: o, label: o })),
-          answer: item.ans,
-          topicLabel: `英语·${unitMeta.code} 口语`,
-        };
-      }
-
-      // 单词气球（严格无颜色剧透）
+    // ==================== 英语强化出题（听音/对话/缺字母/口语/四线三格） ====================
+    function makeEnWordBalloon(unitId, pack, unitMeta, usedKeys, mode) {
       const words = pack.words;
-      const fresh = words.filter((w) => !usedKeys.has(`en_w_${unitId}_${w.en}`));
+      const fresh = words.filter((w) => !usedKeys.has(`en_w_${unitId}_${w.en}_${mode}`));
       const item = pick(fresh.length ? fresh : words, rng);
-      usedKeys.add(`en_w_${unitId}_${item.en}`);
+      usedKeys.add(`en_w_${unitId}_${item.en}_${mode}`);
 
       const sameUnitOthers = words.filter((w) => w.en !== item.en);
       let distractors = shuffle(sameUnitOthers, rng).slice(0, 3);
@@ -714,9 +901,29 @@
         distractors = distractors.concat(shuffle(allOthers, rng).slice(0, 3 - distractors.length));
       }
       const choices = shuffle([item, ...distractors], rng);
+      const tagPrefix = unitMeta ? `${unitMeta.code} · ` : '';
 
-      const listenToZh = rng() < 0.5;
-      if (listenToZh) {
+      if (mode === 'listen') {
+        return {
+          id: nextId('en_lis'),
+          subject: 'en',
+          unitId,
+          unitCode: unitMeta.code,
+          kind: 'en_listen_pick',
+          tag: `${tagPrefix}听力雷达`,
+          prompt: '👂 点击小喇叭听英语发音，选出听到的单词意思：',
+          bigDisplay: '🎧 Listen!',
+          colorSwatch: null,
+          emoji: '🔊',
+          speakText: item.en,
+          speakLang: 'en-US',
+          hint: `刚读出的单词是 "${item.en}"（${item.zh}）`,
+          options: choices.map((c) => ({ value: c.zh, label: `${c.emoji} ${c.zh}`, swatch: c.color || null })),
+          answer: item.zh,
+          topicLabel: `英语·${unitMeta.code} 听力`,
+        };
+      }
+      if (mode === 'zh') {
         return {
           id: nextId('en_l2z'),
           subject: 'en',
@@ -756,6 +963,185 @@
       };
     }
 
+    function makeEnMissingLetter(unitId, pack, unitMeta, usedKeys) {
+      const eligible = pack.words.filter((w) => /^[a-z]{3,}$/i.test(w.en));
+      if (!eligible.length) return makeEnWordBalloon(unitId, pack, unitMeta, usedKeys, 'en');
+      const fresh = eligible.filter((w) => !usedKeys.has(`en_ml_${w.en}`));
+      const item = pick(fresh.length ? fresh : eligible, rng);
+      usedKeys.add(`en_ml_${item.en}`);
+      const word = item.en.toLowerCase();
+      const idx = 1 + Math.floor(rng() * (word.length - 1));
+      const missing = word[idx];
+      const masked = word.split('').map((ch, i) => (i === idx ? '_' : ch)).join(' ');
+      const alphabet = 'abcdefghijklmnopqrstuvwxyz'.split('').filter((l) => l !== missing);
+      const opts = shuffle([missing, ...shuffle(alphabet, rng).slice(0, 3)], rng);
+      return {
+        id: nextId('en_ml'),
+        subject: 'en',
+        unitId,
+        unitCode: unitMeta.code,
+        kind: 'en_missing_letter',
+        tag: `${unitMeta.code} · 补全字母`,
+        prompt: `帮「${item.zh} ${item.emoji}」补全缺少的字母：`,
+        bigDisplay: masked,
+        emoji: item.emoji,
+        speakText: word,
+        speakLang: 'en-US',
+        hint: `完整拼写是 ${word}（${item.zh}）`,
+        options: opts.map((l) => ({ value: l, label: l })),
+        answer: missing,
+        topicLabel: `英语·${unitMeta.code} 拼写`,
+      };
+    }
+
+    function makeEnSpeak(unitId, pack, unitMeta, usedKeys) {
+      const targets = [
+        ...pack.words.map((w) => ({ target: w.en, zh: w.zh, emoji: w.emoji })),
+        ...(pack.phrases || []).map((p) => ({ target: p.en, zh: p.sit.replace(/[？?]/g, ''), emoji: p.emoji })),
+      ];
+      const fresh = targets.filter((t) => !usedKeys.has(`en_sp_${t.target}`));
+      const item = pick(fresh.length ? fresh : targets, rng);
+      usedKeys.add(`en_sp_${item.target}`);
+      return {
+        id: nextId('en_sp'),
+        subject: 'en',
+        unitId,
+        unitCode: unitMeta.code,
+        kind: 'en_speak',
+        interactive: true,
+        tag: `${unitMeta.code} · 口语跟读`,
+        prompt: '听范读，然后大声跟读出来吧！',
+        bigDisplay: '',
+        speakItem: item,
+        speakText: item.target,
+        speakLang: 'en-US',
+        hint: `大声朗读 “${item.target}”！（${item.zh}）`,
+        options: [{ value: '__PASS__', label: '完成跟读' }],
+        answer: '__PASS__',
+        topicLabel: `英语·${unitMeta.code} 口语跟读`,
+      };
+    }
+
+    function makeEnTrace(unitId, pack, unitMeta, usedKeys) {
+      const pool = (pack.trace && pack.trace.length) ? pack.trace : pack.words.slice(0, 4).map((w) => w.en);
+      const fresh = pool.filter((t) => !usedKeys.has(`en_tr_${t}`));
+      const target = pick(fresh.length ? fresh : pool, rng);
+      usedKeys.add(`en_tr_${target}`);
+      const wordMeta = pack.words.find((w) => w.en.toLowerCase() === target.toLowerCase());
+      return {
+        id: nextId('en_tr'),
+        subject: 'en',
+        unitId,
+        unitCode: unitMeta.code,
+        kind: 'en_trace',
+        interactive: true,
+        tag: `${unitMeta.code} · 四线三格`,
+        prompt: `在四线三格上整齐写出「${target}」${wordMeta ? `（${wordMeta.zh}）` : ''}：`,
+        bigDisplay: '',
+        trace: {
+          mode: 'fourline',
+          target,
+          zh: wordMeta ? wordMeta.zh : '字母大小写练习',
+          tip: '注意字母顶线与第三条红基线对齐哦！',
+        },
+        speakText: target,
+        speakLang: 'en-US',
+        hint: `仔细看四线三格上下边界，写出「${target}」`,
+        options: [{ value: '__PASS__', label: '写好啦！' }],
+        answer: '__PASS__',
+        topicLabel: `英语·${unitMeta.code} 书写`,
+      };
+    }
+
+    function makeEnForUnit(unitId, usedKeys, slotIdx) {
+      const unitMeta = unitById(data, unitId);
+      const pack = data.EN_UNIT_DATA[unitId];
+      if (!pack) return makeEnForUnit('en_1a_u4', usedKeys, slotIdx);
+      const tagPrefix = unitMeta ? `${unitMeta.code} · ` : '';
+
+      // Structured variety in reinforced unit runs
+      if (slotIdx === 2) return makeEnWordBalloon(unitId, pack, unitMeta, usedKeys, 'listen');
+      if (slotIdx === 4) return makeEnMissingLetter(unitId, pack, unitMeta, usedKeys);
+      if (slotIdx === 6) return makeEnSpeak(unitId, pack, unitMeta, usedKeys);
+      if (slotIdx === 8) return makeEnTrace(unitId, pack, unitMeta, usedKeys);
+      if (slotIdx === 11) return makeEnSpeak(unitId, pack, unitMeta, usedKeys);
+      if (slotIdx === 13) return makeEnTrace(unitId, pack, unitMeta, usedKeys);
+
+      // Room prepositions feature (en_1b_u3)
+      if (pack.prepositions && pack.prepositions.length && rng() < 0.45) {
+        const fresh = pack.prepositions.filter((p) => !usedKeys.has(`en_prep_${p.prep}`));
+        const item = pick(fresh.length ? fresh : pack.prepositions, rng);
+        usedKeys.add(`en_prep_${item.prep}`);
+        return {
+          id: nextId('en_prep'),
+          subject: 'en',
+          unitId,
+          unitCode: unitMeta.code,
+          kind: 'en_prep',
+          tag: `${tagPrefix}房间捉迷藏`,
+          prompt: item.prompt,
+          bigDisplay: '',
+          visual: { type: 'room_prep', scene: item.scene },
+          speakText: item.prompt.replace('___', item.prep),
+          speakLang: 'en-US',
+          hint: item.hint,
+          options: shuffle(pack.prepositions, rng).map((p) => ({ value: p.prep, label: p.prep })),
+          answer: item.prep,
+          topicLabel: `英语·${unitMeta.code} 方位介词`,
+        };
+      }
+
+      // Dialogues
+      if (pack.dialogues && pack.dialogues.length && rng() < 0.35) {
+        const fresh = pack.dialogues.filter((d) => !usedKeys.has(`en_dg_${d.ans}`));
+        const item = pick(fresh.length ? fresh : pack.dialogues, rng);
+        usedKeys.add(`en_dg_${item.ans}`);
+        return {
+          id: nextId('en_dg'),
+          subject: 'en',
+          unitId,
+          unitCode: unitMeta.code,
+          kind: 'en_dialogue',
+          tag: `${tagPrefix}情景对话`,
+          prompt: item.prompt,
+          bigDisplay: '',
+          emoji: item.emoji,
+          speakText: item.speak || item.ans,
+          speakLang: 'en-US',
+          hint: item.hint,
+          options: shuffle(item.opts, rng).map((o) => ({ value: o, label: o })),
+          answer: item.ans,
+          topicLabel: `英语·${unitMeta.code} 对话`,
+        };
+      }
+
+      // Phrases
+      if (pack.phrases && pack.phrases.length && rng() < 0.3) {
+        const fresh = pack.phrases.filter((p) => !usedKeys.has(`en_ph_${p.en}`));
+        const item = pick(fresh.length ? fresh : pack.phrases, rng);
+        usedKeys.add(`en_ph_${item.en}`);
+        return {
+          id: nextId('en_ph'),
+          subject: 'en',
+          unitId,
+          unitCode: unitMeta.code,
+          kind: 'en_phrase',
+          tag: `${tagPrefix}口语情境`,
+          prompt: item.sit,
+          bigDisplay: '',
+          emoji: item.emoji,
+          speakText: item.en,
+          speakLang: 'en-US',
+          hint: item.hint,
+          options: shuffle(item.opts, rng).map((o) => ({ value: o, label: o })),
+          answer: item.ans,
+          topicLabel: `英语·${unitMeta.code} 口语`,
+        };
+      }
+
+      return makeEnWordBalloon(unitId, pack, unitMeta, usedKeys, rng() < 0.5 ? 'zh' : 'en');
+    }
+
     function pickUnitsPool(mode, semester) {
       return data.UNITS.filter((u) => {
         if (u.id === 'math_extra_clock' && mode === 'mix') return false;
@@ -765,34 +1151,32 @@
       });
     }
 
-    function buildDeck(mode, semester, unitId, difficulty) {
-      const cfg = data.BALANCE.difficulties[difficulty] || data.BALANCE.difficulties.normal;
+    function buildDeck(mode, semester, unitId, length) {
+      const total = [8, 12, 16].includes(Number(length)) ? Number(length) : (progress.practiceLength || 12);
       const usedKeys = new Set();
 
       if (unitId) {
         const meta = unitById(data, unitId);
         if (!meta) throw new Error(`Unknown unitId: ${unitId}`);
-        const total = cfg.unitLength;
-        return Array.from({ length: total }, () => {
-          if (meta.subject === 'cn') return makeCnForUnit(unitId, usedKeys);
+        return Array.from({ length: total }, (_, idx) => {
+          if (meta.subject === 'cn') return makeCnForUnit(unitId, usedKeys, idx);
           if (meta.subject === 'math') return makeMathForUnit(unitId, usedKeys);
-          return makeEnForUnit(unitId, usedKeys);
+          return makeEnForUnit(unitId, usedKeys, idx);
         });
       }
 
       const pool = pickUnitsPool(mode, semester);
-      const total = cfg.roundLength;
       const subjects =
         mode === 'mix'
           ? Array.from({ length: total }, (_, i) => ['cn', 'math', 'en'][i % 3])
           : Array.from({ length: total }, () => mode);
 
-      return subjects.map((subj) => {
+      return subjects.map((subj, idx) => {
         const subUnits = pool.filter((u) => u.subject === subj);
         const chosen = pick(subUnits, rng);
-        if (subj === 'cn') return makeCnForUnit(chosen.id, usedKeys);
+        if (subj === 'cn') return makeCnForUnit(chosen.id, usedKeys, idx);
         if (subj === 'math') return makeMathForUnit(chosen.id, usedKeys);
-        return makeEnForUnit(chosen.id, usedKeys);
+        return makeEnForUnit(chosen.id, usedKeys, idx);
       });
     }
 
@@ -859,6 +1243,16 @@
       });
     }
 
+    function getLessonFor(unitId) {
+      const unit = unitById(data, unitId);
+      if (!unit) return null;
+      const bp = (data.LESSON_BLUEPRINTS && data.LESSON_BLUEPRINTS[unitId]) || {
+        principle: { title: `${unit.title}核心原理`, visual: 'generic', summary: unit.desc, speak: unit.desc },
+        method: { rule: '看懂原理，稳步闯关', steps: ['① 观察关键特征', '② 运用解题方法', '③ 大胆尝试练习！'], speak: unit.desc },
+      };
+      return { unit: clone(unit), principle: clone(bp.principle), method: clone(bp.method) };
+    }
+
     function pickWeightedRarity(weights) {
       const total = weights.reduce((acc, item) => acc + item.weight, 0);
       let roll = rng() * total;
@@ -883,7 +1277,6 @@
       for (let i = 0; i < drawCount; i++) {
         rarities.push(pickWeightedRarity(eco.rarityWeights));
       }
-      // 5-pack guarantee: at least 1 SR+
       if (drawCount === 5 && !rarities.some((r) => r === 'SR' || r === 'SSR' || r === 'UR')) {
         rarities[rarities.length - 1] = pickWeightedRarity(eco.srPlusWeights);
       }
@@ -928,12 +1321,14 @@
       let semester = progress.semester || '1A';
       let unitId = null;
       let difficulty = progress.difficulty || 'normal';
+      let length = progress.practiceLength || 12;
 
       if (arg1 && typeof arg1 === 'object') {
         if (arg1.mode) mode = arg1.mode;
         if (arg1.semester) semester = arg1.semester;
         if (arg1.unitId) unitId = arg1.unitId;
         if (arg1.difficulty) difficulty = arg1.difficulty;
+        if ([8, 12, 16].includes(Number(arg1.length))) length = Number(arg1.length);
       } else {
         if (arg1) mode = arg1;
         if (arg2) difficulty = arg2;
@@ -952,14 +1347,16 @@
 
       progress.difficulty = difficulty;
       progress.semester = semester;
+      progress.practiceLength = length;
 
-      const deck = buildDeck(mode, semester, unitId, difficulty);
+      const deck = buildDeck(mode, semester, unitId, length);
       activeRun = {
         id: nextId('run'),
         mode,
         semester,
         unitId,
         difficulty,
+        targetLength: length,
         deck,
         index: 0,
         answered: 0,
@@ -1050,7 +1447,7 @@
         checkBadges(newlyUnlocked);
         const encPool = (data.ENCOURAGE_WORDS && data.ENCOURAGE_WORDS.length)
           ? data.ENCOURAGE_WORDS
-          : ['没关系，我们记住它！'];
+          : ['护盾稳稳挡住了！'];
         activeRun.lastFeedback = {
           correct: false,
           chosen: String(value),
@@ -1088,7 +1485,7 @@
         for (const b of newly) {
           if (!activeRun.newBadges.includes(b)) activeRun.newBadges.push(b);
         }
-        const eco = data.BALANCE.economy || { starCoins: { 0: 10, 1: 20, 2: 35, 3: 60 }, comboCoinStep: 3, comboCoinReward: 10, firstClearBonus: 40 };
+        const eco = data.BALANCE.economy || { starCoins: { 0: 10, 1: 20, 2: 35, 3: 60 }, comboCoinStep: 3, comboCoinReward: 10, comboCoinCap: 45, lengthBonus: { 8: 0, 12: 15, 16: 35 }, firstClearBonus: 40 };
         const runStars = accuracy >= 100 ? 3 : accuracy >= 80 ? 2 : accuracy >= 60 ? 1 : 0;
         let isFirstClear = false;
         if (activeRun.unitId) {
@@ -1096,11 +1493,13 @@
           isFirstClear = upd.isFirstClear;
         }
         const baseCoins = eco.starCoins[runStars] != null ? eco.starCoins[runStars] : 10;
+        const cap = eco.comboCoinCap || 45;
         const comboCoins = activeRun.maxStreak >= eco.comboCoinStep
-          ? Math.min(30, Math.floor(activeRun.maxStreak / eco.comboCoinStep) * eco.comboCoinReward)
+          ? Math.min(cap, Math.floor(activeRun.maxStreak / eco.comboCoinStep) * eco.comboCoinReward)
           : 0;
+        const lengthBonus = (eco.lengthBonus && eco.lengthBonus[activeRun.targetLength]) || 0;
         const firstClearCoins = isFirstClear ? eco.firstClearBonus : 0;
-        const coinsEarned = baseCoins + comboCoins + firstClearCoins;
+        const coinsEarned = baseCoins + comboCoins + lengthBonus + firstClearCoins;
         progress.coins += coinsEarned;
 
         const meta = activeRun.unitId ? unitById(data, activeRun.unitId) : null;
@@ -1111,13 +1510,14 @@
           unitId: activeRun.unitId,
           unitLabel: meta ? `${meta.code} ${meta.title}` : null,
           difficulty: activeRun.difficulty,
+          targetLength: activeRun.targetLength,
           correct: activeRun.correct,
           total: activeRun.answered,
           accuracy,
           unitStars: runStars,
           starsEarned: activeRun.starsEarned,
           coinsEarned,
-          coinBreakdown: { base: baseCoins, combo: comboCoins, firstClear: firstClearCoins },
+          coinBreakdown: { base: baseCoins, combo: comboCoins, lengthBonus, firstClear: firstClearCoins },
           isFirstClear,
           maxStreak: activeRun.maxStreak,
           dimsumCount: activeRun.dimsum.length,
@@ -1131,35 +1531,18 @@
       return getState();
     }
 
-    function pause() {
-      if (phase === 'playing') phase = 'paused';
+    function pause() { if (phase === 'playing') phase = 'paused'; return getState(); }
+    function resume() { if (phase === 'paused') phase = 'playing'; return getState(); }
+    function goHome() { phase = 'ready'; activeRun = null; return getState(); }
+    function setDifficulty(diff) { if (data.BALANCE.difficulties[diff]) progress.difficulty = diff; return getState(); }
+    function setPracticeLength(len) {
+      const n = Number(len);
+      if ([8, 12, 16].includes(n)) progress.practiceLength = n;
       return getState();
     }
-    function resume() {
-      if (phase === 'paused') phase = 'playing';
-      return getState();
-    }
-    function goHome() {
-      phase = 'ready';
-      activeRun = null;
-      return getState();
-    }
-    function setDifficulty(diff) {
-      if (data.BALANCE.difficulties[diff]) progress.difficulty = diff;
-      return getState();
-    }
-    function setGrade(grade) {
-      if (Number(grade) === 1) progress.grade = 1;
-      return getState();
-    }
-    function setSemester(sem) {
-      if (['1A', '1B', 'all'].includes(sem)) progress.semester = sem;
-      return getState();
-    }
-    function setSubject(subj) {
-      if (['cn', 'math', 'en'].includes(subj)) progress.subject = subj;
-      return getState();
-    }
+    function setGrade(grade) { if (Number(grade) === 1) progress.grade = 1; return getState(); }
+    function setSemester(sem) { if (['1A', '1B', 'all'].includes(sem)) progress.semester = sem; return getState(); }
+    function setSubject(subj) { if (['cn', 'math', 'en'].includes(subj)) progress.subject = subj; return getState(); }
     function updateAudioSettings(patch) {
       if (!patch || typeof patch !== 'object') return clone(progress.audioSettings);
       const next = Object.assign({}, progress.audioSettings, patch);
@@ -1169,26 +1552,10 @@
       progress.speechOn = Boolean(next.speechOn);
       return clone(progress.audioSettings);
     }
-    function toggleSound() {
-      progress.soundOn = !progress.soundOn;
-      progress.audioSettings.sfxOn = progress.soundOn;
-      return progress.soundOn;
-    }
-    function toggleSpeech() {
-      progress.speechOn = !progress.speechOn;
-      progress.audioSettings.speechOn = progress.speechOn;
-      return progress.speechOn;
-    }
-    function resetProgress() {
-      progress = migrateProgress(null, data);
-      phase = 'ready';
-      activeRun = null;
-      return getState();
-    }
-    function reseed(newSeed) {
-      seed = (newSeed >>> 0) || 1;
-      rng = mulberry32(seed);
-    }
+    function toggleSound() { progress.soundOn = !progress.soundOn; progress.audioSettings.sfxOn = progress.soundOn; return progress.soundOn; }
+    function toggleSpeech() { progress.speechOn = !progress.speechOn; progress.audioSettings.speechOn = progress.speechOn; return progress.speechOn; }
+    function resetProgress() { progress = migrateProgress(null, data); phase = 'ready'; activeRun = null; return getState(); }
+    function reseed(newSeed) { seed = (newSeed >>> 0) || 1; rng = mulberry32(seed); }
     function getState() {
       return {
         phase,
@@ -1201,6 +1568,7 @@
               semester: activeRun.semester,
               unitId: activeRun.unitId,
               difficulty: activeRun.difficulty,
+              targetLength: activeRun.targetLength,
               index: activeRun.index,
               total: activeRun.deck.length,
               answered: activeRun.answered,
@@ -1220,7 +1588,7 @@
     }
     function serialize() {
       return {
-        version: 3,
+        version: 4,
         seed,
         phase: phase === 'settled' ? 'ready' : phase,
         progress: clone(progress),
@@ -1254,10 +1622,12 @@
       resume,
       goHome,
       setDifficulty,
+      setPracticeLength,
       setGrade,
       setSemester,
       setSubject,
       getUnitsFor,
+      getLessonFor,
       drawPack,
       updateAudioSettings,
       toggleSound,
