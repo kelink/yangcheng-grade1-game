@@ -1,40 +1,19 @@
 /**
- * 《羊城小状元：早茶闯关记》题库与平衡参数
- * 对齐广州市小学一年级：
- * - 语文：部编版（人教社）一年级上/下册
- * - 数学：人教版一年级上/下册（动态生成 + 具象化交互道具）
- * - 英语：广州出版社《英语口语》一年级第一、二册启蒙
+ * 《羊城小状元：早茶闯关记》v2 广州新教材全单元题库与配置
+ * 对齐 2024–2026 新课标：
+ * - 语文：新统编版（部编版）一年级上册(8单元) + 下册(8单元)
+ * - 数学：新人教版一年级上册(数学游戏+5单元) + 下册(6单元) + 钟表趣味拓展
+ * - 英语：广州出版社《英语口语》上册(U1-U6) + 下册(已核实核心单元 U3-U6)
  */
 (function (root) {
   'use strict';
 
   const BALANCE = {
-    version: 1,
+    version: 2,
     difficulties: {
-      easy: {
-        label: '入门',
-        desc: '10以内加减 · 常见拼音与单词',
-        roundLength: 9,
-        mathMaxSum: 10,
-        starsPerCorrect: 1,
-        comboBonusAt: 3,
-      },
-      normal: {
-        label: '进阶',
-        desc: '20以内凑十 · 量词古诗 · 整点半点',
-        roundLength: 12,
-        mathMaxSum: 20,
-        starsPerCorrect: 1,
-        comboBonusAt: 3,
-      },
-      challenge: {
-        label: '挑战',
-        desc: '综合提速 · 20以内退位与进阶题',
-        roundLength: 15,
-        mathMaxSum: 20,
-        starsPerCorrect: 2,
-        comboBonusAt: 3,
-      },
+      easy: { label: '入门', desc: '每次 6 题 · 轻松闯关', roundLength: 6, unitLength: 6, starsPerCorrect: 1, comboBonusAt: 3 },
+      normal: { label: '进阶', desc: '每次 8 题 · 稳步提升', roundLength: 8, unitLength: 8, starsPerCorrect: 1, comboBonusAt: 3 },
+      challenge: { label: '挑战', desc: '每次 10 题 · 双倍星星', roundLength: 10, unitLength: 10, starsPerCorrect: 2, comboBonusAt: 3 },
     },
     retryDelayQuestions: 2,
     maxHistoryEntries: 5,
@@ -50,307 +29,381 @@
       { id: 'math_15', icon: '🧮', name: '珠江神算子', desc: '累计答对 15 道数学题' },
       { id: 'en_5', icon: '🎈', name: '气球英语星', desc: '累计答对 5 道英语题' },
       { id: 'en_15', icon: '🌍', name: '羊城小翻译', desc: '累计答对 15 道英语题' },
-      { id: 'all_round', icon: '🐐', name: '羊城小状元', desc: '综合闯关正确率 ≥ 85%' },
+      { id: 'all_round', icon: '🐐', name: '羊城小状元', desc: '单局正确率 ≥ 85% 且答对 ≥ 6 题' },
     ],
   };
 
-  // ==================== 语文（部编版一年级） ====================
-  const CN_PINYIN = [
-    { char: '山', pinyin: 'shān', options: ['shān', 'sān', 'shán', 'shǎn'], hint: '翘舌音 sh，第一声平平读', emoji: '⛰️', level: 1 },
-    { char: '水', pinyin: 'shuǐ', options: ['shuǐ', 'suǐ', 'shuí', 'shuì'], hint: '翘舌音 sh，第三声拐个弯', emoji: '💧', level: 1 },
-    { char: '火', pinyin: 'huǒ', options: ['huǒ', 'huō', 'huó', 'huò'], hint: '第三声，先降后升', emoji: '🔥', level: 1 },
-    { char: '日', pinyin: 'rì', options: ['rì', 'lì', 'rí', 'rǐ'], hint: '卷舌音 r，第四声干脆下降', emoji: '☀️', level: 1 },
-    { char: '月', pinyin: 'yuè', options: ['yuè', 'yüè', 'yué', 'yè'], hint: '整体认读音节 yue，去掉两点', emoji: '🌙', level: 1 },
-    { char: '花', pinyin: 'huā', options: ['huā', 'hā', 'huá', 'fā'], hint: '三拼音节 h-u-ā，第一声', emoji: '🌺', level: 1 },
-    { char: '鸟', pinyin: 'niǎo', options: ['niǎo', 'liǎo', 'nǎo', 'niào'], hint: '鼻音 n，第三声', emoji: '🐦', level: 1 },
-    { char: '鱼', pinyin: 'yú', options: ['yú', 'yǘ', 'yǔ', 'yù'], hint: '整体认读音节 yu，第二声往上扬', emoji: '🐟', level: 1 },
-    { char: '马', pinyin: 'mǎ', options: ['mǎ', 'mā', 'má', 'mà'], hint: '第三声，小马跑得稳稳的', emoji: '🐴', level: 1 },
-    { char: '云', pinyin: 'yún', options: ['yún', 'yǘn', 'yǔn', 'yìn'], hint: '整体认读音节 yun，第二声', emoji: '☁️', level: 1 },
-    { char: '风', pinyin: 'fēng', options: ['fēng', 'fēn', 'hēng', 'féng'], hint: '后鼻音 eng，第一声', emoji: '🍃', level: 1 },
-    { char: '羊', pinyin: 'yáng', options: ['yáng', 'yán', 'yǎng', 'ráng'], hint: '后鼻音 ang，第二声，广州五羊', emoji: '🐐', level: 1 },
-    { char: '竹', pinyin: 'zhú', options: ['zhú', 'zú', 'zhǔ', 'zhù'], hint: '翘舌音 zh，第二声', emoji: '🎋', level: 2 },
-    { char: '草', pinyin: 'cǎo', options: ['cǎo', 'chǎo', 'cáo', 'cào'], hint: '平舌音 c，第三声', emoji: '🌱', level: 2 },
-    { char: '虫', pinyin: 'chóng', options: ['chóng', 'cóng', 'chón', 'zhóng'], hint: '翘舌音 ch + 后鼻音 ong', emoji: '🐛', level: 2 },
-    { char: '星', pinyin: 'xīng', options: ['xīng', 'xīn', 'qīng', 'xíng'], hint: '后鼻音 ing，第一声', emoji: '⭐', level: 2 },
-    { char: '春', pinyin: 'chūn', options: ['chūn', 'cūn', 'chún', 'chōng'], hint: '翘舌音 ch，第一声', emoji: '🌸', level: 2 },
-    { char: '船', pinyin: 'chuán', options: ['chuán', 'cuán', 'chán', 'chuǎn'], hint: '三拼音节 ch-u-án，第二声', emoji: '⛵', level: 2 },
-    { char: '桥', pinyin: 'qiáo', options: ['qiáo', 'jiáo', 'qáo', 'qiǎo'], hint: '声母 q，第二声，珠江上的桥', emoji: '🌉', level: 2 },
-    { char: '蛙', pinyin: 'wā', options: ['wā', 'guā', 'wá', 'huā'], hint: '声母 w，第一声，小青蛙', emoji: '🐸', level: 2 },
-    { char: '雨', pinyin: 'yǔ', options: ['yǔ', 'yǚ', 'yú', 'yù'], hint: '整体认读音节 yu，第三声', emoji: '🌧️', level: 1 },
-    { char: '手', pinyin: 'shǒu', options: ['shǒu', 'sǒu', 'shóu', 'shòu'], hint: '翘舌音 sh，第三声', emoji: '✋', level: 1 },
-    { char: '牙', pinyin: 'yá', options: ['yá', 'yā', 'yǎ', 'rǎ'], hint: '第二声，小月牙', emoji: '🦷', level: 2 },
-    { char: '秋', pinyin: 'qiū', options: ['qiū', 'quī', 'qiú', 'qū'], hint: '复韵母 iu，声调标在 u 上', emoji: '🍂', level: 2 },
+  // ==================== 单元地图清单 ====================
+  const UNITS = [
+    // 语文 1A（新统编版）
+    { id: 'cn_1a_u1', subject: 'cn', semester: '1A', code: '识字一', title: '天地人·日月山川', icon: '⛰️', desc: '天地人、金木水火土、口耳目手足、日月山川' },
+    { id: 'cn_1a_u2', subject: 'cn', semester: '1A', code: '拼音一', title: '单韵母与 bpmf dtnl', icon: '🔤', desc: 'a o e、i u ü、b p m f、d t n l 声调' },
+    { id: 'cn_1a_u3', subject: 'cn', semester: '1A', code: '拼音二', title: '声母平翘舌', icon: '🗣️', desc: 'g k h、j q x、z c s、zh ch sh r、y w' },
+    { id: 'cn_1a_u4', subject: 'cn', semester: '1A', code: '拼音三', title: '复韵母与前后鼻音', icon: '🎵', desc: 'ai ei ui、ao ou iu、ie üe er、an en、ang eng' },
+    { id: 'cn_1a_u5', subject: 'cn', semester: '1A', code: '阅读五', title: '秋天·江南·四季', icon: '🪷', desc: '秋天、江南、雪地里的小画家、四季' },
+    { id: 'cn_1a_u6', subject: 'cn', semester: '1A', code: '识字六', title: '对韵歌·日月明', icon: '🎒', desc: '对韵歌、日月明、小书包、升国旗' },
+    { id: 'cn_1a_u7', subject: 'cn', semester: '1A', code: '阅读七', title: '小小的船·影子', icon: '🌙', desc: '小小的船、影子、两件宝' },
+    { id: 'cn_1a_u8', subject: 'cn', semester: '1A', code: '阅读八', title: '比尾巴·乌鸦喝水', icon: '🐦', desc: '比尾巴、乌鸦喝水、雨点儿' },
+    // 语文 1B（新统编版）
+    { id: 'cn_1b_u1', subject: 'cn', semester: '1B', code: '识字一', title: '小青蛙·猜字谜', icon: '🐸', desc: '春夏秋冬、姓氏歌、青字族辨析、猜字谜' },
+    { id: 'cn_1b_u2', subject: 'cn', semester: '1B', code: '阅读二', title: '吃水不忘挖井人', icon: '💧', desc: '吃水不忘挖井人、我多想去看看' },
+    { id: 'cn_1b_u3', subject: 'cn', semester: '1B', code: '阅读三', title: '小公鸡和小鸭子', icon: '🦆', desc: '小公鸡和小鸭子、树和喜鹊、怎么都快乐' },
+    { id: 'cn_1b_u4', subject: 'cn', semester: '1B', code: '阅读四', title: '静夜思·端午粽', icon: '🌕', desc: '静夜思、夜色、端午粽' },
+    { id: 'cn_1b_u5', subject: 'cn', semester: '1B', code: '识字五', title: '古对今·人之初', icon: '📜', desc: '动物儿歌、古对今、操场上、人之初' },
+    { id: 'cn_1b_u6', subject: 'cn', semester: '1B', code: '阅读六', title: '池上·小池·荷叶', icon: '🌿', desc: '池上、小池、浪花、荷叶圆圆、要下雨了' },
+    { id: 'cn_1b_u7', subject: 'cn', semester: '1B', code: '阅读七', title: '文具的家·一分钟', icon: '✏️', desc: '文具的家、一分钟、动物王国开大会、小猴子下山' },
+    { id: 'cn_1b_u8', subject: 'cn', semester: '1B', code: '阅读八', title: '棉花姑娘·咕咚', icon: '🦎', desc: '棉花姑娘、咕咚、小壁虎借尾巴' },
+
+    // 数学 1A（新人教版）
+    { id: 'math_1a_u0', subject: 'math', semester: '1A', code: '数学游戏', title: '教室找一找（方位）', icon: '🧭', desc: '上下、前后、左右，校园与教室空间感' },
+    { id: 'math_1a_u1', subject: 'math', semester: '1A', code: '第一单元', title: '5 以内分与合和加减', icon: '🍓', desc: '数一数、比大小、5 以内分与合与加减法' },
+    { id: 'math_1a_u2', subject: 'math', semester: '1A', code: '第二单元', title: '6~10 认识和加减', icon: '🥟', desc: '十格点心盘、6~10 凑十与加减法' },
+    { id: 'math_1a_u3', subject: 'math', semester: '1A', code: '第三单元', title: '认识立体图形', icon: '📦', desc: '长方体、正方体、圆柱、球装箱' },
+    { id: 'math_1a_u4', subject: 'math', semester: '1A', code: '第四单元', title: '11~20 的认识', icon: '🥢', desc: '认识十位与个位计数器、比大小' },
+    { id: 'math_1a_u5', subject: 'math', semester: '1A', code: '第五单元', title: '20 以内进位加法', icon: '🚂', desc: '互动黄金凑十蒸笼，学懂凑十法' },
+    // 数学 1B（新人教版）
+    { id: 'math_1b_u1', subject: 'math', semester: '1B', code: '第一单元', title: '认识平面图形', icon: '🔺', desc: '长方形、正方形、三角形、圆、平行四边形' },
+    { id: 'math_1b_u2', subject: 'math', semester: '1B', code: '第二单元', title: '20 以内退位减法', icon: '🍰', desc: '破十法与想加算减' },
+    { id: 'math_1b_u3', subject: 'math', semester: '1B', code: '第三单元', title: '100 以内数的认识', icon: '🔢', desc: '几十几的组成、数位与鳄鱼比大小' },
+    { id: 'math_1b_u4', subject: 'math', semester: '1B', code: '第四单元', title: '100 以内口算加减', icon: '⚡', desc: '整十数加减一位数与整十数' },
+    { id: 'math_1b_u5', subject: 'math', semester: '1B', code: '第五单元', title: '100 以内笔算加减', icon: '🧮', desc: '两位数对齐个位十位计算' },
+    { id: 'math_1b_u6', subject: 'math', semester: '1B', code: '欢乐购物街', title: '人民币买早茶', icon: '💴', desc: '用 1元/5元/10元/20元 买点心算找零' },
+    // 数学 拓展趣味
+    { id: 'math_extra_clock', subject: 'math', semester: '1A', code: '拓展趣味', title: '认识钟表（整点/半点）', icon: '⏰', desc: '新版已移出上册必修，保留为趣味加练' },
+
+    // 英语 1A（广州出版社《英语口语》）
+    { id: 'en_1a_u1', subject: 'en', semester: '1A', code: 'Unit 1', title: "Hello, I'm Andy", icon: '👋', desc: '打招呼、问好与自我介绍' },
+    { id: 'en_1a_u2', subject: 'en', semester: '1A', code: 'Unit 2', title: 'I Have a New Bag', icon: '🎒', desc: '文具单词与拥有表达' },
+    { id: 'en_1a_u3', subject: 'en', semester: '1A', code: 'Unit 3', title: 'Count from One to Ten', icon: '🔟', desc: '英语数字 1 到 10' },
+    { id: 'en_1a_u4', subject: 'en', semester: '1A', code: 'Unit 4', title: 'I Like Green', icon: '🎨', desc: '颜色单词与表达喜好' },
+    { id: 'en_1a_u5', subject: 'en', semester: '1A', code: 'Unit 5', title: "Here's My Scooter", icon: '🛴', desc: '玩具单词与分享表达' },
+    { id: 'en_1a_u6', subject: 'en', semester: '1A', code: 'Unit 6', title: 'I Can Jump', icon: '🤸', desc: '动作词汇与 I can... 句型' },
+    // 英语 1B（广州出版社《英语口语》已核实核心单元 U3–U6）
+    { id: 'en_1b_u3', subject: 'en', semester: '1B', code: 'Unit 3', title: 'This Is My Room', icon: '🛏️', desc: '房间家具 + in / on / under / behind 捉迷藏' },
+    { id: 'en_1b_u4', subject: 'en', semester: '1B', code: 'Unit 4', title: 'What Do You See?', icon: '🐸', desc: '观察小动物与特征形容词' },
+    { id: 'en_1b_u5', subject: 'en', semester: '1B', code: 'Unit 5', title: 'I Want a Pet', icon: '🐱', desc: '宠物单词与表达愿望' },
+    { id: 'en_1b_u6', subject: 'en', semester: '1B', code: 'Unit 6', title: 'I Want an Ice-cream!', icon: '🍦', desc: '食物饮料与礼貌点单' },
   ];
 
-  const CN_ANTONYMS = [
-    { word: '大', answer: '小', options: ['小', '多', '高', '长'], hint: '大象大，蚂蚁小', emoji: '🐘', level: 1 },
-    { word: '多', answer: '少', options: ['少', '短', '低', '小'], hint: '虾饺很多，盘子剩很少', emoji: '🥟', level: 1 },
-    { word: '上', answer: '下', options: ['下', '左', '前', '关'], hint: '小鸟飞上，雨滴落下', emoji: '⬆️', level: 1 },
-    { word: '开', answer: '关', options: ['关', '出', '黑', '晚'], hint: '开门迎客，关门睡觉', emoji: '🚪', level: 1 },
-    { word: '男', answer: '女', options: ['女', '老', '大', '左'], hint: '男生和女生', emoji: '🧒', level: 1 },
-    { word: '黑', answer: '白', options: ['白', '亮', '红', '新'], hint: '夜晚黑，白云白', emoji: '🐼', level: 1 },
-    { word: '长', answer: '短', options: ['短', '扁', '浅', '细'], hint: '长颈鹿脖子长，小兔尾巴短', emoji: '🦒', level: 1 },
-    { word: '远', answer: '近', options: ['近', '高', '低', '慢'], hint: '白云很远，书桌很近', emoji: '🔭', level: 2 },
-    { word: '来', answer: '去', options: ['去', '走', '进', '上'], hint: '春去花还在，人来鸟不惊', emoji: '🚶', level: 2 },
-    { word: '早', answer: '晚', options: ['晚', '明', '前', '快'], hint: '广州早茶在早上，夜市在晚上', emoji: '🌅', level: 1 },
-    { word: '正', answer: '反', options: ['反', '歪', '坏', '斜'], hint: '正面反面', emoji: '🪙', level: 2 },
-    { word: '东', answer: '西', options: ['西', '南', '北', '中'], hint: '太阳东升西落', emoji: '🧭', level: 2 },
-    { word: '前', answer: '后', options: ['后', '左', '右', '外'], hint: '前面和后面', emoji: '👣', level: 1 },
-    { word: '左', answer: '右', options: ['右', '前', '上', '里'], hint: '左手和右手', emoji: '🙌', level: 1 },
-    { word: '里', answer: '外', options: ['外', '上', '下', '中'], hint: '蒸笼里面，蒸笼外面', emoji: '📦', level: 2 },
-    { word: '高', answer: '矮', options: ['矮', '小', '短', '少'], hint: '广州塔很高，小草很矮', emoji: '🗼', level: 2 },
-    { word: '快', answer: '慢', options: ['慢', '轻', '小', '短'], hint: '小兔快，乌龟慢', emoji: '🐢', level: 2 },
-    { word: '笑', answer: '哭', options: ['哭', '唱', '说', '喊'], hint: '开心笑，难过哭', emoji: '😊', level: 1 },
+  // ==================== 语文题库（按单元归档） ====================
+  const CN_BANK = [
+    // cn_1a_u1 识字一
+    { unit: 'cn_1a_u1', tag: '天地人', prompt: '「天」的反义词是谁？', big: '天 ↔ ?', emoji: '🌤️', ans: '地', opts: ['地', '人', '你', '我'], hint: '头顶是天，脚下是地', speak: '天的反义词是什么' },
+    { unit: 'cn_1a_u1', tag: '金木水火土', prompt: '一二三四五，金木水火 ___。', big: '金木水火（  ）', emoji: '🌱', ans: '土', opts: ['土', '石', '风', '雨'], hint: '五行：金木水火土', speak: '一二三四五，金木水火什么' },
+    { unit: 'cn_1a_u1', tag: '口耳目手足', prompt: '哪个部位用来「看」书？', big: '👀 看', emoji: '📖', ans: '目', opts: ['目', '耳', '口', '足'], hint: '目就是眼睛，耳是耳朵，足是脚', speak: '哪个部位用来看书' },
+    { unit: 'cn_1a_u1', tag: '口耳目手足', prompt: '「站如松，坐如钟，行如 ___」', big: '行如（  ）', emoji: '🌬️', ans: '风', opts: ['风', '山', '水', '火'], hint: '走路要像风一样轻快挺拔', speak: '站如松，坐如钟，行如什么' },
+    { unit: 'cn_1a_u1', tag: '日月山川', prompt: '「日」的正确拼音是？', big: '日', emoji: '☀️', ans: 'rì', opts: ['rì', 'lì', 'rí', 'rǐ'], hint: '卷舌音 r，第四声', speak: '日' },
+    { unit: 'cn_1a_u1', tag: '日月山川', prompt: '「山」的正确拼音是？', big: '山', emoji: '⛰️', ans: 'shān', opts: ['shān', 'sān', 'shán', 'shǎn'], hint: '翘舌音 sh，第一声', speak: '山' },
+    { unit: 'cn_1a_u1', tag: '日月山川', prompt: '「水」的正确拼音是？', big: '水', emoji: '💧', ans: 'shuǐ', opts: ['shuǐ', 'suǐ', 'shuí', 'shuì'], hint: '翘舌音 sh，第三声', speak: '水' },
+    { unit: 'cn_1a_u1', tag: '日月山川', prompt: '「火」的正确拼音是？', big: '火', emoji: '🔥', ans: 'huǒ', opts: ['huǒ', 'huō', 'huó', 'huò'], hint: '第三声，先降后升', speak: '火' },
+
+    // cn_1a_u2 拼音一
+    { unit: 'cn_1a_u2', tag: '单韵母', prompt: '哪个是单韵母 `ü` 的正确声调标法？', big: 'y + ü = ?', emoji: '🐟', ans: 'yu', opts: ['yu', 'yü', 'yi', 'wu'], hint: '小 ü 见到大 y，擦掉眼泪去掉两点', speak: '小鱼的 yu 怎么拼' },
+    { unit: 'cn_1a_u2', tag: '声母 bpmf', prompt: '「妈」的正确拼音是？', big: '妈', emoji: '👩', ans: 'mā', opts: ['mā', 'má', 'mǎ', 'mà'], hint: '声母 m，第一声', speak: '妈' },
+    { unit: 'cn_1a_u2', tag: '声母 bpmf', prompt: '「爸」的正确拼音是？', big: '爸', emoji: '👨', ans: 'bà', opts: ['bà', 'pà', 'bā', 'bǎ'], hint: '声母 b 不送气，第四声', speak: '爸' },
+    { unit: 'cn_1a_u2', tag: '声母 dtnl', prompt: '「马」的正确拼音是？', big: '马', emoji: '🐴', ans: 'mǎ', opts: ['mǎ', 'mā', 'má', 'mà'], hint: '第三声拐弯读', speak: '马' },
+    { unit: 'cn_1a_u2', tag: '声母 dtnl', prompt: '「你」的声母是？', big: 'nǐ → 声母？', emoji: '🧒', ans: 'n', opts: ['n', 'l', 'm', 't'], hint: '鼻音 n，捏鼻子发不出清音', speak: '你的声母是什么' },
+    { unit: 'cn_1a_u2', tag: '声母 dtnl', prompt: '「路」的声母是？', big: 'lù → 声母？', emoji: '🛣️', ans: 'l', opts: ['l', 'n', 'd', 't'], hint: '边音 l，小路弯弯', speak: '路的声母是什么' },
+    { unit: 'cn_1a_u2', tag: '声母 bpmf', prompt: '「佛」和「父」相同的声母是？', big: 'fú / fù', emoji: '✨', ans: 'f', opts: ['f', 'b', 'p', 'm'], hint: '上牙轻咬下唇发 f', speak: 'fú 和 fù 相同的声母' },
+
+    // cn_1a_u3 拼音二
+    { unit: 'cn_1a_u3', tag: '声母 jqx', prompt: '小 ü 见到 j q x，拼成正确的音节是？', big: 'j + ü = ?', emoji: '🍊', ans: 'ju', opts: ['ju', 'jü', 'qu', 'xu'], hint: 'j q x 真淘气，从不和 ü 在一起，见面去掉两点', speak: 'j 和 ü 拼成什么' },
+    { unit: 'cn_1a_u3', tag: '平翘舌', prompt: '「竹」是平舌还是翘舌？选正确拼音：', big: '竹', emoji: '🎋', ans: 'zhú', opts: ['zhú', 'zú', 'zhǔ', 'zhù'], hint: '舌尖翘起来发 zh，第二声', speak: '竹' },
+    { unit: 'cn_1a_u3', tag: '平翘舌', prompt: '「草」的正确拼音是？', big: '草', emoji: '🌱', ans: 'cǎo', opts: ['cǎo', 'chǎo', 'cáo', 'cào'], hint: '平舌音 c，第三声', speak: '草' },
+    { unit: 'cn_1a_u3', tag: '平翘舌', prompt: '「手」的正确拼音是？', big: '手', emoji: '✋', ans: 'shǒu', opts: ['shǒu', 'sǒu', 'shóu', 'shòu'], hint: '翘舌音 sh，第三声', speak: '手' },
+    { unit: 'cn_1a_u3', tag: '声母 gkh', prompt: '「花」的正确拼音是？', big: '花', emoji: '🌺', ans: 'huā', opts: ['huā', 'fā', 'huá', 'hā'], hint: '三拼音节 h-u-ā，木棉花开', speak: '花' },
+    { unit: 'cn_1a_u3', tag: '整体认读', prompt: '「云」的正确拼音是？', big: '云', emoji: '☁️', ans: 'yún', opts: ['yún', 'yǘn', 'yǔn', 'wún'], hint: '整体认读音节 yun，第二声', speak: '云' },
+    { unit: 'cn_1a_u3', tag: '整体认读', prompt: '「雨」的正确拼音是？', big: '雨', emoji: '🌧️', ans: 'yǔ', opts: ['yǔ', 'yǚ', 'yú', 'yù'], hint: '整体认读音节 yu，第三声', speak: '雨' },
+
+    // cn_1a_u4 拼音三
+    { unit: 'cn_1a_u4', tag: '复韵母', prompt: '「鸟」的正确拼音是？', big: '鸟', emoji: '🐦', ans: 'niǎo', opts: ['niǎo', 'liǎo', 'nǎo', 'niào'], hint: '声母 n + 介母 i + 韵母 ao', speak: '鸟' },
+    { unit: 'cn_1a_u4', tag: '复韵母', prompt: '「秋」的正确拼音是？', big: '秋', emoji: '🍂', ans: 'qiū', opts: ['qiū', 'quī', 'qiú', 'qū'], hint: 'i 和 u 并列标在后，标在 u 上', speak: '秋' },
+    { unit: 'cn_1a_u4', tag: '复韵母', prompt: '「月」的正确拼音是？', big: '月', emoji: '🌙', ans: 'yuè', opts: ['yuè', 'yüè', 'yué', 'yè'], hint: '整体认读音节 yue，第四声', speak: '月' },
+    { unit: 'cn_1a_u4', tag: '后鼻音', prompt: '「风」的正确拼音是？', big: '风', emoji: '🍃', ans: 'fēng', opts: ['fēng', 'fēn', 'féng', 'hēng'], hint: '后鼻音 eng', speak: '风' },
+    { unit: 'cn_1a_u4', tag: '后鼻音', prompt: '「羊」的正确拼音是？', big: '羊', emoji: '🐐', ans: 'yáng', opts: ['yáng', 'yán', 'yǎng', 'ráng'], hint: '后鼻音 ang，广州五羊', speak: '羊' },
+    { unit: 'cn_1a_u4', tag: '后鼻音', prompt: '「虫」的正确拼音是？', big: '虫', emoji: '🐛', ans: 'chóng', opts: ['chóng', 'cóng', 'chón', 'zhóng'], hint: '翘舌 ch + 后鼻音 ong', speak: '虫' },
+    { unit: 'cn_1a_u4', tag: '后鼻音', prompt: '「星」的正确拼音是？', big: '星', emoji: '⭐', ans: 'xīng', opts: ['xīng', 'xīn', 'qīng', 'xíng'], hint: '后鼻音 ing', speak: '星' },
+
+    // cn_1a_u5 阅读五
+    { unit: 'cn_1a_u5', tag: '《秋天》', prompt: '一群大雁往南飞，一会儿排成个“人”字，一会儿排成个“___”字。', big: '一会儿排成个（  ）字', emoji: '🦅', ans: '一', opts: ['一', '十', '大', '小'], hint: '排成“人”字和“一”字', speak: '一会儿排成个人字，一会儿排成个什么字' },
+    { unit: 'cn_1a_u5', tag: '《江南》', prompt: '江南可采莲，莲叶何 ___。', big: '莲叶何（  ）', emoji: '🪷', ans: '田田', opts: ['田田', '圆圆', '红红', '大大'], hint: '荷叶一片连一片，非常茂盛', speak: '江南可采莲，莲叶何什么' },
+    { unit: 'cn_1a_u5', tag: '《雪地里的小画家》', prompt: '小鸡画 ___，小狗画梅花。', big: '小鸡画（  ）', emoji: '🐥', ans: '竹叶', opts: ['竹叶', '枫叶', '月牙', '花朵'], hint: '小鸡脚印细细三条，像竹叶', speak: '小鸡画什么，小狗画梅花' },
+    { unit: 'cn_1a_u5', tag: '《雪地里的小画家》', prompt: '青蛙为什么没参加？它在洞里 ___。', big: '它在洞里（  ）', emoji: '🐸', ans: '睡着啦', opts: ['睡着啦', '唱歌啦', '画画啦', '游泳啦'], hint: '冬天青蛙要冬眠睡觉呢', speak: '青蛙为什么没参加，它在洞里做什么' },
+    { unit: 'cn_1a_u5', tag: '《四季》', prompt: '谷穗弯弯，他鞠着躬说：“我是 ___。”', big: '我是（  ）', emoji: '🌾', ans: '秋天', opts: ['秋天', '春天', '夏天', '冬天'], hint: '稻谷成熟弯下腰是秋天', speak: '谷穗弯弯，他说我是哪个季节' },
+    { unit: 'cn_1a_u5', tag: '《咏鹅》', prompt: '鹅，鹅，鹅，曲项向天 ___。', big: '曲项向天（  ）', emoji: '🦢', ans: '歌', opts: ['歌', '波', '河', '草'], hint: '白毛浮绿水，红掌拨清波', speak: '鹅鹅鹅，曲项向天什么' },
+
+    // cn_1a_u6 识字六
+    { unit: 'cn_1a_u6', tag: '《对韵歌》', prompt: '云对雨，雪对 ___。', big: '雪对（  ）', emoji: '❄️', ans: '风', opts: ['风', '花', '树', '水'], hint: '山清对水秀，柳绿对桃红', speak: '云对雨，雪对什么' },
+    { unit: 'cn_1a_u6', tag: '《对韵歌》', prompt: '山清对水秀，柳绿对 ___。', big: '柳绿对（  ）', emoji: '🌸', ans: '桃红', opts: ['桃红', '花香', '白云', '春风'], hint: '颜色对颜色：绿对红', speak: '山清对水秀，柳绿对什么' },
+    { unit: 'cn_1a_u6', tag: '《日月明》', prompt: '日月 ___，田力男。', big: '日 + 月 = ?', emoji: '☀️', ans: '明', opts: ['明', '林', '众', '森'], hint: '太阳和月亮加在一起特别明亮', speak: '日加月等于什么字' },
+    { unit: 'cn_1a_u6', tag: '《日月明》', prompt: '三人 ___，三木森。', big: '人 + 人 + 人 = ?', emoji: '👨‍👩‍👧', ans: '众', opts: ['众', '从', '双', '明'], hint: '三个人表示人很多', speak: '三个人组成什么字' },
+    { unit: 'cn_1a_u6', tag: '《小书包》', prompt: '选对量词：一 ___ 课本。', big: '一（  ）课本', emoji: '📘', ans: '本', opts: ['本', '支', '把', '条'], hint: '书本用量词“本”', speak: '一什么课本' },
+    { unit: 'cn_1a_u6', tag: '《升国旗》', prompt: '五星红旗，我们的 ___。', big: '我们的（  ）', emoji: '🚩', ans: '国旗', opts: ['国旗', '书包', '学校', '老师'], hint: '升国旗时要立正敬礼', speak: '五星红旗，我们的什么' },
+
+    // cn_1a_u7 阅读七
+    { unit: 'cn_1a_u7', tag: '《小小的船》', prompt: '弯弯的 ___ 小小的船。', big: '弯弯的（  ）', emoji: '🌙', ans: '月儿', opts: ['月儿', '云儿', '星儿', '花儿'], hint: '两头尖尖的弯月亮像小船', speak: '弯弯的什么小小的船' },
+    { unit: 'cn_1a_u7', tag: '《影子》', prompt: '影子在前，影子在后，影子常常跟着我，就像一条小 ___。', big: '像一条（  ）', emoji: '🐕', ans: '小黑狗', opts: ['小黑狗', '小白兔', '小金鱼', '小花猫'], hint: '黑黑的影子总跟着走', speak: '影子常常跟着我，就像一条什么' },
+    { unit: 'cn_1a_u7', tag: '《两件宝》', prompt: '人有两件宝，双手和 ___。', big: '双手和（  ）', emoji: '🧠', ans: '大脑', opts: ['大脑', '双脚', '眼睛', '耳朵'], hint: '双手会做工，大脑会思考', speak: '人有两件宝，双手和什么' },
+    { unit: 'cn_1a_u7', tag: '反义词', prompt: '「前」的反义词是谁？', big: '前 ↔ ?', emoji: '👣', ans: '后', opts: ['后', '左', '右', '上'], hint: '前面和后面', speak: '前的反义词是什么' },
+    { unit: 'cn_1a_u7', tag: '反义词', prompt: '「左」的反义词是谁？', big: '左 ↔ ?', emoji: '🙌', ans: '右', opts: ['右', '前', '下', '外'], hint: '左手和右手', speak: '左的反义词是什么' },
+    { unit: 'cn_1a_u7', tag: '量词', prompt: '一 ___ 星星闪呀闪。', big: '一（  ）星星', emoji: '⭐', ans: '颗', opts: ['颗', '本', '条', '头'], hint: '圆圆小小的用“颗”', speak: '一什么星星' },
+
+    // cn_1a_u8 阅读八
+    { unit: 'cn_1a_u8', tag: '《比尾巴》', prompt: '谁的尾巴好像一把伞？', big: '尾巴像一把伞 ☂️', emoji: '🐿️', ans: '松鼠', opts: ['松鼠', '猴子', '兔子', '公鸡'], hint: '松鼠大尾巴毛茸茸像降落伞', speak: '谁的尾巴好像一把伞' },
+    { unit: 'cn_1a_u8', tag: '《比尾巴》', prompt: '谁的尾巴长？谁的尾巴短？', big: '猴子尾巴（  ）', emoji: '🐒', ans: '长', opts: ['长', '短', '扁', '弯'], hint: '小猴子尾巴长长的可以倒挂树枝', speak: '猴子的尾巴是长还是短' },
+    { unit: 'cn_1a_u8', tag: '《乌鸦喝水》', prompt: '乌鸦把一颗颗 ___ 放进瓶子里，水就升高了。', big: '放进（  ）', emoji: '🐦‍⬛', ans: '小石子', opts: ['小石子', '小树叶', '小花瓣', '小羽毛'], hint: '小石子沉到水底把水顶上来', speak: '乌鸦把什么放进瓶子里' },
+    { unit: 'cn_1a_u8', tag: '《雨点儿》', prompt: '「数」在「数不清」里怎么读？', big: '数不清', emoji: '🌧️', ans: 'shǔ', opts: ['shǔ', 'shù', 'sǔ', 'zhǔ'], hint: '数东西读第三声 shǔ', speak: '数不清的数怎么读' },
+    { unit: 'cn_1a_u8', tag: '量词', prompt: '选对量词：一 ___ 小鸟。', big: '一（  ）小鸟', emoji: '🐦', ans: '只', opts: ['只', '头', '把', '双'], hint: '小鸟、小猫常用“只”', speak: '一什么小鸟' },
+    { unit: 'cn_1a_u8', tag: '反义词', prompt: '「长」的反义词是谁？', big: '长 ↔ ?', emoji: '🦒', ans: '短', opts: ['短', '小', '少', '矮'], hint: '猴子尾巴长，兔子尾巴短', speak: '长的反义词是什么' },
+
+    // cn_1b_u1 下册 识字一（小青蛙青字族是广州期末必考！）
+    { unit: 'cn_1b_u1', tag: '《小青蛙》青字族', prompt: '河水 ___ ___ 天气 ___。', big: '河水（  ）（  ）', emoji: '💧', ans: '清清', opts: ['清清', '晴晴', '情情', '请请'], hint: '三点水氵跟水有关，所以是“清”', speak: '河水什么清，用哪个字' },
+    { unit: 'cn_1b_u1', tag: '《小青蛙》青字族', prompt: '今天太阳出来了，天气真 ___！', big: '天气（  ）', emoji: '☀️', ans: '晴', opts: ['晴', '清', '情', '请'], hint: '日字旁跟太阳有关，是“晴”', speak: '天气晴朗用哪个晴' },
+    { unit: 'cn_1b_u1', tag: '《小青蛙》青字族', prompt: '___ 问去珠江边怎么走？', big: '（  ）问', emoji: '🙋', ans: '请', opts: ['请', '清', '晴', '情'], hint: '言字旁讠跟说话有关，是“请”', speak: '请问用哪个请' },
+    { unit: 'cn_1b_u1', tag: '《小青蛙》青字族', prompt: '做好事，好心 ___。', big: '好心（  ）', emoji: '❤️', ans: '情', opts: ['情', '请', '清', '晴'], hint: '竖心旁忄跟心情有关，是“情”', speak: '好心情用哪个情' },
+    { unit: 'cn_1b_u1', tag: '《猜字谜》', prompt: '左边绿，右边红，左右相遇起凉风。（打一字）', big: '禾 + 火 = ?', emoji: '🍂', ans: '秋', opts: ['秋', '春', '夏', '冬'], hint: '禾苗绿、火是红，合起来是“秋”', speak: '禾加火是什么字' },
+    { unit: 'cn_1b_u1', tag: '《春夏秋冬》', prompt: '池草青，山花红，鱼出 ___，鸟入林。', big: '鱼出（  ）', emoji: '🐟', ans: '水', opts: ['水', '山', '风', '雨'], hint: '小鱼儿在水里游出来', speak: '鱼出什么，鸟入林' },
+
+    // cn_1b_u2 下册 阅读二
+    { unit: 'cn_1b_u2', tag: '《吃水不忘挖井人》', prompt: '喝水的时候，我们要记住 ___ 的人。', big: '吃水不忘（  ）', emoji: '⛲', ans: '挖井人', opts: ['挖井人', '种花人', '放羊人', '画画人'], hint: '懂得感恩帮助我们的人', speak: '吃水不忘什么人' },
+    { unit: 'cn_1b_u2', tag: '反义词', prompt: '「早」的反义词是谁？', big: '早 ↔ ?', emoji: '🌅', ans: '晚', opts: ['晚', '明', '快', '去'], hint: '早上喝早茶，晚上看珠江', speak: '早的反义词是什么' },
+    { unit: 'cn_1b_u2', tag: '量词', prompt: '一 ___ 水井在村口。', big: '一（  ）水井', emoji: '💧', ans: '口', opts: ['口', '只', '本', '朵'], hint: '井用“口”，一口井', speak: '一什么水井' },
+    { unit: 'cn_1b_u2', tag: '《我多想去看看》', prompt: '遥远的北京城，有一座雄伟的 ___。', big: '雄伟的（  ）', emoji: '🏯', ans: '天安门', opts: ['天安门', '小木屋', '小凉亭', '蘑菇房'], hint: '天安门广场升旗仪式非常壮观', speak: '北京城有一座雄伟的什么' },
+    { unit: 'cn_1b_u2', tag: '量词', prompt: '一 ___ 弯弯的小路。', big: '一（  ）小路', emoji: '🛣️', ans: '条', opts: ['条', '头', '颗', '把'], hint: '长长的小路用“条”', speak: '一什么小路' },
+    { unit: 'cn_1b_u2', tag: '拼音', prompt: '「春」的正确拼音是？', big: '春', emoji: '🌸', ans: 'chūn', opts: ['chūn', 'cūn', 'chún', 'chōng'], hint: '翘舌音 ch，第一声', speak: '春' },
+
+    // cn_1b_u3 下册 阅读三
+    { unit: 'cn_1b_u3', tag: '《小公鸡和小鸭子》', prompt: '谁会捉虫子？谁会游泳？', big: '小鸭子会（  ）', emoji: '🦆', ans: '游泳', opts: ['游泳', '爬树', '飞翔', '织网'], hint: '鸭子脚趾间有蹼，最会游泳', speak: '小鸭子会做什么' },
+    { unit: 'cn_1b_u3', tag: '《树和喜鹊》', prompt: '后来这里种了好多树，树和喜鹊都很 ___。', big: '很（  ）', emoji: '🌳', ans: '快乐', opts: ['快乐', '孤单', '生气', '害怕'], hint: '有了邻居和朋友就不孤单啦', speak: '有好多邻居以后树和喜鹊怎样' },
+    { unit: 'cn_1b_u3', tag: '反义词', prompt: '「孤单」的反义词是谁？', big: '孤单 ↔ ?', emoji: '🤝', ans: '热闹', opts: ['热闹', '安静', '小小', '慢慢'], hint: '很多朋友在一起就很热闹', speak: '孤单的反义词' },
+    { unit: 'cn_1b_u3', tag: '《怎么都快乐》', prompt: '一个人可以玩跳绳、折船；两个人可以打 ___。', big: '两个人打（  ）', emoji: '🏸', ans: '羽毛球', opts: ['羽毛球', '拔河', '接力', '足球赛'], hint: '打羽毛球刚好两个人对打', speak: '两个人适合玩什么' },
+    { unit: 'cn_1b_u3', tag: '量词', prompt: '选对量词：一 ___ 喜鹊。', big: '一（  ）喜鹊', emoji: '🐦', ans: '只', opts: ['只', '头', '颗', '双'], hint: '小鸟喜鹊用“只”', speak: '一什么喜鹊' },
+    { unit: 'cn_1b_u3', tag: '反义词', prompt: '「开」的反义词是谁？', big: '开 ↔ ?', emoji: '🚪', ans: '关', opts: ['关', '出', '黑', '晚'], hint: '开门和关门', speak: '开的反义词是什么' },
+
+    // cn_1b_u4 下册 阅读四
+    { unit: 'cn_1b_u4', tag: '《静夜思》', prompt: '床前明月 ___，疑是地上霜。', big: '床前明月（  ）', emoji: '🌙', ans: '光', opts: ['光', '花', '风', '雨'], hint: '李白的《静夜思》', speak: '床前明月什么' },
+    { unit: 'cn_1b_u4', tag: '《静夜思》', prompt: '举头望明月，低头思 ___ 乡。', big: '低头思（  ）乡', emoji: '🌕', ans: '故', opts: ['故', '古', '家', '老'], hint: '故乡就是家乡', speak: '举头望明月，低头思什么乡' },
+    { unit: 'cn_1b_u4', tag: '《夜色》', prompt: '从前我胆子很小，后来和爸爸去散步，发现夜晚也有 ___。', big: '花草都像白天一样（  ）', emoji: '🌌', ans: '微笑', opts: ['微笑', '哭泣', '打架', '睡觉'], hint: '勇敢看看夜晚，其实很美', speak: '晚上散步花草像什么' },
+    { unit: 'cn_1b_u4', tag: '《端午粽》', prompt: '外婆包的粽子是用青青的 ___ 包的。', big: '青青的（  ）', emoji: '🫔', ans: '箬竹叶', opts: ['箬竹叶', '大荷花', '小苹果', '小红枣'], hint: '竹叶清香包糯米和红枣', speak: '粽子是用什么叶子包的' },
+    { unit: 'cn_1b_u4', tag: '反义词', prompt: '「黑」的反义词是谁？', big: '黑 ↔ ?', emoji: '🐼', ans: '白', opts: ['白', '亮', '红', '新'], hint: '夜晚黑，白云白', speak: '黑的反义词是什么' },
+    { unit: 'cn_1b_u4', tag: '反义词', prompt: '「远」的反义词是谁？', big: '远 ↔ ?', emoji: '🔭', ans: '近', opts: ['近', '高', '低', '慢'], hint: '月亮很远，床头很近', speak: '远的反义词是什么' },
+
+    // cn_1b_u5 下册 识字五
+    { unit: 'cn_1b_u5', tag: '《动物儿歌》', prompt: '蜻蜓半空展翅飞，___ 花间捉迷藏。', big: '（  ）花间捉迷藏', emoji: '🦋', ans: '蝴蝶', opts: ['蝴蝶', '蚯蚓', '蚂蚁', '蜘蛛'], hint: '爱在花丛中飞的是蝴蝶', speak: '谁在花间捉迷藏' },
+    { unit: 'cn_1b_u5', tag: '《动物儿歌》', prompt: '「蜻、蝶、蚂、蚁、蜘、蛛」都有什么偏旁？', big: '虫字旁！', emoji: '🐜', ans: '虫', opts: ['虫', '木', '氵', '口'], hint: '带虫字旁的字大多跟小虫子有关', speak: '这些字都有什么偏旁' },
+    { unit: 'cn_1b_u5', tag: '《古对今》', prompt: '古对今，圆对 ___。', big: '圆对（  ）', emoji: '⬜', ans: '方', opts: ['方', '大', '小', '多'], hint: '圆和方相对', speak: '古对今，圆对什么' },
+    { unit: 'cn_1b_u5', tag: '《古对今》', prompt: '严寒对 ___，春暖对秋凉。', big: '严寒对（  ）', emoji: '☀️', ans: '酷暑', opts: ['酷暑', '秋风', '白云', '细雨'], hint: '冬天严寒，夏天酷暑', speak: '严寒对什么' },
+    { unit: 'cn_1b_u5', tag: '《操场上》', prompt: '哪个活动要用「脚」踢？', big: '操场上运动 ⚽', emoji: '⚽', ans: '踢足球', opts: ['踢足球', '拍皮球', '打排球', '丢沙包'], hint: '足字旁多跟脚有关', speak: '哪个活动要用脚踢' },
+    { unit: 'cn_1b_u5', tag: '《人之初》', prompt: '人之初，性本 ___。', big: '人之初，性本（  ）', emoji: '📜', ans: '善', opts: ['善', '美', '高', '快'], hint: '《三字经》开篇第一句', speak: '人之初，性本什么' },
+
+    // cn_1b_u6 下册 阅读六
+    { unit: 'cn_1b_u6', tag: '《池上》', prompt: '小娃撑小艇，偷采白 ___ 回。', big: '偷采白（  ）回', emoji: '🪷', ans: '莲', opts: ['莲', '花', '鱼', '果'], hint: '白居易的《池上》，小娃采白莲', speak: '小娃撑小艇，偷采白什么回' },
+    { unit: 'cn_1b_u6', tag: '《小池》', prompt: '小荷才露尖尖角，早有 ___ 立上头。', big: '早有（  ）立上头', emoji: '🪷', ans: '蜻蜓', opts: ['蜻蜓', '蝴蝶', '青蛙', '小鸟'], hint: '杨万里《小池》，小蜻蜓停在荷花上', speak: '小荷才露尖尖角，早有什么立上头' },
+    { unit: 'cn_1b_u6', tag: '《荷叶圆圆》', prompt: '小青蛙说：“荷叶是我的 ___！”', big: '荷叶是我的（  ）', emoji: '🐸', ans: '歌台', opts: ['歌台', '摇篮', '停机坪', '凉伞'], hint: '小青蛙蹲在荷叶上呱呱唱歌', speak: '小青蛙说荷叶是我的什么' },
+    { unit: 'cn_1b_u6', tag: '《要下雨了》', prompt: '要下雨了，燕子会飞得 ___。', big: '燕子飞得很（  ）', emoji: '🐦', ans: '低', opts: ['低', '高', '远', '慢'], hint: '空气潮湿虫子飞得低，燕子低飞捉虫', speak: '要下雨了燕子飞得高还是低' },
+    { unit: 'cn_1b_u6', tag: '《浪花》', prompt: '浪花悄悄地走来，挠挠我的小脚丫，笑得我眼泪都 ___。', big: '海边踩（  ）', emoji: '🌊', ans: '浪花', opts: ['浪花', '白云', '泥土', '落叶'], hint: '课本新编课文《浪花》', speak: '悄悄挠小脚丫的是什么' },
+    { unit: 'cn_1b_u6', tag: '反义词', prompt: '「高」的反义词是谁？', big: '高 ↔ ?', emoji: '🗼', ans: '矮', opts: ['矮', '小', '短', '少'], hint: '广州塔很高，小草很矮', speak: '高的反义词是什么' },
+
+    // cn_1b_u7 下册 阅读七
+    { unit: 'cn_1b_u7', tag: '《文具的家》', prompt: '贝贝把铅笔、橡皮都放进它们的家——___。', big: '文具的家是（  ）', emoji: '✏️', ans: '文具盒', opts: ['文具盒', '饭碗', '冰箱', '衣柜'], hint: '每天收好文具不丢三落四', speak: '文具的家是什么' },
+    { unit: 'cn_1b_u7', tag: '《一分钟》', prompt: '元元多睡了 1 分钟，结果迟到了 ___ 分钟。', big: '多睡1分钟 → 迟到？', emoji: '⏰', ans: '20', opts: ['20', '2', '5', '1'], hint: '珍惜每一分钟！', speak: '元元多睡了一分钟，结果迟到了几分钟' },
+    { unit: 'cn_1b_u7', tag: '《动物王国开大会》', prompt: '发通知要说清楚时间、地点、___ 等。', big: '通知要写清（  ）', emoji: '📣', ans: '几点钟', opts: ['几点钟', '天气', '颜色', '身高'], hint: '只有说清楚具体时间大家才能准时到', speak: '通知里要说清楚什么' },
+    { unit: 'cn_1b_u7', tag: '《小猴子下山》', prompt: '小猴子最后空着手回家，因为 ___。', big: '见一个爱一个 🐒', emoji: '🌽', ans: '老是扔旧找新', opts: ['老是扔旧找新', '天黑下雨了', '篮子太小', '睡着了'], hint: '做事要专一，有始有终', speak: '小猴子为什么最后空着手回家' },
+    { unit: 'cn_1b_u7', tag: '量词', prompt: '选对量词：一 ___ 铅笔。', big: '一（  ）铅笔', emoji: '✏️', ans: '支', opts: ['支', '本', '把', '双'], hint: '细细的笔用“支”', speak: '一什么铅笔' },
+    { unit: 'cn_1b_u7', tag: '反义词', prompt: '「快」的反义词是谁？', big: '快 ↔ ?', emoji: '🐢', ans: '慢', opts: ['慢', '轻', '短', '少'], hint: '小兔快，乌龟慢', speak: '快的反义词是什么' },
+
+    // cn_1b_u8 下册 阅读八
+    { unit: 'cn_1b_u8', tag: '《棉花姑娘》', prompt: '谁帮棉花姑娘治好了叶子上的蚜虫？', big: '捉蚜虫小医生 🐞', emoji: '🐞', ans: '七星瓢虫', opts: ['七星瓢虫', '燕子', '啄木鸟', '青蛙'], hint: '身上有七个小黑点的益虫', speak: '谁帮棉花姑娘治好了蚜虫' },
+    { unit: 'cn_1b_u8', tag: '《咕咚》', prompt: '湖里传来“咕咚”一声，原来只是 ___ 掉进水里了。', big: '“咕咚”其实是？', emoji: '🥭', ans: '木瓜', opts: ['木瓜', '大老虎', '大象', '狮子'], hint: '遇到事情要亲自看一看，不乱跟着跑', speak: '咕咚声原来是什么掉水里了' },
+    { unit: 'cn_1b_u8', tag: '《小壁虎借尾巴》', prompt: '小壁虎没借到尾巴，回家一看自己 ___。', big: '小壁虎的尾巴？', emoji: '🦎', ans: '长出新尾巴了', opts: ['长出新尾巴了', '变长了', '会飞了', '不见了'], hint: '壁虎断尾后可以再生哦', speak: '小壁虎后来怎么有尾巴的' },
+    { unit: 'cn_1b_u8', tag: '《棉花姑娘》', prompt: '啄木鸟专门捉 ___ 里的害虫。', big: '啄木鸟医生 🌳', emoji: '🌳', ans: '树干', opts: ['树干', '空中', '田里', '水中'], hint: '森林医生啄木鸟', speak: '啄木鸟捉哪里的害虫' },
+    { unit: 'cn_1b_u8', tag: '量词', prompt: '选对量词：一 ___ 叶子。', big: '一（  ）叶子', emoji: '🍃', ans: '片', opts: ['片', '颗', '头', '双'], hint: '扁扁薄薄的叶子用“片”', speak: '一什么叶子' },
+    { unit: 'cn_1b_u8', tag: '量词', prompt: '选对量词：一 ___ 虾饺（广州早茶）。', big: '一（  ）虾饺', emoji: '🥟', ans: '笼', opts: ['笼', '双', '把', '本'], hint: '早茶点心装在竹蒸笼里叫一笼', speak: '一什么虾饺' },
   ];
 
-  const CN_CLASSIFIERS = [
-    { prefix: '一', noun: '牛', answer: '头', options: ['头', '只', '条', '朵'], hint: '大动物常用“头”', emoji: '🐄', level: 1 },
-    { prefix: '一', noun: '小鸟', answer: '只', options: ['只', '头', '把', '本'], hint: '小鸟、小猫常用“只”', emoji: '🐦', level: 1 },
-    { prefix: '一', noun: '小鱼', answer: '条', options: ['条', '朵', '颗', '本'], hint: '长长弯弯的鱼儿用“条”', emoji: '🐟', level: 1 },
-    { prefix: '一', noun: '木棉花', answer: '朵', options: ['朵', '条', '只', '双'], hint: '花儿和云朵都用“朵”', emoji: '🌺', level: 1 },
-    { prefix: '一', noun: '课本', answer: '本', options: ['本', '支', '个', '片'], hint: '书本用“本”', emoji: '📘', level: 1 },
-    { prefix: '一', noun: '铅笔', answer: '支', options: ['支', '本', '把', '双'], hint: '细长笔类用“支”', emoji: '✏️', level: 1 },
-    { prefix: '一', noun: '星星', answer: '颗', options: ['颗', '朵', '条', '把'], hint: '圆圆小小的星用“颗”', emoji: '⭐', level: 2 },
-    { prefix: '一', noun: '雨伞', answer: '把', options: ['把', '张', '朵', '头'], hint: '有手柄能握住的用“把”', emoji: '☂️', level: 2 },
-    { prefix: '一', noun: '筷子', answer: '双', options: ['双', '条', '个', '片'], hint: '成对的筷子、鞋子用“双”', emoji: '🥢', level: 2 },
-    { prefix: '一', noun: '苹果', answer: '个', options: ['个', '条', '把', '双'], hint: '大大的水果常用“个”', emoji: '🍎', level: 1 },
-    { prefix: '一', noun: '叶子', answer: '片', options: ['片', '颗', '头', '本'], hint: '扁扁薄薄的叶子用“片”', emoji: '🍃', level: 2 },
-    { prefix: '一', noun: '白鸭', answer: '只', options: ['只', '头', '颗', '支'], hint: '鸭子常用“只”', emoji: '🦆', level: 1 },
-    { prefix: '一', noun: '虾饺', answer: '笼', options: ['笼', '双', '把', '本'], hint: '广州早茶点心装在蒸笼里，叫一笼', emoji: '🥟', level: 2 },
-    { prefix: '一', noun: '书包', answer: '个', options: ['个', '支', '条', '朵'], hint: '一个书包', emoji: '🎒', level: 1 },
+  // ==================== 数学固定图形/方位/购物题 ====================
+  const MATH_POSITIONS = [
+    { unit: 'math_1a_u0', scene: '上', prompt: '小鸟飞在木棉树的哪一边？', ans: '上面', opts: ['上面', '下面', '左边', '里面'], hint: '抬头看高高飞着的小鸟，在“上面”', speak: '小鸟在木棉树的哪一边' },
+    { unit: 'math_1a_u0', scene: '下', prompt: '小猫睡在书桌的哪一边？', ans: '下面', opts: ['下面', '上面', '前面', '右边'], hint: '在桌子底下的就是“下面”', speak: '小猫在书桌的哪一边' },
+    { unit: 'math_1a_u0', scene: '左', prompt: '茶壶摆在蒸笼的哪一边？', ans: '左边', opts: ['左边', '右边', '上面', '下面'], hint: '伸出拿勺子的那只手认左右哦！', speak: '茶壶在蒸笼的哪一边' },
+    { unit: 'math_1a_u0', scene: '右', prompt: '蛋挞摆在蒸笼的哪一边？', ans: '右边', opts: ['右边', '左边', '上面', '下面'], hint: '写字常用的右手边是“右边”', speak: '蛋挞在蒸笼的哪一边' },
   ];
 
-  const CN_POEMS = [
-    {
-      title: '《咏鹅》',
-      line: '鹅，鹅，鹅，曲项向天 ___。',
-      answer: '歌',
-      options: ['歌', '河', '草', '波'],
-      hint: '白毛浮绿水，红掌拨清波',
-      emoji: '🦢',
-      level: 1,
-    },
-    {
-      title: '《咏鹅》',
-      line: '白毛浮绿 ___，红掌拨清波。',
-      answer: '水',
-      options: ['水', '火', '云', '风'],
-      hint: '大白鹅在水面上游泳呀',
-      emoji: '🦢',
-      level: 1,
-    },
-    {
-      title: '《画》',
-      line: '远看 ___ 有色，近听水无声。',
-      answer: '山',
-      options: ['山', '云', '天', '花'],
-      hint: '春去花还在，人来鸟不惊',
-      emoji: '🖼️',
-      level: 1,
-    },
-    {
-      title: '《画》',
-      line: '春去花还在，人来 ___ 不惊。',
-      answer: '鸟',
-      options: ['鸟', '鱼', '马', '羊'],
-      hint: '画上的小动物不怕人呢',
-      emoji: '🖼️',
-      level: 1,
-    },
-    {
-      title: '《悯农》',
-      line: '锄禾日当 ___，汗滴禾下土。',
-      answer: '午',
-      options: ['午', '早', '晚', '夜'],
-      hint: '中午太阳最大，农民伯伯真辛苦',
-      emoji: '🌾',
-      level: 2,
-    },
-    {
-      title: '《悯农》',
-      line: '谁知盘中餐，粒粒皆 ___ 苦。',
-      answer: '辛',
-      options: ['辛', '香', '甜', '小'],
-      hint: '不浪费每一粒米饭，粒粒皆辛苦',
-      emoji: '🍚',
-      level: 2,
-    },
-    {
-      title: '《静夜思》',
-      line: '床前明月 ___，疑是地上霜。',
-      answer: '光',
-      options: ['光', '花', '风', '雨'],
-      hint: '明亮的月亮照在床前',
-      emoji: '🌙',
-      level: 1,
-    },
-    {
-      title: '《静夜思》',
-      line: '举头望明月，低头思 ___ 乡。',
-      answer: '故',
-      options: ['故', '古', '家', '老'],
-      hint: '李白在想念他的故乡',
-      emoji: '🌙',
-      level: 2,
-    },
-    {
-      title: '《江南》',
-      line: '江南可采莲，莲叶何 ___ ___。',
-      answer: '田田',
-      options: ['田田', '圆圆', '红红', '大大'],
-      hint: '鱼戏莲叶间，荷叶一片连一片',
-      emoji: '🪷',
-      level: 2,
-    },
-    {
-      title: '《古朗月行》',
-      line: '小时不识月，呼作白玉 ___。',
-      answer: '盘',
-      options: ['盘', '球', '镜', '碗'],
-      hint: '圆圆的月亮像洁白的玉盘',
-      emoji: '🌕',
-      level: 2,
-    },
-    {
-      title: '《风》',
-      line: '解落三秋叶，能开 ___ 月花。',
-      answer: '二',
-      options: ['二', '三', '五', '十'],
-      hint: '过江千尺浪，入竹万竿斜',
-      emoji: '🍃',
-      level: 2,
-    },
+  const MATH_SHAPES_3D = [
+    { id: 'cube', name: '正方体', hint: '6 个面都是方方正正的正方形，像骰子' },
+    { id: 'cuboid', name: '长方体', hint: '长长方方的，像牛奶盒和文具盒' },
+    { id: 'cylinder', name: '圆柱', hint: '上下两个圆圆平平的面，像水杯和易拉罐' },
+    { id: 'sphere', name: '球', hint: '圆滚滚的往哪边都能滚，像皮球和西瓜' },
   ];
 
-  // ==================== 数学立体图形（SVG 绘制） ====================
-  const MATH_SHAPES = [
-    { id: 'cube', name: '正方体', hint: '6 个面都是方方正正的正方形，像骰子和魔方', level: 1 },
-    { id: 'cuboid', name: '长方体', hint: '像文具盒、牛奶盒和砖头，长长方方的', level: 1 },
-    { id: 'cylinder', name: '圆柱', hint: '上下两个圆圆平平的面，像水杯和易拉罐', level: 1 },
-    { id: 'sphere', name: '球', hint: '圆滚滚的，往哪个方向都会滚，像皮球和西瓜', level: 1 },
+  const MATH_SHAPES_2D = [
+    { id: 'rect', name: '长方形', hint: '四条直边，对边一样长，像课本封面' },
+    { id: 'square', name: '正方形', hint: '四条直边全都一样长，方方正正' },
+    { id: 'triangle', name: '三角形', hint: '有三条直边和三个尖尖的角' },
+    { id: 'circle', name: '圆', hint: '弯弯光滑的一圈，没有尖角' },
+    { id: 'para', name: '平行四边形', hint: '四条边斜斜的，对边平行一样长' },
   ];
 
-  // ==================== 英语（广州出版社《英语口语》一年级） ====================
-  const EN_WORDS = [
-    // 颜色
-    { en: 'red', zh: '红色', category: '颜色', color: '#E84A5F', emoji: '🍎', level: 1 },
-    { en: 'blue', zh: '蓝色', category: '颜色', color: '#2F80ED', emoji: '🐳', level: 1 },
-    { en: 'yellow', zh: '黄色', category: '颜色', color: '#F2C94C', emoji: '🍌', level: 1 },
-    { en: 'green', zh: '绿色', category: '颜色', color: '#27AE60', emoji: '🐸', level: 1 },
-    { en: 'orange', zh: '橙色', category: '颜色', color: '#F2994A', emoji: '🍊', level: 1 },
-    { en: 'pink', zh: '粉色', category: '颜色', color: '#EC6FA9', emoji: '🌸', level: 1 },
-    { en: 'purple', zh: '紫色', category: '颜色', color: '#8E63D2', emoji: '🍇', level: 2 },
-    { en: 'black', zh: '黑色', category: '颜色', color: '#333642', emoji: '🐼', level: 2 },
-    { en: 'white', zh: '白色', category: '颜色', color: '#DDE5EE', emoji: '☁️', level: 2 },
-    // 数字 1-10
-    { en: 'one', zh: '1 (一)', category: '数字', emoji: '1️⃣', level: 1 },
-    { en: 'two', zh: '2 (二)', category: '数字', emoji: '2️⃣', level: 1 },
-    { en: 'three', zh: '3 (三)', category: '数字', emoji: '3️⃣', level: 1 },
-    { en: 'four', zh: '4 (四)', category: '数字', emoji: '4️⃣', level: 1 },
-    { en: 'five', zh: '5 (五)', category: '数字', emoji: '5️⃣', level: 1 },
-    { en: 'six', zh: '6 (六)', category: '数字', emoji: '6️⃣', level: 1 },
-    { en: 'seven', zh: '7 (七)', category: '数字', emoji: '7️⃣', level: 2 },
-    { en: 'eight', zh: '8 (八)', category: '数字', emoji: '8️⃣', level: 2 },
-    { en: 'nine', zh: '9 (九)', category: '数字', emoji: '9️⃣', level: 2 },
-    { en: 'ten', zh: '10 (十)', category: '数字', emoji: '🔟', level: 1 },
-    // 动物
-    { en: 'cat', zh: '小猫', category: '动物', emoji: '🐱', level: 1 },
-    { en: 'dog', zh: '小狗', category: '动物', emoji: '🐶', level: 1 },
-    { en: 'duck', zh: '鸭子', category: '动物', emoji: '🦆', level: 1 },
-    { en: 'bird', zh: '小鸟', category: '动物', emoji: '🐦', level: 1 },
-    { en: 'fish', zh: '小鱼', category: '动物', emoji: '🐟', level: 1 },
-    { en: 'rabbit', zh: '兔子', category: '动物', emoji: '🐰', level: 1 },
-    { en: 'pig', zh: '小猪', category: '动物', emoji: '🐷', level: 1 },
-    { en: 'bear', zh: '小熊', category: '动物', emoji: '🐻', level: 2 },
-    // 水果与食物
-    { en: 'apple', zh: '苹果', category: '水果食物', emoji: '🍎', level: 1 },
-    { en: 'banana', zh: '香蕉', category: '水果食物', emoji: '🍌', level: 1 },
-    { en: 'pear', zh: '梨子', category: '水果食物', emoji: '🍐', level: 1 },
-    { en: 'milk', zh: '牛奶', category: '水果食物', emoji: '🥛', level: 1 },
-    { en: 'egg', zh: '鸡蛋', category: '水果食物', emoji: '🥚', level: 1 },
-    { en: 'cake', zh: '蛋糕', category: '水果食物', emoji: '🎂', level: 1 },
-    { en: 'rice', zh: '米饭', category: '水果食物', emoji: '🍚', level: 2 },
-    { en: 'bread', zh: '面包', category: '水果食物', emoji: '🍞', level: 2 },
-    // 文具与身体
-    { en: 'book', zh: '书本', category: '文具', emoji: '📘', level: 1 },
-    { en: 'pen', zh: '钢笔', category: '文具', emoji: '🖊️', level: 1 },
-    { en: 'pencil', zh: '铅笔', category: '文具', emoji: '✏️', level: 1 },
-    { en: 'ruler', zh: '尺子', category: '文具', emoji: '📏', level: 2 },
-    { en: 'bag', zh: '书包', category: '文具', emoji: '🎒', level: 1 },
-    { en: 'eye', zh: '眼睛', category: '身体', emoji: '👁️', level: 1 },
-    { en: 'ear', zh: '耳朵', category: '身体', emoji: '👂', level: 1 },
-    { en: 'nose', zh: '鼻子', category: '身体', emoji: '👃', level: 1 },
-    { en: 'mouth', zh: '嘴巴', category: '身体', emoji: '👄', level: 2 },
-    { en: 'hand', zh: '手', category: '身体', emoji: '✋', level: 1 },
-    // 家庭
-    { en: 'dad', zh: '爸爸', category: '家庭', emoji: '👨', level: 1 },
-    { en: 'mum', zh: '妈妈', category: '家庭', emoji: '👩', level: 1 },
-    { en: 'brother', zh: '哥哥/弟弟', category: '家庭', emoji: '👦', level: 2 },
-    { en: 'sister', zh: '姐姐/妹妹', category: '家庭', emoji: '👧', level: 2 },
+  const MATH_SHOP_ITEMS = [
+    { name: '虾饺', emoji: '🥟', price: 6 },
+    { name: '蛋挞', emoji: '🥧', price: 4 },
+    { name: '烧卖', emoji: '🥠', price: 5 },
+    { name: '奶黄包', emoji: '🥯', price: 3 },
+    { name: '双皮奶', emoji: '🍮', price: 8 },
+    { name: '肠粉', emoji: '🌯', price: 7 },
+    { name: '红豆糕', emoji: '🍰', price: 2 },
+    { name: '柠檬茶', emoji: '🧋', price: 9 },
   ];
 
-  const EN_PHRASES = [
-    {
-      en: 'Good morning!',
-      zh: '早上好！',
-      situation: '早上走进校门，见到老师应该说？',
-      answer: 'Good morning!',
-      options: ['Good morning!', 'Good night!', 'Goodbye!', 'Thank you!'],
-      emoji: '🌅',
-      hint: '早上见面打招呼用 Good morning',
-      level: 1,
+  // ==================== 英语题库（严格对齐广州出版社《英语口语》Unit） ====================
+  const EN_UNIT_DATA = {
+    en_1a_u1: {
+      words: [
+        { en: 'hello', zh: '你好', emoji: '👋' },
+        { en: 'hi', zh: '嗨', emoji: '😊' },
+        { en: 'goodbye', zh: '再见', emoji: '🙋' },
+        { en: 'teacher', zh: '老师', emoji: '🧑‍🏫' },
+        { en: 'name', zh: '名字', emoji: '🪪' },
+      ],
+      phrases: [
+        { sit: '早上走进校门见到老师，应该说？', en: 'Good morning!', ans: 'Good morning!', opts: ['Good morning!', 'Good night!', 'Goodbye!', 'Thank you!'], emoji: '🌅', hint: '早上问好用 Good morning!' },
+        { sit: '你想告诉新朋友“我叫安迪”，可以说？', en: "Hello, I'm Andy.", ans: "Hello, I'm Andy.", opts: ["Hello, I'm Andy.", 'Good night!', 'I like green.', 'I can jump.'], emoji: '👋', hint: '自我介绍：Hello, I am...' },
+        { sit: '放学回家跟同学挥手告别，应该说？', en: 'Goodbye!', ans: 'Goodbye!', opts: ['Goodbye!', 'Good morning!', 'Hello!', 'Sorry!'], emoji: '🎒', hint: '告别说 Goodbye / Bye-bye' },
+      ],
     },
-    {
-      en: 'Thank you!',
-      zh: '谢谢你！',
-      situation: '同学借给你一块橡皮，你应该说？',
-      answer: 'Thank you!',
-      options: ['Thank you!', 'Hello!', 'Goodbye!', 'I am sorry.'],
-      emoji: '🙏',
-      hint: '表达感谢说 Thank you!',
-      level: 1,
+    en_1a_u2: {
+      words: [
+        { en: 'bag', zh: '书包', emoji: '🎒' },
+        { en: 'book', zh: '书本', emoji: '📘' },
+        { en: 'pen', zh: '钢笔', emoji: '🖊️' },
+        { en: 'pencil', zh: '铅笔', emoji: '✏️' },
+        { en: 'ruler', zh: '尺子', emoji: '📏' },
+        { en: 'eraser', zh: '橡皮', emoji: '🧽' },
+      ],
+      phrases: [
+        { sit: '同学借给你一块橡皮，你要礼貌地说？', en: 'Thank you!', ans: 'Thank you!', opts: ['Thank you!', 'Goodbye!', 'Hello!', "I'm sorry."], emoji: '🙏', hint: '表达感谢说 Thank you!' },
+        { sit: '你想说“我有一个新书包”，怎么表达？', en: 'I have a new bag.', ans: 'I have a new bag.', opts: ['I have a new bag.', 'I want a pet.', 'I can run.', 'It is green.'], emoji: '🎒', hint: '“我有……”用 I have...' },
+      ],
     },
-    {
-      en: 'Goodbye!',
-      zh: '再见！',
-      situation: '放学了，挥挥手跟朋友说？',
-      answer: 'Goodbye!',
-      options: ['Goodbye!', 'Good morning!', 'Hi!', 'Sit down!'],
-      emoji: '👋',
-      hint: '说再见用 Goodbye / Bye-bye',
-      level: 1,
+    en_1a_u3: {
+      words: [
+        { en: 'one', zh: '1 (一)', emoji: '1️⃣' },
+        { en: 'two', zh: '2 (二)', emoji: '2️⃣' },
+        { en: 'three', zh: '3 (三)', emoji: '3️⃣' },
+        { en: 'four', zh: '4 (四)', emoji: '4️⃣' },
+        { en: 'five', zh: '5 (五)', emoji: '5️⃣' },
+        { en: 'six', zh: '6 (六)', emoji: '6️⃣' },
+        { en: 'seven', zh: '7 (七)', emoji: '7️⃣' },
+        { en: 'eight', zh: '8 (八)', emoji: '8️⃣' },
+        { en: 'nine', zh: '9 (九)', emoji: '9️⃣' },
+        { en: 'ten', zh: '10 (十)', emoji: '🔟' },
+      ],
+      phrases: [],
     },
-    {
-      en: 'Nice to meet you.',
-      zh: '很高兴认识你。',
-      situation: '认识新同学时，可以礼貌地说？',
-      answer: 'Nice to meet you.',
-      options: ['Nice to meet you.', 'Good night.', 'Stand up.', 'Thank you.'],
-      emoji: '🤝',
-      hint: '初次见面常用 Nice to meet you.',
-      level: 2,
+    en_1a_u4: {
+      words: [
+        { en: 'red', zh: '红色', emoji: '🍎', color: '#E84A5F' },
+        { en: 'blue', zh: '蓝色', emoji: '🐳', color: '#2F80ED' },
+        { en: 'yellow', zh: '黄色', emoji: '🍌', color: '#F2C94C' },
+        { en: 'green', zh: '绿色', emoji: '🐸', color: '#27AE60' },
+        { en: 'orange', zh: '橙色', emoji: '🍊', color: '#F2994A' },
+        { en: 'pink', zh: '粉色', emoji: '🌸', color: '#EC6FA9' },
+        { en: 'purple', zh: '紫色', emoji: '🍇', color: '#8E63D2' },
+        { en: 'black', zh: '黑色', emoji: '🐼', color: '#333642' },
+        { en: 'white', zh: '白色', emoji: '☁️', color: '#DDE5EE' },
+      ],
+      phrases: [
+        { sit: '表达“我喜欢绿色”用哪一句？', en: 'I like green.', ans: 'I like green.', opts: ['I like green.', 'I can jump.', 'I have a bag.', 'Good night!'], emoji: '💚', hint: '“我喜欢……”用 I like...' },
+      ],
     },
-    {
-      en: "I'm sorry.",
-      zh: '对不起。',
-      situation: '不小心撞到了小朋友，应该说？',
-      answer: "I'm sorry.",
-      options: ["I'm sorry.", 'Thank you!', 'Hello!', 'Good afternoon!'],
-      emoji: '🙇',
-      hint: '道歉时说 I am sorry.',
-      level: 2,
+    en_1a_u5: {
+      words: [
+        { en: 'scooter', zh: '滑板车', emoji: '🛴' },
+        { en: 'ball', zh: '球', emoji: '⚽' },
+        { en: 'car', zh: '小汽车', emoji: '🚗' },
+        { en: 'doll', zh: '洋娃娃', emoji: '🪆' },
+        { en: 'kite', zh: '风筝', emoji: '🪁' },
+        { en: 'bike', zh: '自行车', emoji: '🚲' },
+      ],
+      phrases: [
+        { sit: '给朋友展示“这是我的滑板车”怎么说？', en: "Here's my scooter.", ans: "Here's my scooter.", opts: ["Here's my scooter.", 'I want a pet.', 'Good morning!', 'Count to ten.'], emoji: '🛴', hint: '“这是我的……”用 Here is my...' },
+      ],
     },
-    {
-      en: 'Good night!',
-      zh: '晚安！',
-      situation: '晚上准备上床睡觉，对爸爸妈妈说？',
-      answer: 'Good night!',
-      options: ['Good night!', 'Good morning!', 'Hello!', 'How are you?'],
-      emoji: '🌙',
-      hint: '睡前道晚安用 Good night!',
-      level: 1,
+    en_1a_u6: {
+      words: [
+        { en: 'jump', zh: '跳', emoji: '🤸' },
+        { en: 'run', zh: '跑', emoji: '🏃' },
+        { en: 'swim', zh: '游泳', emoji: '🏊' },
+        { en: 'fly', zh: '飞', emoji: '🕊️' },
+        { en: 'sing', zh: '唱歌', emoji: '🎤' },
+        { en: 'dance', zh: '跳舞', emoji: '💃' },
+      ],
+      phrases: [
+        { sit: '自豪地说“我会跳！”，用哪句？', en: 'I can jump!', ans: 'I can jump!', opts: ['I can jump!', 'I like red.', 'Goodbye!', 'Thank you!'], emoji: '🦘', hint: '“我会……”用 I can...' },
+      ],
     },
-  ];
+    en_1b_u3: {
+      words: [
+        { en: 'room', zh: '房间', emoji: '🏠' },
+        { en: 'bed', zh: '床', emoji: '🛏️' },
+        { en: 'desk', zh: '书桌', emoji: '🪑' },
+        { en: 'chair', zh: '椅子', emoji: '💺' },
+        { en: 'door', zh: '门', emoji: '🚪' },
+        { en: 'floor', zh: '地板', emoji: '🪵' },
+      ],
+      prepositions: [
+        { prep: 'in', zh: '在……里面', prompt: 'Look! The cat is ___ the box.', scene: 'in', hint: 'in 表示在箱子里面' },
+        { prep: 'on', zh: '在……上面', prompt: 'Look! The book is ___ the desk.', scene: 'on', hint: 'on 表示紧挨着放在上面' },
+        { prep: 'under', zh: '在……下面', prompt: 'Look! The ball is ___ the desk.', scene: 'under', hint: 'under 表示在桌子下面' },
+        { prep: 'behind', zh: '在……后面', prompt: 'Look! The bag is ___ the chair.', scene: 'behind', hint: 'behind 表示躲在后面' },
+      ],
+      phrases: [],
+    },
+    en_1b_u4: {
+      words: [
+        { en: 'frog', zh: '青蛙', emoji: '🐸' },
+        { en: 'duck', zh: '鸭子', emoji: '🦆' },
+        { en: 'turtle', zh: '乌龟', emoji: '🐢' },
+        { en: 'mouse', zh: '小老鼠', emoji: '🐭' },
+        { en: 'spider', zh: '蜘蛛', emoji: '🕷️' },
+        { en: 'big', zh: '大的', emoji: '🐘' },
+        { en: 'small', zh: '小的', emoji: '🐜' },
+        { en: 'fast', zh: '快的', emoji: '🐇' },
+        { en: 'slow', zh: '慢的', emoji: '🐌' },
+      ],
+      phrases: [
+        { sit: '“我看到一只大猫”，用哪句？', en: 'I see a big cat.', ans: 'I see a big cat.', opts: ['I see a big cat.', 'I want milk.', 'Goodbye!', 'Put it on the bed.'], emoji: '🐱', hint: '“我看到……”用 I see...' },
+      ],
+    },
+    en_1b_u5: {
+      words: [
+        { en: 'pet', zh: '宠物', emoji: '🐾' },
+        { en: 'cat', zh: '小猫', emoji: '🐱' },
+        { en: 'dog', zh: '小狗', emoji: '🐶' },
+        { en: 'bird', zh: '小鸟', emoji: '🐦' },
+        { en: 'fish', zh: '小鱼', emoji: '🐟' },
+        { en: 'rabbit', zh: '兔子', emoji: '🐰' },
+      ],
+      phrases: [
+        { sit: '对妈妈说“我想要一只宠物”，用哪句？', en: 'I want a pet.', ans: 'I want a pet.', opts: ['I want a pet.', 'I can fly.', 'Good night!', "Here's my pen."], emoji: '🐶', hint: '“我想要……”用 I want...' },
+      ],
+    },
+    en_1b_u6: {
+      words: [
+        { en: 'ice-cream', zh: '冰淇淋', emoji: '🍦' },
+        { en: 'milk', zh: '牛奶', emoji: '🥛' },
+        { en: 'noodles', zh: '面条', emoji: '🍜' },
+        { en: 'hamburger', zh: '汉堡', emoji: '🍔' },
+        { en: 'apple', zh: '苹果', emoji: '🍎' },
+        { en: 'banana', zh: '香蕉', emoji: '🍌' },
+        { en: 'cake', zh: '蛋糕', emoji: '🎂' },
+        { en: 'juice', zh: '果汁', emoji: '🧃' },
+      ],
+      phrases: [
+        { sit: '去点心店想说“我想要一个冰淇淋！”，用哪句？', en: 'I want an ice-cream!', ans: 'I want an ice-cream!', opts: ['I want an ice-cream!', 'I see a turtle.', 'Under the desk.', 'Goodbye!'], emoji: '🍦', hint: 'ice-cream 元音开头，前面用 an' },
+      ],
+    },
+  };
 
   const DIMSUM_REWARDS = [
     { name: '晶莹虾饺', emoji: '🥟' },
@@ -368,19 +421,19 @@
     '哇，真系叻！',
     '太棒了，继续冲！',
     '小状元就是你！',
-    '真聪明，拿一笼点心！',
+    '真聪明，端一笼点心！',
     '漂亮！全对连击！',
   ];
 
   const DATA = {
     BALANCE,
-    CN_PINYIN,
-    CN_ANTONYMS,
-    CN_CLASSIFIERS,
-    CN_POEMS,
-    MATH_SHAPES,
-    EN_WORDS,
-    EN_PHRASES,
+    UNITS,
+    CN_BANK,
+    MATH_POSITIONS,
+    MATH_SHAPES_3D,
+    MATH_SHAPES_2D,
+    MATH_SHOP_ITEMS,
+    EN_UNIT_DATA,
     DIMSUM_REWARDS,
     PRAISE_WORDS,
   };

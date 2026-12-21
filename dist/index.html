@@ -905,6 +905,239 @@ html, body {
   font-weight: 700;
 }
 
+/* ==================== v2 学期切换 & 单元闯关地图 ==================== */
+.semester-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  background: #f5e6cf;
+  padding: 5px;
+  border-radius: 16px;
+  margin-bottom: 12px;
+}
+
+.sem-btn {
+  border: none;
+  background: transparent;
+  color: var(--gz-sub);
+  font-size: 14px;
+  font-weight: 800;
+  padding: 9px 6px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.sem-btn.active {
+  background: #fff;
+  color: var(--gz-kapok-dark);
+  box-shadow: 0 3px 8px rgba(133, 86, 36, 0.14);
+}
+
+.subj-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin: 10px 0 8px;
+}
+
+.subj-tab {
+  border: 2px solid var(--gz-line);
+  background: #fff;
+  color: var(--gz-ink);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.subj-tab.active {
+  background: var(--gz-kapok);
+  border-color: var(--gz-kapok);
+  color: #fff;
+}
+
+.unit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 480px) {
+  .unit-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.unit-card {
+  border: 2px solid var(--gz-line);
+  border-radius: 18px;
+  padding: 12px 13px;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: 0 3px 10px rgba(133, 86, 36, 0.07);
+  transition: transform 0.12s ease, border-color 0.12s ease;
+  color: var(--gz-ink);
+}
+
+.unit-card:active {
+  transform: scale(0.97);
+}
+
+.unit-card.cn { border-left: 5px solid #f0b429; }
+.unit-card.math { border-left: 5px solid #1e9e75; }
+.unit-card.en { border-left: 5px solid #2c7be5; }
+
+.unit-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--gz-sub);
+}
+
+.unit-code {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--gz-paper);
+  color: var(--gz-ink);
+}
+
+.unit-title {
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--gz-ink);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.unit-desc {
+  font-size: 11.5px;
+  color: var(--gz-sub);
+  line-height: 1.35;
+}
+
+.unit-stars {
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+/* 新数学互动道具样式 */
+.abacus {
+  display: flex;
+  gap: 24px;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px 18px;
+  background: #fff7e6;
+  border: 2.5px solid #e7c68d;
+  border-radius: 16px;
+}
+
+.abacus-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.abacus-rod {
+  width: 34px;
+  min-height: 98px;
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 3px;
+  padding-bottom: 5px;
+}
+
+.abacus-rod::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  border-radius: 999px;
+  background: #c39a62;
+  z-index: 0;
+}
+
+.bead {
+  position: relative;
+  z-index: 1;
+  width: 28px;
+  height: 12px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(0, 0, 0, 0.16);
+}
+
+.bead.tens { background: #e5534b; }
+.bead.ones { background: #2c7be5; }
+
+.abacus-lbl {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--gz-sub);
+}
+
+.col-math {
+  display: inline-grid;
+  grid-template-columns: 32px 34px 34px;
+  font-size: 30px;
+  font-weight: 900;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  padding: 10px 18px;
+  background: #f5fbf8;
+  border: 2px solid #9fdcc4;
+  border-radius: 16px;
+  color: #165e46;
+}
+
+.col-math .line {
+  grid-column: 1 / -1;
+  border-bottom: 3px solid #165e46;
+  margin: 4px 0;
+}
+
+.shop-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.shop-tag {
+  background: #fff2cc;
+  border: 2.5px solid #f2c04c;
+  border-radius: 16px;
+  padding: 10px 16px;
+  text-align: center;
+}
+
+.shop-bill {
+  background: #dcf5e8;
+  border: 2.5px solid #59b990;
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-size: 20px;
+  font-weight: 900;
+  color: #0e6f51;
+}
+
 </style>
 </head>
 <body>
@@ -912,42 +1145,21 @@ html, body {
   <div id="app" class="app-shell"></div>
   <script>
 /**
- * 《羊城小状元：早茶闯关记》题库与平衡参数
- * 对齐广州市小学一年级：
- * - 语文：部编版（人教社）一年级上/下册
- * - 数学：人教版一年级上/下册（动态生成 + 具象化交互道具）
- * - 英语：广州出版社《英语口语》一年级第一、二册启蒙
+ * 《羊城小状元：早茶闯关记》v2 广州新教材全单元题库与配置
+ * 对齐 2024–2026 新课标：
+ * - 语文：新统编版（部编版）一年级上册(8单元) + 下册(8单元)
+ * - 数学：新人教版一年级上册(数学游戏+5单元) + 下册(6单元) + 钟表趣味拓展
+ * - 英语：广州出版社《英语口语》上册(U1-U6) + 下册(已核实核心单元 U3-U6)
  */
 (function (root) {
   'use strict';
 
   const BALANCE = {
-    version: 1,
+    version: 2,
     difficulties: {
-      easy: {
-        label: '入门',
-        desc: '10以内加减 · 常见拼音与单词',
-        roundLength: 9,
-        mathMaxSum: 10,
-        starsPerCorrect: 1,
-        comboBonusAt: 3,
-      },
-      normal: {
-        label: '进阶',
-        desc: '20以内凑十 · 量词古诗 · 整点半点',
-        roundLength: 12,
-        mathMaxSum: 20,
-        starsPerCorrect: 1,
-        comboBonusAt: 3,
-      },
-      challenge: {
-        label: '挑战',
-        desc: '综合提速 · 20以内退位与进阶题',
-        roundLength: 15,
-        mathMaxSum: 20,
-        starsPerCorrect: 2,
-        comboBonusAt: 3,
-      },
+      easy: { label: '入门', desc: '每次 6 题 · 轻松闯关', roundLength: 6, unitLength: 6, starsPerCorrect: 1, comboBonusAt: 3 },
+      normal: { label: '进阶', desc: '每次 8 题 · 稳步提升', roundLength: 8, unitLength: 8, starsPerCorrect: 1, comboBonusAt: 3 },
+      challenge: { label: '挑战', desc: '每次 10 题 · 双倍星星', roundLength: 10, unitLength: 10, starsPerCorrect: 2, comboBonusAt: 3 },
     },
     retryDelayQuestions: 2,
     maxHistoryEntries: 5,
@@ -963,307 +1175,381 @@ html, body {
       { id: 'math_15', icon: '🧮', name: '珠江神算子', desc: '累计答对 15 道数学题' },
       { id: 'en_5', icon: '🎈', name: '气球英语星', desc: '累计答对 5 道英语题' },
       { id: 'en_15', icon: '🌍', name: '羊城小翻译', desc: '累计答对 15 道英语题' },
-      { id: 'all_round', icon: '🐐', name: '羊城小状元', desc: '综合闯关正确率 ≥ 85%' },
+      { id: 'all_round', icon: '🐐', name: '羊城小状元', desc: '单局正确率 ≥ 85% 且答对 ≥ 6 题' },
     ],
   };
 
-  // ==================== 语文（部编版一年级） ====================
-  const CN_PINYIN = [
-    { char: '山', pinyin: 'shān', options: ['shān', 'sān', 'shán', 'shǎn'], hint: '翘舌音 sh，第一声平平读', emoji: '⛰️', level: 1 },
-    { char: '水', pinyin: 'shuǐ', options: ['shuǐ', 'suǐ', 'shuí', 'shuì'], hint: '翘舌音 sh，第三声拐个弯', emoji: '💧', level: 1 },
-    { char: '火', pinyin: 'huǒ', options: ['huǒ', 'huō', 'huó', 'huò'], hint: '第三声，先降后升', emoji: '🔥', level: 1 },
-    { char: '日', pinyin: 'rì', options: ['rì', 'lì', 'rí', 'rǐ'], hint: '卷舌音 r，第四声干脆下降', emoji: '☀️', level: 1 },
-    { char: '月', pinyin: 'yuè', options: ['yuè', 'yüè', 'yué', 'yè'], hint: '整体认读音节 yue，去掉两点', emoji: '🌙', level: 1 },
-    { char: '花', pinyin: 'huā', options: ['huā', 'hā', 'huá', 'fā'], hint: '三拼音节 h-u-ā，第一声', emoji: '🌺', level: 1 },
-    { char: '鸟', pinyin: 'niǎo', options: ['niǎo', 'liǎo', 'nǎo', 'niào'], hint: '鼻音 n，第三声', emoji: '🐦', level: 1 },
-    { char: '鱼', pinyin: 'yú', options: ['yú', 'yǘ', 'yǔ', 'yù'], hint: '整体认读音节 yu，第二声往上扬', emoji: '🐟', level: 1 },
-    { char: '马', pinyin: 'mǎ', options: ['mǎ', 'mā', 'má', 'mà'], hint: '第三声，小马跑得稳稳的', emoji: '🐴', level: 1 },
-    { char: '云', pinyin: 'yún', options: ['yún', 'yǘn', 'yǔn', 'yìn'], hint: '整体认读音节 yun，第二声', emoji: '☁️', level: 1 },
-    { char: '风', pinyin: 'fēng', options: ['fēng', 'fēn', 'hēng', 'féng'], hint: '后鼻音 eng，第一声', emoji: '🍃', level: 1 },
-    { char: '羊', pinyin: 'yáng', options: ['yáng', 'yán', 'yǎng', 'ráng'], hint: '后鼻音 ang，第二声，广州五羊', emoji: '🐐', level: 1 },
-    { char: '竹', pinyin: 'zhú', options: ['zhú', 'zú', 'zhǔ', 'zhù'], hint: '翘舌音 zh，第二声', emoji: '🎋', level: 2 },
-    { char: '草', pinyin: 'cǎo', options: ['cǎo', 'chǎo', 'cáo', 'cào'], hint: '平舌音 c，第三声', emoji: '🌱', level: 2 },
-    { char: '虫', pinyin: 'chóng', options: ['chóng', 'cóng', 'chón', 'zhóng'], hint: '翘舌音 ch + 后鼻音 ong', emoji: '🐛', level: 2 },
-    { char: '星', pinyin: 'xīng', options: ['xīng', 'xīn', 'qīng', 'xíng'], hint: '后鼻音 ing，第一声', emoji: '⭐', level: 2 },
-    { char: '春', pinyin: 'chūn', options: ['chūn', 'cūn', 'chún', 'chōng'], hint: '翘舌音 ch，第一声', emoji: '🌸', level: 2 },
-    { char: '船', pinyin: 'chuán', options: ['chuán', 'cuán', 'chán', 'chuǎn'], hint: '三拼音节 ch-u-án，第二声', emoji: '⛵', level: 2 },
-    { char: '桥', pinyin: 'qiáo', options: ['qiáo', 'jiáo', 'qáo', 'qiǎo'], hint: '声母 q，第二声，珠江上的桥', emoji: '🌉', level: 2 },
-    { char: '蛙', pinyin: 'wā', options: ['wā', 'guā', 'wá', 'huā'], hint: '声母 w，第一声，小青蛙', emoji: '🐸', level: 2 },
-    { char: '雨', pinyin: 'yǔ', options: ['yǔ', 'yǚ', 'yú', 'yù'], hint: '整体认读音节 yu，第三声', emoji: '🌧️', level: 1 },
-    { char: '手', pinyin: 'shǒu', options: ['shǒu', 'sǒu', 'shóu', 'shòu'], hint: '翘舌音 sh，第三声', emoji: '✋', level: 1 },
-    { char: '牙', pinyin: 'yá', options: ['yá', 'yā', 'yǎ', 'rǎ'], hint: '第二声，小月牙', emoji: '🦷', level: 2 },
-    { char: '秋', pinyin: 'qiū', options: ['qiū', 'quī', 'qiú', 'qū'], hint: '复韵母 iu，声调标在 u 上', emoji: '🍂', level: 2 },
+  // ==================== 单元地图清单 ====================
+  const UNITS = [
+    // 语文 1A（新统编版）
+    { id: 'cn_1a_u1', subject: 'cn', semester: '1A', code: '识字一', title: '天地人·日月山川', icon: '⛰️', desc: '天地人、金木水火土、口耳目手足、日月山川' },
+    { id: 'cn_1a_u2', subject: 'cn', semester: '1A', code: '拼音一', title: '单韵母与 bpmf dtnl', icon: '🔤', desc: 'a o e、i u ü、b p m f、d t n l 声调' },
+    { id: 'cn_1a_u3', subject: 'cn', semester: '1A', code: '拼音二', title: '声母平翘舌', icon: '🗣️', desc: 'g k h、j q x、z c s、zh ch sh r、y w' },
+    { id: 'cn_1a_u4', subject: 'cn', semester: '1A', code: '拼音三', title: '复韵母与前后鼻音', icon: '🎵', desc: 'ai ei ui、ao ou iu、ie üe er、an en、ang eng' },
+    { id: 'cn_1a_u5', subject: 'cn', semester: '1A', code: '阅读五', title: '秋天·江南·四季', icon: '🪷', desc: '秋天、江南、雪地里的小画家、四季' },
+    { id: 'cn_1a_u6', subject: 'cn', semester: '1A', code: '识字六', title: '对韵歌·日月明', icon: '🎒', desc: '对韵歌、日月明、小书包、升国旗' },
+    { id: 'cn_1a_u7', subject: 'cn', semester: '1A', code: '阅读七', title: '小小的船·影子', icon: '🌙', desc: '小小的船、影子、两件宝' },
+    { id: 'cn_1a_u8', subject: 'cn', semester: '1A', code: '阅读八', title: '比尾巴·乌鸦喝水', icon: '🐦', desc: '比尾巴、乌鸦喝水、雨点儿' },
+    // 语文 1B（新统编版）
+    { id: 'cn_1b_u1', subject: 'cn', semester: '1B', code: '识字一', title: '小青蛙·猜字谜', icon: '🐸', desc: '春夏秋冬、姓氏歌、青字族辨析、猜字谜' },
+    { id: 'cn_1b_u2', subject: 'cn', semester: '1B', code: '阅读二', title: '吃水不忘挖井人', icon: '💧', desc: '吃水不忘挖井人、我多想去看看' },
+    { id: 'cn_1b_u3', subject: 'cn', semester: '1B', code: '阅读三', title: '小公鸡和小鸭子', icon: '🦆', desc: '小公鸡和小鸭子、树和喜鹊、怎么都快乐' },
+    { id: 'cn_1b_u4', subject: 'cn', semester: '1B', code: '阅读四', title: '静夜思·端午粽', icon: '🌕', desc: '静夜思、夜色、端午粽' },
+    { id: 'cn_1b_u5', subject: 'cn', semester: '1B', code: '识字五', title: '古对今·人之初', icon: '📜', desc: '动物儿歌、古对今、操场上、人之初' },
+    { id: 'cn_1b_u6', subject: 'cn', semester: '1B', code: '阅读六', title: '池上·小池·荷叶', icon: '🌿', desc: '池上、小池、浪花、荷叶圆圆、要下雨了' },
+    { id: 'cn_1b_u7', subject: 'cn', semester: '1B', code: '阅读七', title: '文具的家·一分钟', icon: '✏️', desc: '文具的家、一分钟、动物王国开大会、小猴子下山' },
+    { id: 'cn_1b_u8', subject: 'cn', semester: '1B', code: '阅读八', title: '棉花姑娘·咕咚', icon: '🦎', desc: '棉花姑娘、咕咚、小壁虎借尾巴' },
+
+    // 数学 1A（新人教版）
+    { id: 'math_1a_u0', subject: 'math', semester: '1A', code: '数学游戏', title: '教室找一找（方位）', icon: '🧭', desc: '上下、前后、左右，校园与教室空间感' },
+    { id: 'math_1a_u1', subject: 'math', semester: '1A', code: '第一单元', title: '5 以内分与合和加减', icon: '🍓', desc: '数一数、比大小、5 以内分与合与加减法' },
+    { id: 'math_1a_u2', subject: 'math', semester: '1A', code: '第二单元', title: '6~10 认识和加减', icon: '🥟', desc: '十格点心盘、6~10 凑十与加减法' },
+    { id: 'math_1a_u3', subject: 'math', semester: '1A', code: '第三单元', title: '认识立体图形', icon: '📦', desc: '长方体、正方体、圆柱、球装箱' },
+    { id: 'math_1a_u4', subject: 'math', semester: '1A', code: '第四单元', title: '11~20 的认识', icon: '🥢', desc: '认识十位与个位计数器、比大小' },
+    { id: 'math_1a_u5', subject: 'math', semester: '1A', code: '第五单元', title: '20 以内进位加法', icon: '🚂', desc: '互动黄金凑十蒸笼，学懂凑十法' },
+    // 数学 1B（新人教版）
+    { id: 'math_1b_u1', subject: 'math', semester: '1B', code: '第一单元', title: '认识平面图形', icon: '🔺', desc: '长方形、正方形、三角形、圆、平行四边形' },
+    { id: 'math_1b_u2', subject: 'math', semester: '1B', code: '第二单元', title: '20 以内退位减法', icon: '🍰', desc: '破十法与想加算减' },
+    { id: 'math_1b_u3', subject: 'math', semester: '1B', code: '第三单元', title: '100 以内数的认识', icon: '🔢', desc: '几十几的组成、数位与鳄鱼比大小' },
+    { id: 'math_1b_u4', subject: 'math', semester: '1B', code: '第四单元', title: '100 以内口算加减', icon: '⚡', desc: '整十数加减一位数与整十数' },
+    { id: 'math_1b_u5', subject: 'math', semester: '1B', code: '第五单元', title: '100 以内笔算加减', icon: '🧮', desc: '两位数对齐个位十位计算' },
+    { id: 'math_1b_u6', subject: 'math', semester: '1B', code: '欢乐购物街', title: '人民币买早茶', icon: '💴', desc: '用 1元/5元/10元/20元 买点心算找零' },
+    // 数学 拓展趣味
+    { id: 'math_extra_clock', subject: 'math', semester: '1A', code: '拓展趣味', title: '认识钟表（整点/半点）', icon: '⏰', desc: '新版已移出上册必修，保留为趣味加练' },
+
+    // 英语 1A（广州出版社《英语口语》）
+    { id: 'en_1a_u1', subject: 'en', semester: '1A', code: 'Unit 1', title: "Hello, I'm Andy", icon: '👋', desc: '打招呼、问好与自我介绍' },
+    { id: 'en_1a_u2', subject: 'en', semester: '1A', code: 'Unit 2', title: 'I Have a New Bag', icon: '🎒', desc: '文具单词与拥有表达' },
+    { id: 'en_1a_u3', subject: 'en', semester: '1A', code: 'Unit 3', title: 'Count from One to Ten', icon: '🔟', desc: '英语数字 1 到 10' },
+    { id: 'en_1a_u4', subject: 'en', semester: '1A', code: 'Unit 4', title: 'I Like Green', icon: '🎨', desc: '颜色单词与表达喜好' },
+    { id: 'en_1a_u5', subject: 'en', semester: '1A', code: 'Unit 5', title: "Here's My Scooter", icon: '🛴', desc: '玩具单词与分享表达' },
+    { id: 'en_1a_u6', subject: 'en', semester: '1A', code: 'Unit 6', title: 'I Can Jump', icon: '🤸', desc: '动作词汇与 I can... 句型' },
+    // 英语 1B（广州出版社《英语口语》已核实核心单元 U3–U6）
+    { id: 'en_1b_u3', subject: 'en', semester: '1B', code: 'Unit 3', title: 'This Is My Room', icon: '🛏️', desc: '房间家具 + in / on / under / behind 捉迷藏' },
+    { id: 'en_1b_u4', subject: 'en', semester: '1B', code: 'Unit 4', title: 'What Do You See?', icon: '🐸', desc: '观察小动物与特征形容词' },
+    { id: 'en_1b_u5', subject: 'en', semester: '1B', code: 'Unit 5', title: 'I Want a Pet', icon: '🐱', desc: '宠物单词与表达愿望' },
+    { id: 'en_1b_u6', subject: 'en', semester: '1B', code: 'Unit 6', title: 'I Want an Ice-cream!', icon: '🍦', desc: '食物饮料与礼貌点单' },
   ];
 
-  const CN_ANTONYMS = [
-    { word: '大', answer: '小', options: ['小', '多', '高', '长'], hint: '大象大，蚂蚁小', emoji: '🐘', level: 1 },
-    { word: '多', answer: '少', options: ['少', '短', '低', '小'], hint: '虾饺很多，盘子剩很少', emoji: '🥟', level: 1 },
-    { word: '上', answer: '下', options: ['下', '左', '前', '关'], hint: '小鸟飞上，雨滴落下', emoji: '⬆️', level: 1 },
-    { word: '开', answer: '关', options: ['关', '出', '黑', '晚'], hint: '开门迎客，关门睡觉', emoji: '🚪', level: 1 },
-    { word: '男', answer: '女', options: ['女', '老', '大', '左'], hint: '男生和女生', emoji: '🧒', level: 1 },
-    { word: '黑', answer: '白', options: ['白', '亮', '红', '新'], hint: '夜晚黑，白云白', emoji: '🐼', level: 1 },
-    { word: '长', answer: '短', options: ['短', '扁', '浅', '细'], hint: '长颈鹿脖子长，小兔尾巴短', emoji: '🦒', level: 1 },
-    { word: '远', answer: '近', options: ['近', '高', '低', '慢'], hint: '白云很远，书桌很近', emoji: '🔭', level: 2 },
-    { word: '来', answer: '去', options: ['去', '走', '进', '上'], hint: '春去花还在，人来鸟不惊', emoji: '🚶', level: 2 },
-    { word: '早', answer: '晚', options: ['晚', '明', '前', '快'], hint: '广州早茶在早上，夜市在晚上', emoji: '🌅', level: 1 },
-    { word: '正', answer: '反', options: ['反', '歪', '坏', '斜'], hint: '正面反面', emoji: '🪙', level: 2 },
-    { word: '东', answer: '西', options: ['西', '南', '北', '中'], hint: '太阳东升西落', emoji: '🧭', level: 2 },
-    { word: '前', answer: '后', options: ['后', '左', '右', '外'], hint: '前面和后面', emoji: '👣', level: 1 },
-    { word: '左', answer: '右', options: ['右', '前', '上', '里'], hint: '左手和右手', emoji: '🙌', level: 1 },
-    { word: '里', answer: '外', options: ['外', '上', '下', '中'], hint: '蒸笼里面，蒸笼外面', emoji: '📦', level: 2 },
-    { word: '高', answer: '矮', options: ['矮', '小', '短', '少'], hint: '广州塔很高，小草很矮', emoji: '🗼', level: 2 },
-    { word: '快', answer: '慢', options: ['慢', '轻', '小', '短'], hint: '小兔快，乌龟慢', emoji: '🐢', level: 2 },
-    { word: '笑', answer: '哭', options: ['哭', '唱', '说', '喊'], hint: '开心笑，难过哭', emoji: '😊', level: 1 },
+  // ==================== 语文题库（按单元归档） ====================
+  const CN_BANK = [
+    // cn_1a_u1 识字一
+    { unit: 'cn_1a_u1', tag: '天地人', prompt: '「天」的反义词是谁？', big: '天 ↔ ?', emoji: '🌤️', ans: '地', opts: ['地', '人', '你', '我'], hint: '头顶是天，脚下是地', speak: '天的反义词是什么' },
+    { unit: 'cn_1a_u1', tag: '金木水火土', prompt: '一二三四五，金木水火 ___。', big: '金木水火（  ）', emoji: '🌱', ans: '土', opts: ['土', '石', '风', '雨'], hint: '五行：金木水火土', speak: '一二三四五，金木水火什么' },
+    { unit: 'cn_1a_u1', tag: '口耳目手足', prompt: '哪个部位用来「看」书？', big: '👀 看', emoji: '📖', ans: '目', opts: ['目', '耳', '口', '足'], hint: '目就是眼睛，耳是耳朵，足是脚', speak: '哪个部位用来看书' },
+    { unit: 'cn_1a_u1', tag: '口耳目手足', prompt: '「站如松，坐如钟，行如 ___」', big: '行如（  ）', emoji: '🌬️', ans: '风', opts: ['风', '山', '水', '火'], hint: '走路要像风一样轻快挺拔', speak: '站如松，坐如钟，行如什么' },
+    { unit: 'cn_1a_u1', tag: '日月山川', prompt: '「日」的正确拼音是？', big: '日', emoji: '☀️', ans: 'rì', opts: ['rì', 'lì', 'rí', 'rǐ'], hint: '卷舌音 r，第四声', speak: '日' },
+    { unit: 'cn_1a_u1', tag: '日月山川', prompt: '「山」的正确拼音是？', big: '山', emoji: '⛰️', ans: 'shān', opts: ['shān', 'sān', 'shán', 'shǎn'], hint: '翘舌音 sh，第一声', speak: '山' },
+    { unit: 'cn_1a_u1', tag: '日月山川', prompt: '「水」的正确拼音是？', big: '水', emoji: '💧', ans: 'shuǐ', opts: ['shuǐ', 'suǐ', 'shuí', 'shuì'], hint: '翘舌音 sh，第三声', speak: '水' },
+    { unit: 'cn_1a_u1', tag: '日月山川', prompt: '「火」的正确拼音是？', big: '火', emoji: '🔥', ans: 'huǒ', opts: ['huǒ', 'huō', 'huó', 'huò'], hint: '第三声，先降后升', speak: '火' },
+
+    // cn_1a_u2 拼音一
+    { unit: 'cn_1a_u2', tag: '单韵母', prompt: '哪个是单韵母 `ü` 的正确声调标法？', big: 'y + ü = ?', emoji: '🐟', ans: 'yu', opts: ['yu', 'yü', 'yi', 'wu'], hint: '小 ü 见到大 y，擦掉眼泪去掉两点', speak: '小鱼的 yu 怎么拼' },
+    { unit: 'cn_1a_u2', tag: '声母 bpmf', prompt: '「妈」的正确拼音是？', big: '妈', emoji: '👩', ans: 'mā', opts: ['mā', 'má', 'mǎ', 'mà'], hint: '声母 m，第一声', speak: '妈' },
+    { unit: 'cn_1a_u2', tag: '声母 bpmf', prompt: '「爸」的正确拼音是？', big: '爸', emoji: '👨', ans: 'bà', opts: ['bà', 'pà', 'bā', 'bǎ'], hint: '声母 b 不送气，第四声', speak: '爸' },
+    { unit: 'cn_1a_u2', tag: '声母 dtnl', prompt: '「马」的正确拼音是？', big: '马', emoji: '🐴', ans: 'mǎ', opts: ['mǎ', 'mā', 'má', 'mà'], hint: '第三声拐弯读', speak: '马' },
+    { unit: 'cn_1a_u2', tag: '声母 dtnl', prompt: '「你」的声母是？', big: 'nǐ → 声母？', emoji: '🧒', ans: 'n', opts: ['n', 'l', 'm', 't'], hint: '鼻音 n，捏鼻子发不出清音', speak: '你的声母是什么' },
+    { unit: 'cn_1a_u2', tag: '声母 dtnl', prompt: '「路」的声母是？', big: 'lù → 声母？', emoji: '🛣️', ans: 'l', opts: ['l', 'n', 'd', 't'], hint: '边音 l，小路弯弯', speak: '路的声母是什么' },
+    { unit: 'cn_1a_u2', tag: '声母 bpmf', prompt: '「佛」和「父」相同的声母是？', big: 'fú / fù', emoji: '✨', ans: 'f', opts: ['f', 'b', 'p', 'm'], hint: '上牙轻咬下唇发 f', speak: 'fú 和 fù 相同的声母' },
+
+    // cn_1a_u3 拼音二
+    { unit: 'cn_1a_u3', tag: '声母 jqx', prompt: '小 ü 见到 j q x，拼成正确的音节是？', big: 'j + ü = ?', emoji: '🍊', ans: 'ju', opts: ['ju', 'jü', 'qu', 'xu'], hint: 'j q x 真淘气，从不和 ü 在一起，见面去掉两点', speak: 'j 和 ü 拼成什么' },
+    { unit: 'cn_1a_u3', tag: '平翘舌', prompt: '「竹」是平舌还是翘舌？选正确拼音：', big: '竹', emoji: '🎋', ans: 'zhú', opts: ['zhú', 'zú', 'zhǔ', 'zhù'], hint: '舌尖翘起来发 zh，第二声', speak: '竹' },
+    { unit: 'cn_1a_u3', tag: '平翘舌', prompt: '「草」的正确拼音是？', big: '草', emoji: '🌱', ans: 'cǎo', opts: ['cǎo', 'chǎo', 'cáo', 'cào'], hint: '平舌音 c，第三声', speak: '草' },
+    { unit: 'cn_1a_u3', tag: '平翘舌', prompt: '「手」的正确拼音是？', big: '手', emoji: '✋', ans: 'shǒu', opts: ['shǒu', 'sǒu', 'shóu', 'shòu'], hint: '翘舌音 sh，第三声', speak: '手' },
+    { unit: 'cn_1a_u3', tag: '声母 gkh', prompt: '「花」的正确拼音是？', big: '花', emoji: '🌺', ans: 'huā', opts: ['huā', 'fā', 'huá', 'hā'], hint: '三拼音节 h-u-ā，木棉花开', speak: '花' },
+    { unit: 'cn_1a_u3', tag: '整体认读', prompt: '「云」的正确拼音是？', big: '云', emoji: '☁️', ans: 'yún', opts: ['yún', 'yǘn', 'yǔn', 'wún'], hint: '整体认读音节 yun，第二声', speak: '云' },
+    { unit: 'cn_1a_u3', tag: '整体认读', prompt: '「雨」的正确拼音是？', big: '雨', emoji: '🌧️', ans: 'yǔ', opts: ['yǔ', 'yǚ', 'yú', 'yù'], hint: '整体认读音节 yu，第三声', speak: '雨' },
+
+    // cn_1a_u4 拼音三
+    { unit: 'cn_1a_u4', tag: '复韵母', prompt: '「鸟」的正确拼音是？', big: '鸟', emoji: '🐦', ans: 'niǎo', opts: ['niǎo', 'liǎo', 'nǎo', 'niào'], hint: '声母 n + 介母 i + 韵母 ao', speak: '鸟' },
+    { unit: 'cn_1a_u4', tag: '复韵母', prompt: '「秋」的正确拼音是？', big: '秋', emoji: '🍂', ans: 'qiū', opts: ['qiū', 'quī', 'qiú', 'qū'], hint: 'i 和 u 并列标在后，标在 u 上', speak: '秋' },
+    { unit: 'cn_1a_u4', tag: '复韵母', prompt: '「月」的正确拼音是？', big: '月', emoji: '🌙', ans: 'yuè', opts: ['yuè', 'yüè', 'yué', 'yè'], hint: '整体认读音节 yue，第四声', speak: '月' },
+    { unit: 'cn_1a_u4', tag: '后鼻音', prompt: '「风」的正确拼音是？', big: '风', emoji: '🍃', ans: 'fēng', opts: ['fēng', 'fēn', 'féng', 'hēng'], hint: '后鼻音 eng', speak: '风' },
+    { unit: 'cn_1a_u4', tag: '后鼻音', prompt: '「羊」的正确拼音是？', big: '羊', emoji: '🐐', ans: 'yáng', opts: ['yáng', 'yán', 'yǎng', 'ráng'], hint: '后鼻音 ang，广州五羊', speak: '羊' },
+    { unit: 'cn_1a_u4', tag: '后鼻音', prompt: '「虫」的正确拼音是？', big: '虫', emoji: '🐛', ans: 'chóng', opts: ['chóng', 'cóng', 'chón', 'zhóng'], hint: '翘舌 ch + 后鼻音 ong', speak: '虫' },
+    { unit: 'cn_1a_u4', tag: '后鼻音', prompt: '「星」的正确拼音是？', big: '星', emoji: '⭐', ans: 'xīng', opts: ['xīng', 'xīn', 'qīng', 'xíng'], hint: '后鼻音 ing', speak: '星' },
+
+    // cn_1a_u5 阅读五
+    { unit: 'cn_1a_u5', tag: '《秋天》', prompt: '一群大雁往南飞，一会儿排成个“人”字，一会儿排成个“___”字。', big: '一会儿排成个（  ）字', emoji: '🦅', ans: '一', opts: ['一', '十', '大', '小'], hint: '排成“人”字和“一”字', speak: '一会儿排成个人字，一会儿排成个什么字' },
+    { unit: 'cn_1a_u5', tag: '《江南》', prompt: '江南可采莲，莲叶何 ___。', big: '莲叶何（  ）', emoji: '🪷', ans: '田田', opts: ['田田', '圆圆', '红红', '大大'], hint: '荷叶一片连一片，非常茂盛', speak: '江南可采莲，莲叶何什么' },
+    { unit: 'cn_1a_u5', tag: '《雪地里的小画家》', prompt: '小鸡画 ___，小狗画梅花。', big: '小鸡画（  ）', emoji: '🐥', ans: '竹叶', opts: ['竹叶', '枫叶', '月牙', '花朵'], hint: '小鸡脚印细细三条，像竹叶', speak: '小鸡画什么，小狗画梅花' },
+    { unit: 'cn_1a_u5', tag: '《雪地里的小画家》', prompt: '青蛙为什么没参加？它在洞里 ___。', big: '它在洞里（  ）', emoji: '🐸', ans: '睡着啦', opts: ['睡着啦', '唱歌啦', '画画啦', '游泳啦'], hint: '冬天青蛙要冬眠睡觉呢', speak: '青蛙为什么没参加，它在洞里做什么' },
+    { unit: 'cn_1a_u5', tag: '《四季》', prompt: '谷穗弯弯，他鞠着躬说：“我是 ___。”', big: '我是（  ）', emoji: '🌾', ans: '秋天', opts: ['秋天', '春天', '夏天', '冬天'], hint: '稻谷成熟弯下腰是秋天', speak: '谷穗弯弯，他说我是哪个季节' },
+    { unit: 'cn_1a_u5', tag: '《咏鹅》', prompt: '鹅，鹅，鹅，曲项向天 ___。', big: '曲项向天（  ）', emoji: '🦢', ans: '歌', opts: ['歌', '波', '河', '草'], hint: '白毛浮绿水，红掌拨清波', speak: '鹅鹅鹅，曲项向天什么' },
+
+    // cn_1a_u6 识字六
+    { unit: 'cn_1a_u6', tag: '《对韵歌》', prompt: '云对雨，雪对 ___。', big: '雪对（  ）', emoji: '❄️', ans: '风', opts: ['风', '花', '树', '水'], hint: '山清对水秀，柳绿对桃红', speak: '云对雨，雪对什么' },
+    { unit: 'cn_1a_u6', tag: '《对韵歌》', prompt: '山清对水秀，柳绿对 ___。', big: '柳绿对（  ）', emoji: '🌸', ans: '桃红', opts: ['桃红', '花香', '白云', '春风'], hint: '颜色对颜色：绿对红', speak: '山清对水秀，柳绿对什么' },
+    { unit: 'cn_1a_u6', tag: '《日月明》', prompt: '日月 ___，田力男。', big: '日 + 月 = ?', emoji: '☀️', ans: '明', opts: ['明', '林', '众', '森'], hint: '太阳和月亮加在一起特别明亮', speak: '日加月等于什么字' },
+    { unit: 'cn_1a_u6', tag: '《日月明》', prompt: '三人 ___，三木森。', big: '人 + 人 + 人 = ?', emoji: '👨‍👩‍👧', ans: '众', opts: ['众', '从', '双', '明'], hint: '三个人表示人很多', speak: '三个人组成什么字' },
+    { unit: 'cn_1a_u6', tag: '《小书包》', prompt: '选对量词：一 ___ 课本。', big: '一（  ）课本', emoji: '📘', ans: '本', opts: ['本', '支', '把', '条'], hint: '书本用量词“本”', speak: '一什么课本' },
+    { unit: 'cn_1a_u6', tag: '《升国旗》', prompt: '五星红旗，我们的 ___。', big: '我们的（  ）', emoji: '🚩', ans: '国旗', opts: ['国旗', '书包', '学校', '老师'], hint: '升国旗时要立正敬礼', speak: '五星红旗，我们的什么' },
+
+    // cn_1a_u7 阅读七
+    { unit: 'cn_1a_u7', tag: '《小小的船》', prompt: '弯弯的 ___ 小小的船。', big: '弯弯的（  ）', emoji: '🌙', ans: '月儿', opts: ['月儿', '云儿', '星儿', '花儿'], hint: '两头尖尖的弯月亮像小船', speak: '弯弯的什么小小的船' },
+    { unit: 'cn_1a_u7', tag: '《影子》', prompt: '影子在前，影子在后，影子常常跟着我，就像一条小 ___。', big: '像一条（  ）', emoji: '🐕', ans: '小黑狗', opts: ['小黑狗', '小白兔', '小金鱼', '小花猫'], hint: '黑黑的影子总跟着走', speak: '影子常常跟着我，就像一条什么' },
+    { unit: 'cn_1a_u7', tag: '《两件宝》', prompt: '人有两件宝，双手和 ___。', big: '双手和（  ）', emoji: '🧠', ans: '大脑', opts: ['大脑', '双脚', '眼睛', '耳朵'], hint: '双手会做工，大脑会思考', speak: '人有两件宝，双手和什么' },
+    { unit: 'cn_1a_u7', tag: '反义词', prompt: '「前」的反义词是谁？', big: '前 ↔ ?', emoji: '👣', ans: '后', opts: ['后', '左', '右', '上'], hint: '前面和后面', speak: '前的反义词是什么' },
+    { unit: 'cn_1a_u7', tag: '反义词', prompt: '「左」的反义词是谁？', big: '左 ↔ ?', emoji: '🙌', ans: '右', opts: ['右', '前', '下', '外'], hint: '左手和右手', speak: '左的反义词是什么' },
+    { unit: 'cn_1a_u7', tag: '量词', prompt: '一 ___ 星星闪呀闪。', big: '一（  ）星星', emoji: '⭐', ans: '颗', opts: ['颗', '本', '条', '头'], hint: '圆圆小小的用“颗”', speak: '一什么星星' },
+
+    // cn_1a_u8 阅读八
+    { unit: 'cn_1a_u8', tag: '《比尾巴》', prompt: '谁的尾巴好像一把伞？', big: '尾巴像一把伞 ☂️', emoji: '🐿️', ans: '松鼠', opts: ['松鼠', '猴子', '兔子', '公鸡'], hint: '松鼠大尾巴毛茸茸像降落伞', speak: '谁的尾巴好像一把伞' },
+    { unit: 'cn_1a_u8', tag: '《比尾巴》', prompt: '谁的尾巴长？谁的尾巴短？', big: '猴子尾巴（  ）', emoji: '🐒', ans: '长', opts: ['长', '短', '扁', '弯'], hint: '小猴子尾巴长长的可以倒挂树枝', speak: '猴子的尾巴是长还是短' },
+    { unit: 'cn_1a_u8', tag: '《乌鸦喝水》', prompt: '乌鸦把一颗颗 ___ 放进瓶子里，水就升高了。', big: '放进（  ）', emoji: '🐦‍⬛', ans: '小石子', opts: ['小石子', '小树叶', '小花瓣', '小羽毛'], hint: '小石子沉到水底把水顶上来', speak: '乌鸦把什么放进瓶子里' },
+    { unit: 'cn_1a_u8', tag: '《雨点儿》', prompt: '「数」在「数不清」里怎么读？', big: '数不清', emoji: '🌧️', ans: 'shǔ', opts: ['shǔ', 'shù', 'sǔ', 'zhǔ'], hint: '数东西读第三声 shǔ', speak: '数不清的数怎么读' },
+    { unit: 'cn_1a_u8', tag: '量词', prompt: '选对量词：一 ___ 小鸟。', big: '一（  ）小鸟', emoji: '🐦', ans: '只', opts: ['只', '头', '把', '双'], hint: '小鸟、小猫常用“只”', speak: '一什么小鸟' },
+    { unit: 'cn_1a_u8', tag: '反义词', prompt: '「长」的反义词是谁？', big: '长 ↔ ?', emoji: '🦒', ans: '短', opts: ['短', '小', '少', '矮'], hint: '猴子尾巴长，兔子尾巴短', speak: '长的反义词是什么' },
+
+    // cn_1b_u1 下册 识字一（小青蛙青字族是广州期末必考！）
+    { unit: 'cn_1b_u1', tag: '《小青蛙》青字族', prompt: '河水 ___ ___ 天气 ___。', big: '河水（  ）（  ）', emoji: '💧', ans: '清清', opts: ['清清', '晴晴', '情情', '请请'], hint: '三点水氵跟水有关，所以是“清”', speak: '河水什么清，用哪个字' },
+    { unit: 'cn_1b_u1', tag: '《小青蛙》青字族', prompt: '今天太阳出来了，天气真 ___！', big: '天气（  ）', emoji: '☀️', ans: '晴', opts: ['晴', '清', '情', '请'], hint: '日字旁跟太阳有关，是“晴”', speak: '天气晴朗用哪个晴' },
+    { unit: 'cn_1b_u1', tag: '《小青蛙》青字族', prompt: '___ 问去珠江边怎么走？', big: '（  ）问', emoji: '🙋', ans: '请', opts: ['请', '清', '晴', '情'], hint: '言字旁讠跟说话有关，是“请”', speak: '请问用哪个请' },
+    { unit: 'cn_1b_u1', tag: '《小青蛙》青字族', prompt: '做好事，好心 ___。', big: '好心（  ）', emoji: '❤️', ans: '情', opts: ['情', '请', '清', '晴'], hint: '竖心旁忄跟心情有关，是“情”', speak: '好心情用哪个情' },
+    { unit: 'cn_1b_u1', tag: '《猜字谜》', prompt: '左边绿，右边红，左右相遇起凉风。（打一字）', big: '禾 + 火 = ?', emoji: '🍂', ans: '秋', opts: ['秋', '春', '夏', '冬'], hint: '禾苗绿、火是红，合起来是“秋”', speak: '禾加火是什么字' },
+    { unit: 'cn_1b_u1', tag: '《春夏秋冬》', prompt: '池草青，山花红，鱼出 ___，鸟入林。', big: '鱼出（  ）', emoji: '🐟', ans: '水', opts: ['水', '山', '风', '雨'], hint: '小鱼儿在水里游出来', speak: '鱼出什么，鸟入林' },
+
+    // cn_1b_u2 下册 阅读二
+    { unit: 'cn_1b_u2', tag: '《吃水不忘挖井人》', prompt: '喝水的时候，我们要记住 ___ 的人。', big: '吃水不忘（  ）', emoji: '⛲', ans: '挖井人', opts: ['挖井人', '种花人', '放羊人', '画画人'], hint: '懂得感恩帮助我们的人', speak: '吃水不忘什么人' },
+    { unit: 'cn_1b_u2', tag: '反义词', prompt: '「早」的反义词是谁？', big: '早 ↔ ?', emoji: '🌅', ans: '晚', opts: ['晚', '明', '快', '去'], hint: '早上喝早茶，晚上看珠江', speak: '早的反义词是什么' },
+    { unit: 'cn_1b_u2', tag: '量词', prompt: '一 ___ 水井在村口。', big: '一（  ）水井', emoji: '💧', ans: '口', opts: ['口', '只', '本', '朵'], hint: '井用“口”，一口井', speak: '一什么水井' },
+    { unit: 'cn_1b_u2', tag: '《我多想去看看》', prompt: '遥远的北京城，有一座雄伟的 ___。', big: '雄伟的（  ）', emoji: '🏯', ans: '天安门', opts: ['天安门', '小木屋', '小凉亭', '蘑菇房'], hint: '天安门广场升旗仪式非常壮观', speak: '北京城有一座雄伟的什么' },
+    { unit: 'cn_1b_u2', tag: '量词', prompt: '一 ___ 弯弯的小路。', big: '一（  ）小路', emoji: '🛣️', ans: '条', opts: ['条', '头', '颗', '把'], hint: '长长的小路用“条”', speak: '一什么小路' },
+    { unit: 'cn_1b_u2', tag: '拼音', prompt: '「春」的正确拼音是？', big: '春', emoji: '🌸', ans: 'chūn', opts: ['chūn', 'cūn', 'chún', 'chōng'], hint: '翘舌音 ch，第一声', speak: '春' },
+
+    // cn_1b_u3 下册 阅读三
+    { unit: 'cn_1b_u3', tag: '《小公鸡和小鸭子》', prompt: '谁会捉虫子？谁会游泳？', big: '小鸭子会（  ）', emoji: '🦆', ans: '游泳', opts: ['游泳', '爬树', '飞翔', '织网'], hint: '鸭子脚趾间有蹼，最会游泳', speak: '小鸭子会做什么' },
+    { unit: 'cn_1b_u3', tag: '《树和喜鹊》', prompt: '后来这里种了好多树，树和喜鹊都很 ___。', big: '很（  ）', emoji: '🌳', ans: '快乐', opts: ['快乐', '孤单', '生气', '害怕'], hint: '有了邻居和朋友就不孤单啦', speak: '有好多邻居以后树和喜鹊怎样' },
+    { unit: 'cn_1b_u3', tag: '反义词', prompt: '「孤单」的反义词是谁？', big: '孤单 ↔ ?', emoji: '🤝', ans: '热闹', opts: ['热闹', '安静', '小小', '慢慢'], hint: '很多朋友在一起就很热闹', speak: '孤单的反义词' },
+    { unit: 'cn_1b_u3', tag: '《怎么都快乐》', prompt: '一个人可以玩跳绳、折船；两个人可以打 ___。', big: '两个人打（  ）', emoji: '🏸', ans: '羽毛球', opts: ['羽毛球', '拔河', '接力', '足球赛'], hint: '打羽毛球刚好两个人对打', speak: '两个人适合玩什么' },
+    { unit: 'cn_1b_u3', tag: '量词', prompt: '选对量词：一 ___ 喜鹊。', big: '一（  ）喜鹊', emoji: '🐦', ans: '只', opts: ['只', '头', '颗', '双'], hint: '小鸟喜鹊用“只”', speak: '一什么喜鹊' },
+    { unit: 'cn_1b_u3', tag: '反义词', prompt: '「开」的反义词是谁？', big: '开 ↔ ?', emoji: '🚪', ans: '关', opts: ['关', '出', '黑', '晚'], hint: '开门和关门', speak: '开的反义词是什么' },
+
+    // cn_1b_u4 下册 阅读四
+    { unit: 'cn_1b_u4', tag: '《静夜思》', prompt: '床前明月 ___，疑是地上霜。', big: '床前明月（  ）', emoji: '🌙', ans: '光', opts: ['光', '花', '风', '雨'], hint: '李白的《静夜思》', speak: '床前明月什么' },
+    { unit: 'cn_1b_u4', tag: '《静夜思》', prompt: '举头望明月，低头思 ___ 乡。', big: '低头思（  ）乡', emoji: '🌕', ans: '故', opts: ['故', '古', '家', '老'], hint: '故乡就是家乡', speak: '举头望明月，低头思什么乡' },
+    { unit: 'cn_1b_u4', tag: '《夜色》', prompt: '从前我胆子很小，后来和爸爸去散步，发现夜晚也有 ___。', big: '花草都像白天一样（  ）', emoji: '🌌', ans: '微笑', opts: ['微笑', '哭泣', '打架', '睡觉'], hint: '勇敢看看夜晚，其实很美', speak: '晚上散步花草像什么' },
+    { unit: 'cn_1b_u4', tag: '《端午粽》', prompt: '外婆包的粽子是用青青的 ___ 包的。', big: '青青的（  ）', emoji: '🫔', ans: '箬竹叶', opts: ['箬竹叶', '大荷花', '小苹果', '小红枣'], hint: '竹叶清香包糯米和红枣', speak: '粽子是用什么叶子包的' },
+    { unit: 'cn_1b_u4', tag: '反义词', prompt: '「黑」的反义词是谁？', big: '黑 ↔ ?', emoji: '🐼', ans: '白', opts: ['白', '亮', '红', '新'], hint: '夜晚黑，白云白', speak: '黑的反义词是什么' },
+    { unit: 'cn_1b_u4', tag: '反义词', prompt: '「远」的反义词是谁？', big: '远 ↔ ?', emoji: '🔭', ans: '近', opts: ['近', '高', '低', '慢'], hint: '月亮很远，床头很近', speak: '远的反义词是什么' },
+
+    // cn_1b_u5 下册 识字五
+    { unit: 'cn_1b_u5', tag: '《动物儿歌》', prompt: '蜻蜓半空展翅飞，___ 花间捉迷藏。', big: '（  ）花间捉迷藏', emoji: '🦋', ans: '蝴蝶', opts: ['蝴蝶', '蚯蚓', '蚂蚁', '蜘蛛'], hint: '爱在花丛中飞的是蝴蝶', speak: '谁在花间捉迷藏' },
+    { unit: 'cn_1b_u5', tag: '《动物儿歌》', prompt: '「蜻、蝶、蚂、蚁、蜘、蛛」都有什么偏旁？', big: '虫字旁！', emoji: '🐜', ans: '虫', opts: ['虫', '木', '氵', '口'], hint: '带虫字旁的字大多跟小虫子有关', speak: '这些字都有什么偏旁' },
+    { unit: 'cn_1b_u5', tag: '《古对今》', prompt: '古对今，圆对 ___。', big: '圆对（  ）', emoji: '⬜', ans: '方', opts: ['方', '大', '小', '多'], hint: '圆和方相对', speak: '古对今，圆对什么' },
+    { unit: 'cn_1b_u5', tag: '《古对今》', prompt: '严寒对 ___，春暖对秋凉。', big: '严寒对（  ）', emoji: '☀️', ans: '酷暑', opts: ['酷暑', '秋风', '白云', '细雨'], hint: '冬天严寒，夏天酷暑', speak: '严寒对什么' },
+    { unit: 'cn_1b_u5', tag: '《操场上》', prompt: '哪个活动要用「脚」踢？', big: '操场上运动 ⚽', emoji: '⚽', ans: '踢足球', opts: ['踢足球', '拍皮球', '打排球', '丢沙包'], hint: '足字旁多跟脚有关', speak: '哪个活动要用脚踢' },
+    { unit: 'cn_1b_u5', tag: '《人之初》', prompt: '人之初，性本 ___。', big: '人之初，性本（  ）', emoji: '📜', ans: '善', opts: ['善', '美', '高', '快'], hint: '《三字经》开篇第一句', speak: '人之初，性本什么' },
+
+    // cn_1b_u6 下册 阅读六
+    { unit: 'cn_1b_u6', tag: '《池上》', prompt: '小娃撑小艇，偷采白 ___ 回。', big: '偷采白（  ）回', emoji: '🪷', ans: '莲', opts: ['莲', '花', '鱼', '果'], hint: '白居易的《池上》，小娃采白莲', speak: '小娃撑小艇，偷采白什么回' },
+    { unit: 'cn_1b_u6', tag: '《小池》', prompt: '小荷才露尖尖角，早有 ___ 立上头。', big: '早有（  ）立上头', emoji: '🪷', ans: '蜻蜓', opts: ['蜻蜓', '蝴蝶', '青蛙', '小鸟'], hint: '杨万里《小池》，小蜻蜓停在荷花上', speak: '小荷才露尖尖角，早有什么立上头' },
+    { unit: 'cn_1b_u6', tag: '《荷叶圆圆》', prompt: '小青蛙说：“荷叶是我的 ___！”', big: '荷叶是我的（  ）', emoji: '🐸', ans: '歌台', opts: ['歌台', '摇篮', '停机坪', '凉伞'], hint: '小青蛙蹲在荷叶上呱呱唱歌', speak: '小青蛙说荷叶是我的什么' },
+    { unit: 'cn_1b_u6', tag: '《要下雨了》', prompt: '要下雨了，燕子会飞得 ___。', big: '燕子飞得很（  ）', emoji: '🐦', ans: '低', opts: ['低', '高', '远', '慢'], hint: '空气潮湿虫子飞得低，燕子低飞捉虫', speak: '要下雨了燕子飞得高还是低' },
+    { unit: 'cn_1b_u6', tag: '《浪花》', prompt: '浪花悄悄地走来，挠挠我的小脚丫，笑得我眼泪都 ___。', big: '海边踩（  ）', emoji: '🌊', ans: '浪花', opts: ['浪花', '白云', '泥土', '落叶'], hint: '课本新编课文《浪花》', speak: '悄悄挠小脚丫的是什么' },
+    { unit: 'cn_1b_u6', tag: '反义词', prompt: '「高」的反义词是谁？', big: '高 ↔ ?', emoji: '🗼', ans: '矮', opts: ['矮', '小', '短', '少'], hint: '广州塔很高，小草很矮', speak: '高的反义词是什么' },
+
+    // cn_1b_u7 下册 阅读七
+    { unit: 'cn_1b_u7', tag: '《文具的家》', prompt: '贝贝把铅笔、橡皮都放进它们的家——___。', big: '文具的家是（  ）', emoji: '✏️', ans: '文具盒', opts: ['文具盒', '饭碗', '冰箱', '衣柜'], hint: '每天收好文具不丢三落四', speak: '文具的家是什么' },
+    { unit: 'cn_1b_u7', tag: '《一分钟》', prompt: '元元多睡了 1 分钟，结果迟到了 ___ 分钟。', big: '多睡1分钟 → 迟到？', emoji: '⏰', ans: '20', opts: ['20', '2', '5', '1'], hint: '珍惜每一分钟！', speak: '元元多睡了一分钟，结果迟到了几分钟' },
+    { unit: 'cn_1b_u7', tag: '《动物王国开大会》', prompt: '发通知要说清楚时间、地点、___ 等。', big: '通知要写清（  ）', emoji: '📣', ans: '几点钟', opts: ['几点钟', '天气', '颜色', '身高'], hint: '只有说清楚具体时间大家才能准时到', speak: '通知里要说清楚什么' },
+    { unit: 'cn_1b_u7', tag: '《小猴子下山》', prompt: '小猴子最后空着手回家，因为 ___。', big: '见一个爱一个 🐒', emoji: '🌽', ans: '老是扔旧找新', opts: ['老是扔旧找新', '天黑下雨了', '篮子太小', '睡着了'], hint: '做事要专一，有始有终', speak: '小猴子为什么最后空着手回家' },
+    { unit: 'cn_1b_u7', tag: '量词', prompt: '选对量词：一 ___ 铅笔。', big: '一（  ）铅笔', emoji: '✏️', ans: '支', opts: ['支', '本', '把', '双'], hint: '细细的笔用“支”', speak: '一什么铅笔' },
+    { unit: 'cn_1b_u7', tag: '反义词', prompt: '「快」的反义词是谁？', big: '快 ↔ ?', emoji: '🐢', ans: '慢', opts: ['慢', '轻', '短', '少'], hint: '小兔快，乌龟慢', speak: '快的反义词是什么' },
+
+    // cn_1b_u8 下册 阅读八
+    { unit: 'cn_1b_u8', tag: '《棉花姑娘》', prompt: '谁帮棉花姑娘治好了叶子上的蚜虫？', big: '捉蚜虫小医生 🐞', emoji: '🐞', ans: '七星瓢虫', opts: ['七星瓢虫', '燕子', '啄木鸟', '青蛙'], hint: '身上有七个小黑点的益虫', speak: '谁帮棉花姑娘治好了蚜虫' },
+    { unit: 'cn_1b_u8', tag: '《咕咚》', prompt: '湖里传来“咕咚”一声，原来只是 ___ 掉进水里了。', big: '“咕咚”其实是？', emoji: '🥭', ans: '木瓜', opts: ['木瓜', '大老虎', '大象', '狮子'], hint: '遇到事情要亲自看一看，不乱跟着跑', speak: '咕咚声原来是什么掉水里了' },
+    { unit: 'cn_1b_u8', tag: '《小壁虎借尾巴》', prompt: '小壁虎没借到尾巴，回家一看自己 ___。', big: '小壁虎的尾巴？', emoji: '🦎', ans: '长出新尾巴了', opts: ['长出新尾巴了', '变长了', '会飞了', '不见了'], hint: '壁虎断尾后可以再生哦', speak: '小壁虎后来怎么有尾巴的' },
+    { unit: 'cn_1b_u8', tag: '《棉花姑娘》', prompt: '啄木鸟专门捉 ___ 里的害虫。', big: '啄木鸟医生 🌳', emoji: '🌳', ans: '树干', opts: ['树干', '空中', '田里', '水中'], hint: '森林医生啄木鸟', speak: '啄木鸟捉哪里的害虫' },
+    { unit: 'cn_1b_u8', tag: '量词', prompt: '选对量词：一 ___ 叶子。', big: '一（  ）叶子', emoji: '🍃', ans: '片', opts: ['片', '颗', '头', '双'], hint: '扁扁薄薄的叶子用“片”', speak: '一什么叶子' },
+    { unit: 'cn_1b_u8', tag: '量词', prompt: '选对量词：一 ___ 虾饺（广州早茶）。', big: '一（  ）虾饺', emoji: '🥟', ans: '笼', opts: ['笼', '双', '把', '本'], hint: '早茶点心装在竹蒸笼里叫一笼', speak: '一什么虾饺' },
   ];
 
-  const CN_CLASSIFIERS = [
-    { prefix: '一', noun: '牛', answer: '头', options: ['头', '只', '条', '朵'], hint: '大动物常用“头”', emoji: '🐄', level: 1 },
-    { prefix: '一', noun: '小鸟', answer: '只', options: ['只', '头', '把', '本'], hint: '小鸟、小猫常用“只”', emoji: '🐦', level: 1 },
-    { prefix: '一', noun: '小鱼', answer: '条', options: ['条', '朵', '颗', '本'], hint: '长长弯弯的鱼儿用“条”', emoji: '🐟', level: 1 },
-    { prefix: '一', noun: '木棉花', answer: '朵', options: ['朵', '条', '只', '双'], hint: '花儿和云朵都用“朵”', emoji: '🌺', level: 1 },
-    { prefix: '一', noun: '课本', answer: '本', options: ['本', '支', '个', '片'], hint: '书本用“本”', emoji: '📘', level: 1 },
-    { prefix: '一', noun: '铅笔', answer: '支', options: ['支', '本', '把', '双'], hint: '细长笔类用“支”', emoji: '✏️', level: 1 },
-    { prefix: '一', noun: '星星', answer: '颗', options: ['颗', '朵', '条', '把'], hint: '圆圆小小的星用“颗”', emoji: '⭐', level: 2 },
-    { prefix: '一', noun: '雨伞', answer: '把', options: ['把', '张', '朵', '头'], hint: '有手柄能握住的用“把”', emoji: '☂️', level: 2 },
-    { prefix: '一', noun: '筷子', answer: '双', options: ['双', '条', '个', '片'], hint: '成对的筷子、鞋子用“双”', emoji: '🥢', level: 2 },
-    { prefix: '一', noun: '苹果', answer: '个', options: ['个', '条', '把', '双'], hint: '大大的水果常用“个”', emoji: '🍎', level: 1 },
-    { prefix: '一', noun: '叶子', answer: '片', options: ['片', '颗', '头', '本'], hint: '扁扁薄薄的叶子用“片”', emoji: '🍃', level: 2 },
-    { prefix: '一', noun: '白鸭', answer: '只', options: ['只', '头', '颗', '支'], hint: '鸭子常用“只”', emoji: '🦆', level: 1 },
-    { prefix: '一', noun: '虾饺', answer: '笼', options: ['笼', '双', '把', '本'], hint: '广州早茶点心装在蒸笼里，叫一笼', emoji: '🥟', level: 2 },
-    { prefix: '一', noun: '书包', answer: '个', options: ['个', '支', '条', '朵'], hint: '一个书包', emoji: '🎒', level: 1 },
+  // ==================== 数学固定图形/方位/购物题 ====================
+  const MATH_POSITIONS = [
+    { unit: 'math_1a_u0', scene: '上', prompt: '小鸟飞在木棉树的哪一边？', ans: '上面', opts: ['上面', '下面', '左边', '里面'], hint: '抬头看高高飞着的小鸟，在“上面”', speak: '小鸟在木棉树的哪一边' },
+    { unit: 'math_1a_u0', scene: '下', prompt: '小猫睡在书桌的哪一边？', ans: '下面', opts: ['下面', '上面', '前面', '右边'], hint: '在桌子底下的就是“下面”', speak: '小猫在书桌的哪一边' },
+    { unit: 'math_1a_u0', scene: '左', prompt: '茶壶摆在蒸笼的哪一边？', ans: '左边', opts: ['左边', '右边', '上面', '下面'], hint: '伸出拿勺子的那只手认左右哦！', speak: '茶壶在蒸笼的哪一边' },
+    { unit: 'math_1a_u0', scene: '右', prompt: '蛋挞摆在蒸笼的哪一边？', ans: '右边', opts: ['右边', '左边', '上面', '下面'], hint: '写字常用的右手边是“右边”', speak: '蛋挞在蒸笼的哪一边' },
   ];
 
-  const CN_POEMS = [
-    {
-      title: '《咏鹅》',
-      line: '鹅，鹅，鹅，曲项向天 ___。',
-      answer: '歌',
-      options: ['歌', '河', '草', '波'],
-      hint: '白毛浮绿水，红掌拨清波',
-      emoji: '🦢',
-      level: 1,
-    },
-    {
-      title: '《咏鹅》',
-      line: '白毛浮绿 ___，红掌拨清波。',
-      answer: '水',
-      options: ['水', '火', '云', '风'],
-      hint: '大白鹅在水面上游泳呀',
-      emoji: '🦢',
-      level: 1,
-    },
-    {
-      title: '《画》',
-      line: '远看 ___ 有色，近听水无声。',
-      answer: '山',
-      options: ['山', '云', '天', '花'],
-      hint: '春去花还在，人来鸟不惊',
-      emoji: '🖼️',
-      level: 1,
-    },
-    {
-      title: '《画》',
-      line: '春去花还在，人来 ___ 不惊。',
-      answer: '鸟',
-      options: ['鸟', '鱼', '马', '羊'],
-      hint: '画上的小动物不怕人呢',
-      emoji: '🖼️',
-      level: 1,
-    },
-    {
-      title: '《悯农》',
-      line: '锄禾日当 ___，汗滴禾下土。',
-      answer: '午',
-      options: ['午', '早', '晚', '夜'],
-      hint: '中午太阳最大，农民伯伯真辛苦',
-      emoji: '🌾',
-      level: 2,
-    },
-    {
-      title: '《悯农》',
-      line: '谁知盘中餐，粒粒皆 ___ 苦。',
-      answer: '辛',
-      options: ['辛', '香', '甜', '小'],
-      hint: '不浪费每一粒米饭，粒粒皆辛苦',
-      emoji: '🍚',
-      level: 2,
-    },
-    {
-      title: '《静夜思》',
-      line: '床前明月 ___，疑是地上霜。',
-      answer: '光',
-      options: ['光', '花', '风', '雨'],
-      hint: '明亮的月亮照在床前',
-      emoji: '🌙',
-      level: 1,
-    },
-    {
-      title: '《静夜思》',
-      line: '举头望明月，低头思 ___ 乡。',
-      answer: '故',
-      options: ['故', '古', '家', '老'],
-      hint: '李白在想念他的故乡',
-      emoji: '🌙',
-      level: 2,
-    },
-    {
-      title: '《江南》',
-      line: '江南可采莲，莲叶何 ___ ___。',
-      answer: '田田',
-      options: ['田田', '圆圆', '红红', '大大'],
-      hint: '鱼戏莲叶间，荷叶一片连一片',
-      emoji: '🪷',
-      level: 2,
-    },
-    {
-      title: '《古朗月行》',
-      line: '小时不识月，呼作白玉 ___。',
-      answer: '盘',
-      options: ['盘', '球', '镜', '碗'],
-      hint: '圆圆的月亮像洁白的玉盘',
-      emoji: '🌕',
-      level: 2,
-    },
-    {
-      title: '《风》',
-      line: '解落三秋叶，能开 ___ 月花。',
-      answer: '二',
-      options: ['二', '三', '五', '十'],
-      hint: '过江千尺浪，入竹万竿斜',
-      emoji: '🍃',
-      level: 2,
-    },
+  const MATH_SHAPES_3D = [
+    { id: 'cube', name: '正方体', hint: '6 个面都是方方正正的正方形，像骰子' },
+    { id: 'cuboid', name: '长方体', hint: '长长方方的，像牛奶盒和文具盒' },
+    { id: 'cylinder', name: '圆柱', hint: '上下两个圆圆平平的面，像水杯和易拉罐' },
+    { id: 'sphere', name: '球', hint: '圆滚滚的往哪边都能滚，像皮球和西瓜' },
   ];
 
-  // ==================== 数学立体图形（SVG 绘制） ====================
-  const MATH_SHAPES = [
-    { id: 'cube', name: '正方体', hint: '6 个面都是方方正正的正方形，像骰子和魔方', level: 1 },
-    { id: 'cuboid', name: '长方体', hint: '像文具盒、牛奶盒和砖头，长长方方的', level: 1 },
-    { id: 'cylinder', name: '圆柱', hint: '上下两个圆圆平平的面，像水杯和易拉罐', level: 1 },
-    { id: 'sphere', name: '球', hint: '圆滚滚的，往哪个方向都会滚，像皮球和西瓜', level: 1 },
+  const MATH_SHAPES_2D = [
+    { id: 'rect', name: '长方形', hint: '四条直边，对边一样长，像课本封面' },
+    { id: 'square', name: '正方形', hint: '四条直边全都一样长，方方正正' },
+    { id: 'triangle', name: '三角形', hint: '有三条直边和三个尖尖的角' },
+    { id: 'circle', name: '圆', hint: '弯弯光滑的一圈，没有尖角' },
+    { id: 'para', name: '平行四边形', hint: '四条边斜斜的，对边平行一样长' },
   ];
 
-  // ==================== 英语（广州出版社《英语口语》一年级） ====================
-  const EN_WORDS = [
-    // 颜色
-    { en: 'red', zh: '红色', category: '颜色', color: '#E84A5F', emoji: '🍎', level: 1 },
-    { en: 'blue', zh: '蓝色', category: '颜色', color: '#2F80ED', emoji: '🐳', level: 1 },
-    { en: 'yellow', zh: '黄色', category: '颜色', color: '#F2C94C', emoji: '🍌', level: 1 },
-    { en: 'green', zh: '绿色', category: '颜色', color: '#27AE60', emoji: '🐸', level: 1 },
-    { en: 'orange', zh: '橙色', category: '颜色', color: '#F2994A', emoji: '🍊', level: 1 },
-    { en: 'pink', zh: '粉色', category: '颜色', color: '#EC6FA9', emoji: '🌸', level: 1 },
-    { en: 'purple', zh: '紫色', category: '颜色', color: '#8E63D2', emoji: '🍇', level: 2 },
-    { en: 'black', zh: '黑色', category: '颜色', color: '#333642', emoji: '🐼', level: 2 },
-    { en: 'white', zh: '白色', category: '颜色', color: '#DDE5EE', emoji: '☁️', level: 2 },
-    // 数字 1-10
-    { en: 'one', zh: '1 (一)', category: '数字', emoji: '1️⃣', level: 1 },
-    { en: 'two', zh: '2 (二)', category: '数字', emoji: '2️⃣', level: 1 },
-    { en: 'three', zh: '3 (三)', category: '数字', emoji: '3️⃣', level: 1 },
-    { en: 'four', zh: '4 (四)', category: '数字', emoji: '4️⃣', level: 1 },
-    { en: 'five', zh: '5 (五)', category: '数字', emoji: '5️⃣', level: 1 },
-    { en: 'six', zh: '6 (六)', category: '数字', emoji: '6️⃣', level: 1 },
-    { en: 'seven', zh: '7 (七)', category: '数字', emoji: '7️⃣', level: 2 },
-    { en: 'eight', zh: '8 (八)', category: '数字', emoji: '8️⃣', level: 2 },
-    { en: 'nine', zh: '9 (九)', category: '数字', emoji: '9️⃣', level: 2 },
-    { en: 'ten', zh: '10 (十)', category: '数字', emoji: '🔟', level: 1 },
-    // 动物
-    { en: 'cat', zh: '小猫', category: '动物', emoji: '🐱', level: 1 },
-    { en: 'dog', zh: '小狗', category: '动物', emoji: '🐶', level: 1 },
-    { en: 'duck', zh: '鸭子', category: '动物', emoji: '🦆', level: 1 },
-    { en: 'bird', zh: '小鸟', category: '动物', emoji: '🐦', level: 1 },
-    { en: 'fish', zh: '小鱼', category: '动物', emoji: '🐟', level: 1 },
-    { en: 'rabbit', zh: '兔子', category: '动物', emoji: '🐰', level: 1 },
-    { en: 'pig', zh: '小猪', category: '动物', emoji: '🐷', level: 1 },
-    { en: 'bear', zh: '小熊', category: '动物', emoji: '🐻', level: 2 },
-    // 水果与食物
-    { en: 'apple', zh: '苹果', category: '水果食物', emoji: '🍎', level: 1 },
-    { en: 'banana', zh: '香蕉', category: '水果食物', emoji: '🍌', level: 1 },
-    { en: 'pear', zh: '梨子', category: '水果食物', emoji: '🍐', level: 1 },
-    { en: 'milk', zh: '牛奶', category: '水果食物', emoji: '🥛', level: 1 },
-    { en: 'egg', zh: '鸡蛋', category: '水果食物', emoji: '🥚', level: 1 },
-    { en: 'cake', zh: '蛋糕', category: '水果食物', emoji: '🎂', level: 1 },
-    { en: 'rice', zh: '米饭', category: '水果食物', emoji: '🍚', level: 2 },
-    { en: 'bread', zh: '面包', category: '水果食物', emoji: '🍞', level: 2 },
-    // 文具与身体
-    { en: 'book', zh: '书本', category: '文具', emoji: '📘', level: 1 },
-    { en: 'pen', zh: '钢笔', category: '文具', emoji: '🖊️', level: 1 },
-    { en: 'pencil', zh: '铅笔', category: '文具', emoji: '✏️', level: 1 },
-    { en: 'ruler', zh: '尺子', category: '文具', emoji: '📏', level: 2 },
-    { en: 'bag', zh: '书包', category: '文具', emoji: '🎒', level: 1 },
-    { en: 'eye', zh: '眼睛', category: '身体', emoji: '👁️', level: 1 },
-    { en: 'ear', zh: '耳朵', category: '身体', emoji: '👂', level: 1 },
-    { en: 'nose', zh: '鼻子', category: '身体', emoji: '👃', level: 1 },
-    { en: 'mouth', zh: '嘴巴', category: '身体', emoji: '👄', level: 2 },
-    { en: 'hand', zh: '手', category: '身体', emoji: '✋', level: 1 },
-    // 家庭
-    { en: 'dad', zh: '爸爸', category: '家庭', emoji: '👨', level: 1 },
-    { en: 'mum', zh: '妈妈', category: '家庭', emoji: '👩', level: 1 },
-    { en: 'brother', zh: '哥哥/弟弟', category: '家庭', emoji: '👦', level: 2 },
-    { en: 'sister', zh: '姐姐/妹妹', category: '家庭', emoji: '👧', level: 2 },
+  const MATH_SHOP_ITEMS = [
+    { name: '虾饺', emoji: '🥟', price: 6 },
+    { name: '蛋挞', emoji: '🥧', price: 4 },
+    { name: '烧卖', emoji: '🥠', price: 5 },
+    { name: '奶黄包', emoji: '🥯', price: 3 },
+    { name: '双皮奶', emoji: '🍮', price: 8 },
+    { name: '肠粉', emoji: '🌯', price: 7 },
+    { name: '红豆糕', emoji: '🍰', price: 2 },
+    { name: '柠檬茶', emoji: '🧋', price: 9 },
   ];
 
-  const EN_PHRASES = [
-    {
-      en: 'Good morning!',
-      zh: '早上好！',
-      situation: '早上走进校门，见到老师应该说？',
-      answer: 'Good morning!',
-      options: ['Good morning!', 'Good night!', 'Goodbye!', 'Thank you!'],
-      emoji: '🌅',
-      hint: '早上见面打招呼用 Good morning',
-      level: 1,
+  // ==================== 英语题库（严格对齐广州出版社《英语口语》Unit） ====================
+  const EN_UNIT_DATA = {
+    en_1a_u1: {
+      words: [
+        { en: 'hello', zh: '你好', emoji: '👋' },
+        { en: 'hi', zh: '嗨', emoji: '😊' },
+        { en: 'goodbye', zh: '再见', emoji: '🙋' },
+        { en: 'teacher', zh: '老师', emoji: '🧑‍🏫' },
+        { en: 'name', zh: '名字', emoji: '🪪' },
+      ],
+      phrases: [
+        { sit: '早上走进校门见到老师，应该说？', en: 'Good morning!', ans: 'Good morning!', opts: ['Good morning!', 'Good night!', 'Goodbye!', 'Thank you!'], emoji: '🌅', hint: '早上问好用 Good morning!' },
+        { sit: '你想告诉新朋友“我叫安迪”，可以说？', en: "Hello, I'm Andy.", ans: "Hello, I'm Andy.", opts: ["Hello, I'm Andy.", 'Good night!', 'I like green.', 'I can jump.'], emoji: '👋', hint: '自我介绍：Hello, I am...' },
+        { sit: '放学回家跟同学挥手告别，应该说？', en: 'Goodbye!', ans: 'Goodbye!', opts: ['Goodbye!', 'Good morning!', 'Hello!', 'Sorry!'], emoji: '🎒', hint: '告别说 Goodbye / Bye-bye' },
+      ],
     },
-    {
-      en: 'Thank you!',
-      zh: '谢谢你！',
-      situation: '同学借给你一块橡皮，你应该说？',
-      answer: 'Thank you!',
-      options: ['Thank you!', 'Hello!', 'Goodbye!', 'I am sorry.'],
-      emoji: '🙏',
-      hint: '表达感谢说 Thank you!',
-      level: 1,
+    en_1a_u2: {
+      words: [
+        { en: 'bag', zh: '书包', emoji: '🎒' },
+        { en: 'book', zh: '书本', emoji: '📘' },
+        { en: 'pen', zh: '钢笔', emoji: '🖊️' },
+        { en: 'pencil', zh: '铅笔', emoji: '✏️' },
+        { en: 'ruler', zh: '尺子', emoji: '📏' },
+        { en: 'eraser', zh: '橡皮', emoji: '🧽' },
+      ],
+      phrases: [
+        { sit: '同学借给你一块橡皮，你要礼貌地说？', en: 'Thank you!', ans: 'Thank you!', opts: ['Thank you!', 'Goodbye!', 'Hello!', "I'm sorry."], emoji: '🙏', hint: '表达感谢说 Thank you!' },
+        { sit: '你想说“我有一个新书包”，怎么表达？', en: 'I have a new bag.', ans: 'I have a new bag.', opts: ['I have a new bag.', 'I want a pet.', 'I can run.', 'It is green.'], emoji: '🎒', hint: '“我有……”用 I have...' },
+      ],
     },
-    {
-      en: 'Goodbye!',
-      zh: '再见！',
-      situation: '放学了，挥挥手跟朋友说？',
-      answer: 'Goodbye!',
-      options: ['Goodbye!', 'Good morning!', 'Hi!', 'Sit down!'],
-      emoji: '👋',
-      hint: '说再见用 Goodbye / Bye-bye',
-      level: 1,
+    en_1a_u3: {
+      words: [
+        { en: 'one', zh: '1 (一)', emoji: '1️⃣' },
+        { en: 'two', zh: '2 (二)', emoji: '2️⃣' },
+        { en: 'three', zh: '3 (三)', emoji: '3️⃣' },
+        { en: 'four', zh: '4 (四)', emoji: '4️⃣' },
+        { en: 'five', zh: '5 (五)', emoji: '5️⃣' },
+        { en: 'six', zh: '6 (六)', emoji: '6️⃣' },
+        { en: 'seven', zh: '7 (七)', emoji: '7️⃣' },
+        { en: 'eight', zh: '8 (八)', emoji: '8️⃣' },
+        { en: 'nine', zh: '9 (九)', emoji: '9️⃣' },
+        { en: 'ten', zh: '10 (十)', emoji: '🔟' },
+      ],
+      phrases: [],
     },
-    {
-      en: 'Nice to meet you.',
-      zh: '很高兴认识你。',
-      situation: '认识新同学时，可以礼貌地说？',
-      answer: 'Nice to meet you.',
-      options: ['Nice to meet you.', 'Good night.', 'Stand up.', 'Thank you.'],
-      emoji: '🤝',
-      hint: '初次见面常用 Nice to meet you.',
-      level: 2,
+    en_1a_u4: {
+      words: [
+        { en: 'red', zh: '红色', emoji: '🍎', color: '#E84A5F' },
+        { en: 'blue', zh: '蓝色', emoji: '🐳', color: '#2F80ED' },
+        { en: 'yellow', zh: '黄色', emoji: '🍌', color: '#F2C94C' },
+        { en: 'green', zh: '绿色', emoji: '🐸', color: '#27AE60' },
+        { en: 'orange', zh: '橙色', emoji: '🍊', color: '#F2994A' },
+        { en: 'pink', zh: '粉色', emoji: '🌸', color: '#EC6FA9' },
+        { en: 'purple', zh: '紫色', emoji: '🍇', color: '#8E63D2' },
+        { en: 'black', zh: '黑色', emoji: '🐼', color: '#333642' },
+        { en: 'white', zh: '白色', emoji: '☁️', color: '#DDE5EE' },
+      ],
+      phrases: [
+        { sit: '表达“我喜欢绿色”用哪一句？', en: 'I like green.', ans: 'I like green.', opts: ['I like green.', 'I can jump.', 'I have a bag.', 'Good night!'], emoji: '💚', hint: '“我喜欢……”用 I like...' },
+      ],
     },
-    {
-      en: "I'm sorry.",
-      zh: '对不起。',
-      situation: '不小心撞到了小朋友，应该说？',
-      answer: "I'm sorry.",
-      options: ["I'm sorry.", 'Thank you!', 'Hello!', 'Good afternoon!'],
-      emoji: '🙇',
-      hint: '道歉时说 I am sorry.',
-      level: 2,
+    en_1a_u5: {
+      words: [
+        { en: 'scooter', zh: '滑板车', emoji: '🛴' },
+        { en: 'ball', zh: '球', emoji: '⚽' },
+        { en: 'car', zh: '小汽车', emoji: '🚗' },
+        { en: 'doll', zh: '洋娃娃', emoji: '🪆' },
+        { en: 'kite', zh: '风筝', emoji: '🪁' },
+        { en: 'bike', zh: '自行车', emoji: '🚲' },
+      ],
+      phrases: [
+        { sit: '给朋友展示“这是我的滑板车”怎么说？', en: "Here's my scooter.", ans: "Here's my scooter.", opts: ["Here's my scooter.", 'I want a pet.', 'Good morning!', 'Count to ten.'], emoji: '🛴', hint: '“这是我的……”用 Here is my...' },
+      ],
     },
-    {
-      en: 'Good night!',
-      zh: '晚安！',
-      situation: '晚上准备上床睡觉，对爸爸妈妈说？',
-      answer: 'Good night!',
-      options: ['Good night!', 'Good morning!', 'Hello!', 'How are you?'],
-      emoji: '🌙',
-      hint: '睡前道晚安用 Good night!',
-      level: 1,
+    en_1a_u6: {
+      words: [
+        { en: 'jump', zh: '跳', emoji: '🤸' },
+        { en: 'run', zh: '跑', emoji: '🏃' },
+        { en: 'swim', zh: '游泳', emoji: '🏊' },
+        { en: 'fly', zh: '飞', emoji: '🕊️' },
+        { en: 'sing', zh: '唱歌', emoji: '🎤' },
+        { en: 'dance', zh: '跳舞', emoji: '💃' },
+      ],
+      phrases: [
+        { sit: '自豪地说“我会跳！”，用哪句？', en: 'I can jump!', ans: 'I can jump!', opts: ['I can jump!', 'I like red.', 'Goodbye!', 'Thank you!'], emoji: '🦘', hint: '“我会……”用 I can...' },
+      ],
     },
-  ];
+    en_1b_u3: {
+      words: [
+        { en: 'room', zh: '房间', emoji: '🏠' },
+        { en: 'bed', zh: '床', emoji: '🛏️' },
+        { en: 'desk', zh: '书桌', emoji: '🪑' },
+        { en: 'chair', zh: '椅子', emoji: '💺' },
+        { en: 'door', zh: '门', emoji: '🚪' },
+        { en: 'floor', zh: '地板', emoji: '🪵' },
+      ],
+      prepositions: [
+        { prep: 'in', zh: '在……里面', prompt: 'Look! The cat is ___ the box.', scene: 'in', hint: 'in 表示在箱子里面' },
+        { prep: 'on', zh: '在……上面', prompt: 'Look! The book is ___ the desk.', scene: 'on', hint: 'on 表示紧挨着放在上面' },
+        { prep: 'under', zh: '在……下面', prompt: 'Look! The ball is ___ the desk.', scene: 'under', hint: 'under 表示在桌子下面' },
+        { prep: 'behind', zh: '在……后面', prompt: 'Look! The bag is ___ the chair.', scene: 'behind', hint: 'behind 表示躲在后面' },
+      ],
+      phrases: [],
+    },
+    en_1b_u4: {
+      words: [
+        { en: 'frog', zh: '青蛙', emoji: '🐸' },
+        { en: 'duck', zh: '鸭子', emoji: '🦆' },
+        { en: 'turtle', zh: '乌龟', emoji: '🐢' },
+        { en: 'mouse', zh: '小老鼠', emoji: '🐭' },
+        { en: 'spider', zh: '蜘蛛', emoji: '🕷️' },
+        { en: 'big', zh: '大的', emoji: '🐘' },
+        { en: 'small', zh: '小的', emoji: '🐜' },
+        { en: 'fast', zh: '快的', emoji: '🐇' },
+        { en: 'slow', zh: '慢的', emoji: '🐌' },
+      ],
+      phrases: [
+        { sit: '“我看到一只大猫”，用哪句？', en: 'I see a big cat.', ans: 'I see a big cat.', opts: ['I see a big cat.', 'I want milk.', 'Goodbye!', 'Put it on the bed.'], emoji: '🐱', hint: '“我看到……”用 I see...' },
+      ],
+    },
+    en_1b_u5: {
+      words: [
+        { en: 'pet', zh: '宠物', emoji: '🐾' },
+        { en: 'cat', zh: '小猫', emoji: '🐱' },
+        { en: 'dog', zh: '小狗', emoji: '🐶' },
+        { en: 'bird', zh: '小鸟', emoji: '🐦' },
+        { en: 'fish', zh: '小鱼', emoji: '🐟' },
+        { en: 'rabbit', zh: '兔子', emoji: '🐰' },
+      ],
+      phrases: [
+        { sit: '对妈妈说“我想要一只宠物”，用哪句？', en: 'I want a pet.', ans: 'I want a pet.', opts: ['I want a pet.', 'I can fly.', 'Good night!', "Here's my pen."], emoji: '🐶', hint: '“我想要……”用 I want...' },
+      ],
+    },
+    en_1b_u6: {
+      words: [
+        { en: 'ice-cream', zh: '冰淇淋', emoji: '🍦' },
+        { en: 'milk', zh: '牛奶', emoji: '🥛' },
+        { en: 'noodles', zh: '面条', emoji: '🍜' },
+        { en: 'hamburger', zh: '汉堡', emoji: '🍔' },
+        { en: 'apple', zh: '苹果', emoji: '🍎' },
+        { en: 'banana', zh: '香蕉', emoji: '🍌' },
+        { en: 'cake', zh: '蛋糕', emoji: '🎂' },
+        { en: 'juice', zh: '果汁', emoji: '🧃' },
+      ],
+      phrases: [
+        { sit: '去点心店想说“我想要一个冰淇淋！”，用哪句？', en: 'I want an ice-cream!', ans: 'I want an ice-cream!', opts: ['I want an ice-cream!', 'I see a turtle.', 'Under the desk.', 'Goodbye!'], emoji: '🍦', hint: 'ice-cream 元音开头，前面用 an' },
+      ],
+    },
+  };
 
   const DIMSUM_REWARDS = [
     { name: '晶莹虾饺', emoji: '🥟' },
@@ -1281,19 +1567,19 @@ html, body {
     '哇，真系叻！',
     '太棒了，继续冲！',
     '小状元就是你！',
-    '真聪明，拿一笼点心！',
+    '真聪明，端一笼点心！',
     '漂亮！全对连击！',
   ];
 
   const DATA = {
     BALANCE,
-    CN_PINYIN,
-    CN_ANTONYMS,
-    CN_CLASSIFIERS,
-    CN_POEMS,
-    MATH_SHAPES,
-    EN_WORDS,
-    EN_PHRASES,
+    UNITS,
+    CN_BANK,
+    MATH_POSITIONS,
+    MATH_SHAPES_3D,
+    MATH_SHAPES_2D,
+    MATH_SHOP_ITEMS,
+    EN_UNIT_DATA,
     DIMSUM_REWARDS,
     PRAISE_WORDS,
   };
@@ -1308,12 +1594,12 @@ html, body {
 </script>
   <script>
 /**
- * 《羊城小状元：早茶闯关记》纯确定性游戏引擎
- * 遵循 Game-Anything 原则：
- * - 规则与视图完全解耦，零 DOM 依赖，可由 Node.js 直接单测通关
- * - 支持固定种子 PRNG（mulberry32），便于复现与自动评测
- * - 完整生命周期：ready -> playing <-> paused -> settled
- * - 温柔复习队列：答错不扣星，过 retryDelayQuestions 题后再出现一次巩固
+ * 《羊城小状元：早茶闯关记》v2 纯确定性游戏引擎
+ * 支持：
+ * - 按学期（1A 上册 / 1B 下册 / all 全部）
+ * - 按科目（mix 全科 / cn / math / en）
+ * - 按教材具体单元（unitId，例如 cn_1b_u1 / math_1b_u6 / en_1b_u3）
+ * - 每单元星级掌握度（0~3 ⭐）自动记录
  */
 (function (root) {
   'use strict';
@@ -1348,9 +1634,7 @@ html, body {
     const shuffled = shuffle(pool.filter((x) => String(x) !== String(answer)), rng);
     for (const item of shuffled) {
       if (set.length >= count) break;
-      if (!set.some((x) => String(x) === String(item))) {
-        set.push(item);
-      }
+      if (!set.some((x) => String(x) === String(item))) set.push(item);
     }
     return shuffle(set, rng);
   }
@@ -1366,10 +1650,12 @@ html, body {
         math: { answered: 0, correct: 0 },
         en: { answered: 0, correct: 0 },
       },
+      unitStats: {}, // { [unitId]: { runs, bestAccuracy, stars } }
       badges: [],
       history: [],
       weakSpots: [],
       today: { date: '', answered: 0, correct: 0 },
+      semester: '1A',
       difficulty: 'normal',
       soundOn: true,
       speechOn: true,
@@ -1378,19 +1664,20 @@ html, body {
 
   function getTodayKey(nowMs) {
     const d = new Date(nowMs);
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
   function clone(obj) {
     return JSON.parse(JSON.stringify(obj));
   }
 
+  function unitById(data, unitId) {
+    return data.UNITS.find((u) => u.id === unitId) || null;
+  }
+
   function createGameEngine(data, options) {
-    if (!data || !data.BALANCE) {
-      throw new Error('createGameEngine requires GZ_GRADE1_DATA');
+    if (!data || !data.BALANCE || !Array.isArray(data.UNITS)) {
+      throw new Error('createGameEngine requires v2 GZ_GRADE1_DATA');
     }
     const opts = options || {};
     const nowFn = typeof opts.now === 'function' ? opts.now : () => Date.now();
@@ -1399,13 +1686,13 @@ html, body {
     let seq = 0;
 
     let progress = Object.assign(createDefaultProgress(), opts.progress ? clone(opts.progress) : {});
-    if (!progress.bySubject) {
-      progress.bySubject = createDefaultProgress().bySubject;
-    }
+    if (!progress.bySubject) progress.bySubject = createDefaultProgress().bySubject;
+    if (!progress.unitStats) progress.unitStats = {};
     if (!Array.isArray(progress.badges)) progress.badges = [];
     if (!Array.isArray(progress.history)) progress.history = [];
     if (!Array.isArray(progress.weakSpots)) progress.weakSpots = [];
     if (!progress.today) progress.today = { date: '', answered: 0, correct: 0 };
+    if (!['1A', '1B', 'all'].includes(progress.semester)) progress.semester = '1A';
 
     let phase = 'ready'; // ready | playing | paused | settled
     let activeRun = null;
@@ -1415,424 +1702,634 @@ html, body {
       return `${prefix}_${seed}_${seq}`;
     }
 
-    function maxLevelFor(difficulty) {
-      return difficulty === 'easy' ? 1 : 2;
+    // ==================== 语文按单元出题 ====================
+    function makeCnForUnit(unitId, usedKeys) {
+      const unitMeta = unitById(data, unitId);
+      const bank = data.CN_BANK.filter((x) => x.unit === unitId);
+      const fresh = bank.filter((x) => !usedKeys.has(`cn_${x.unit}_${x.prompt}_${x.big}`));
+      const item = pick(fresh.length ? fresh : bank, rng);
+      usedKeys.add(`cn_${item.unit}_${item.prompt}_${item.big}`);
+      const isPoem = item.big && item.big.length >= 7;
+      return {
+        id: nextId('cn'),
+        key: `cn_${item.unit}_${item.tag}`,
+        subject: 'cn',
+        unitId,
+        unitCode: unitMeta ? unitMeta.code : '',
+        kind: 'cn_unit',
+        tag: `${unitMeta ? unitMeta.code + ' · ' : ''}${item.tag}`,
+        prompt: item.prompt,
+        bigDisplay: item.big,
+        isPoem,
+        emoji: item.emoji,
+        speakText: item.speak || item.prompt,
+        speakLang: 'zh-CN',
+        hint: item.hint,
+        options: shuffle(item.opts, rng).map((o) => ({ value: o, label: o })),
+        answer: item.ans,
+        topicLabel: `语文·${item.tag}`,
+      };
     }
 
-    // ==================== 题目生成器 ====================
-    function makeCnQuestion(difficulty, usedKeys) {
-      const maxLv = maxLevelFor(difficulty);
-      const types = ['pinyin', 'antonym', 'classifier', 'poem'];
-      const preferred = shuffle(types, rng);
+    // ==================== 数学按单元出题 ====================
+    function makeMathForUnit(unitId, usedKeys) {
+      const unitMeta = unitById(data, unitId);
+      const tagPrefix = unitMeta ? `${unitMeta.code} · ` : '';
 
-      for (const kind of preferred) {
-        if (kind === 'pinyin') {
-          const pool = data.CN_PINYIN.filter((x) => x.level <= maxLv && !usedKeys.has(`cn_py_${x.char}`));
-          if (!pool.length) continue;
-          const item = pick(pool, rng);
-          usedKeys.add(`cn_py_${item.char}`);
-          return {
-            id: nextId('cn_py'),
-            key: `cn_py_${item.char}`,
-            subject: 'cn',
-            kind: 'pinyin',
-            tag: '拼音声调',
-            prompt: `「${item.char}」的正确拼音是？`,
-            bigDisplay: item.char,
-            emoji: item.emoji,
-            speakText: item.char,
-            speakLang: 'zh-CN',
-            hint: item.hint,
-            options: shuffle(item.options, rng).map((o) => ({ value: o, label: o })),
-            answer: item.pinyin,
-            topicLabel: `语文·拼音「${item.char}」`,
-          };
-        }
-        if (kind === 'antonym') {
-          const pool = data.CN_ANTONYMS.filter((x) => x.level <= maxLv && !usedKeys.has(`cn_ant_${x.word}`));
-          if (!pool.length) continue;
-          const item = pick(pool, rng);
-          usedKeys.add(`cn_ant_${item.word}`);
-          return {
-            id: nextId('cn_ant'),
-            key: `cn_ant_${item.word}`,
-            subject: 'cn',
-            kind: 'antonym',
-            tag: '反义词对对碰',
-            prompt: `「${item.word}」的反义词是谁？`,
-            bigDisplay: `${item.word} ↔ ?`,
-            emoji: item.emoji,
-            speakText: `${item.word}的反义词是什么`,
-            speakLang: 'zh-CN',
-            hint: item.hint,
-            options: shuffle(item.options, rng).map((o) => ({ value: o, label: o })),
-            answer: item.answer,
-            topicLabel: `语文·反义词「${item.word}-${item.answer}」`,
-          };
-        }
-        if (kind === 'classifier') {
-          const pool = data.CN_CLASSIFIERS.filter((x) => x.level <= maxLv && !usedKeys.has(`cn_cls_${x.noun}`));
-          if (!pool.length) continue;
-          const item = pick(pool, rng);
-          usedKeys.add(`cn_cls_${item.noun}`);
-          return {
-            id: nextId('cn_cls'),
-            key: `cn_cls_${item.noun}`,
-            subject: 'cn',
-            kind: 'classifier',
-            tag: '量词好搭档',
-            prompt: `选对量词端上桌：`,
-            bigDisplay: `${item.prefix}（  ）${item.noun}`,
-            emoji: item.emoji,
-            speakText: `${item.prefix}什么${item.noun}`,
-            speakLang: 'zh-CN',
-            hint: item.hint,
-            options: shuffle(item.options, rng).map((o) => ({ value: o, label: o })),
-            answer: item.answer,
-            topicLabel: `语文·量词「一${item.answer}${item.noun}」`,
-          };
-        }
-        if (kind === 'poem') {
-          const pool = data.CN_POEMS.filter((x) => x.level <= maxLv && !usedKeys.has(`cn_poem_${x.line}`));
-          if (!pool.length) continue;
-          const item = pick(pool, rng);
-          usedKeys.add(`cn_poem_${item.line}`);
-          return {
-            id: nextId('cn_poem'),
-            key: `cn_poem_${item.line}`,
-            subject: 'cn',
-            kind: 'poem',
-            tag: `古诗接龙 ${item.title}`,
-            prompt: '补全诗句空白处：',
-            bigDisplay: item.line,
-            emoji: item.emoji,
-            speakText: `${item.title}，${item.line.replace(/___/g, '什么')}`,
-            speakLang: 'zh-CN',
-            hint: item.hint,
-            options: shuffle(item.options, rng).map((o) => ({ value: o, label: o })),
-            answer: item.answer,
-            topicLabel: `语文·古诗${item.title}`,
-          };
-        }
-      }
-      // fallback if pool exhausted
-      usedKeys.clear();
-      return makeCnQuestion(difficulty, usedKeys);
-    }
-
-    function makeMathQuestion(difficulty, usedKeys) {
-      const types =
-        difficulty === 'easy'
-          ? ['add10', 'sub10', 'compare', 'shape']
-          : difficulty === 'normal'
-          ? ['make10', 'sub20', 'compare', 'clock', 'shape']
-          : ['make10', 'sub20', 'compare', 'clock', 'shape', 'missing'];
-
-      const kind = pick(types, rng);
-
-      if (kind === 'add10') {
-        const a = 1 + Math.floor(rng() * 8);
-        const b = 1 + Math.floor(rng() * (10 - a));
-        const ans = a + b;
-        const pool = [ans - 2, ans - 1, ans + 1, ans + 2, ans + 3].filter((n) => n >= 0 && n <= 12);
+      if (unitId === 'math_1a_u0') {
+        const fresh = data.MATH_POSITIONS.filter((x) => !usedKeys.has(`m_pos_${x.scene}`));
+        const item = pick(fresh.length ? fresh : data.MATH_POSITIONS, rng);
+        usedKeys.add(`m_pos_${item.scene}`);
         return {
-          id: nextId('m_add10'),
-          key: `m_add_${a}_${b}`,
+          id: nextId('m_pos'),
           subject: 'math',
-          kind: 'add10',
-          tag: '点心数一数',
-          prompt: `盘子里合起来有几个点心？`,
-          bigDisplay: `${a} + ${b} = ?`,
-          visual: { type: 'tenframe', a, b, op: '+', target: 10 },
-          speakText: `${a} 加 ${b} 等于几？`,
+          unitId,
+          unitCode: unitMeta.code,
+          kind: 'position',
+          tag: `${tagPrefix}找一找方位`,
+          prompt: item.prompt,
+          bigDisplay: '',
+          visual: { type: 'position', scene: item.scene },
+          speakText: item.speak,
           speakLang: 'zh-CN',
-          hint: `先数左边 ${a} 个，再接着往后数 ${b} 个！`,
-          options: uniqueChoices(ans, pool, 4, rng).map((n) => ({ value: String(n), label: String(n) })),
-          answer: String(ans),
-          topicLabel: `数学·10以内加法`,
+          hint: item.hint,
+          options: shuffle(item.opts, rng).map((o) => ({ value: o, label: o })),
+          answer: item.ans,
+          topicLabel: '数学·上下左右方位',
         };
       }
 
-      if (kind === 'sub10') {
-        const a = 4 + Math.floor(rng() * 7); // 4..10
+      if (unitId === 'math_1a_u1') {
+        const r = rng();
+        if (r < 0.35) {
+          const total = 2 + Math.floor(rng() * 4); // 2..5
+          const left = 1 + Math.floor(rng() * (total - 1));
+          const ans = total - left;
+          const pool = [0, 1, 2, 3, 4, 5];
+          return {
+            id: nextId('m_bond5'),
+            subject: 'math',
+            unitId,
+            unitCode: unitMeta.code,
+            kind: 'bond5',
+            tag: `${tagPrefix}分与合`,
+            prompt: `${total} 可以分成 ${left} 和几？`,
+            bigDisplay: `${total} = ${left} + □`,
+            visual: { type: 'takeaway', a: total, b: left },
+            speakText: `${total} 可以分成 ${left} 和几？`,
+            speakLang: 'zh-CN',
+            hint: `划掉 ${left} 个，看还剩下几个就是答案！`,
+            options: uniqueChoices(ans, pool, 4, rng).map((n) => ({ value: String(n), label: String(n) })),
+            answer: String(ans),
+            topicLabel: '数学·5以内分与合',
+          };
+        }
+        if (r < 0.7) {
+          const a = 1 + Math.floor(rng() * 4);
+          const b = 1 + Math.floor(rng() * (5 - a));
+          const ans = a + b;
+          return {
+            id: nextId('m_add5'),
+            subject: 'math',
+            unitId,
+            unitCode: unitMeta.code,
+            kind: 'add5',
+            tag: `${tagPrefix}5以内加法`,
+            prompt: `盘子里合起来有几个点心？`,
+            bigDisplay: `${a} + ${b} = ?`,
+            visual: { type: 'tenframe', a, b, target: 5 },
+            speakText: `${a} 加 ${b} 等于几？`,
+            speakLang: 'zh-CN',
+            hint: `左边 ${a} 个，右边 ${b} 个，合起来数一数`,
+            options: uniqueChoices(ans, [0, 1, 2, 3, 4, 5], 4, rng).map((n) => ({ value: String(n), label: String(n) })),
+            answer: String(ans),
+            topicLabel: '数学·5以内加法',
+          };
+        }
+        const a = 2 + Math.floor(rng() * 4); // 2..5
+        const b = 1 + Math.floor(rng() * a);
+        const ans = a - b;
+        return {
+          id: nextId('m_sub5'),
+          subject: 'math',
+          unitId,
+          unitCode: unitMeta.code,
+          kind: 'sub5',
+          tag: `${tagPrefix}5以内减法`,
+          prompt: `吃掉 ${b} 个，还剩几个？`,
+          bigDisplay: `${a} - ${b} = ?`,
+          visual: { type: 'takeaway', a, b },
+          speakText: `${a} 减 ${b} 等于几？`,
+          speakLang: 'zh-CN',
+          hint: `数一数还亮着的点心有几个`,
+          options: uniqueChoices(ans, [0, 1, 2, 3, 4, 5], 4, rng).map((n) => ({ value: String(n), label: String(n) })),
+          answer: String(ans),
+          topicLabel: '数学·5以内减法',
+        };
+      }
+
+      if (unitId === 'math_1a_u2') {
+        const r = rng();
+        if (r < 0.25) {
+          const left = 1 + Math.floor(rng() * 10);
+          let right = rng() < 0.25 ? left : 1 + Math.floor(rng() * 10);
+          const ans = left > right ? '>' : left < right ? '<' : '=';
+          return {
+            id: nextId('m_cmp10'),
+            subject: 'math',
+            unitId,
+            unitCode: unitMeta.code,
+            kind: 'compare',
+            tag: `${tagPrefix}鳄鱼比大小`,
+            prompt: '鳄鱼大嘴朝向更大的一边：',
+            bigDisplay: `${left} ○ ${right}`,
+            visual: { type: 'compare', left, right },
+            speakText: `${left} 和 ${right} 比大小`,
+            speakLang: 'zh-CN',
+            hint: '大口朝大数，尖尖朝小数，一样大填等于号',
+            options: [
+              { value: '>', label: '> 大于' },
+              { value: '<', label: '< 小于' },
+              { value: '=', label: '= 等于' },
+            ],
+            answer: ans,
+            topicLabel: '数学·10以内比大小',
+          };
+        }
+        if (r < 0.65) {
+          const a = 1 + Math.floor(rng() * 8);
+          const b = 1 + Math.floor(rng() * (10 - a));
+          const ans = a + b;
+          return {
+            id: nextId('m_add10'),
+            subject: 'math',
+            unitId,
+            unitCode: unitMeta.code,
+            kind: 'add10',
+            tag: `${tagPrefix}10以内加法`,
+            prompt: '十格点心盘里一共有几个？',
+            bigDisplay: `${a} + ${b} = ?`,
+            visual: { type: 'tenframe', a, b, target: 10 },
+            speakText: `${a} 加 ${b} 等于几？`,
+            speakLang: 'zh-CN',
+            hint: `先看 ${a}，再接着数 ${b} 个！`,
+            options: uniqueChoices(ans, [ans - 2, ans - 1, ans + 1, ans + 2, 10].filter((n) => n >= 0 && n <= 12), 4, rng).map((n) => ({ value: String(n), label: String(n) })),
+            answer: String(ans),
+            topicLabel: '数学·6~10加减法',
+          };
+        }
+        const a = 6 + Math.floor(rng() * 5); // 6..10
         const b = 1 + Math.floor(rng() * (a - 1));
         const ans = a - b;
-        const pool = [ans - 2, ans - 1, ans + 1, ans + 2, ans + 3].filter((n) => n >= 0 && n <= 12);
         return {
           id: nextId('m_sub10'),
-          key: `m_sub_${a}_${b}`,
           subject: 'math',
+          unitId,
+          unitCode: unitMeta.code,
           kind: 'sub10',
-          tag: '吃掉小点心',
+          tag: `${tagPrefix}10以内减法`,
           prompt: `原来 ${a} 个，吃掉 ${b} 个，还剩几个？`,
           bigDisplay: `${a} - ${b} = ?`,
           visual: { type: 'takeaway', a, b },
           speakText: `${a} 减 ${b} 等于几？`,
           speakLang: 'zh-CN',
-          hint: `划掉 ${b} 个，数一数还亮着几个`,
-          options: uniqueChoices(ans, pool, 4, rng).map((n) => ({ value: String(n), label: String(n) })),
+          hint: `数一数没划掉的还剩几个`,
+          options: uniqueChoices(ans, [ans - 2, ans - 1, ans + 1, ans + 2, ans + 3].filter((n) => n >= 0 && n <= 10), 4, rng).map((n) => ({ value: String(n), label: String(n) })),
           answer: String(ans),
-          topicLabel: `数学·10以内减法`,
+          topicLabel: '数学·6~10加减法',
         };
       }
 
-      if (kind === 'make10') {
+      if (unitId === 'math_1a_u3') {
+        const s = pick(data.MATH_SHAPES_3D, rng);
+        return {
+          id: nextId('m_s3d'),
+          subject: 'math',
+          unitId,
+          unitCode: unitMeta.code,
+          kind: 'shape3d',
+          tag: `${tagPrefix}立体图形`,
+          prompt: '这个立体图形叫什么名字？',
+          bigDisplay: '',
+          visual: { type: 'shape3d', shapeId: s.id },
+          speakText: '这个立体图形叫什么名字？',
+          speakLang: 'zh-CN',
+          hint: s.hint,
+          options: shuffle(data.MATH_SHAPES_3D, rng).map((x) => ({ value: x.name, label: x.name })),
+          answer: s.name,
+          topicLabel: '数学·认识立体图形',
+        };
+      }
+
+      if (unitId === 'math_1a_u4') {
+        const num = 11 + Math.floor(rng() * 10); // 11..20
+        const tens = Math.floor(num / 10);
+        const ones = num % 10;
+        const pool = [num - 2, num - 1, num + 1, num + 2, ones * 10 + tens].filter((n) => n >= 10 && n <= 20);
+        return {
+          id: nextId('m_pv20'),
+          subject: 'math',
+          unitId,
+          unitCode: unitMeta.code,
+          kind: 'placevalue',
+          tag: `${tagPrefix}十位与个位`,
+          prompt: `数位小计数器表示的数字是？`,
+          bigDisplay: `${tens} 个十 + ${ones} 个一`,
+          visual: { type: 'placevalue', tens, ones },
+          speakText: `${tens} 个十和 ${ones} 个一合起来是多少？`,
+          speakLang: 'zh-CN',
+          hint: `十位上是 ${tens}，个位上是 ${ones}，合起来就是 ${num}`,
+          options: uniqueChoices(num, pool, 4, rng).map((n) => ({ value: String(n), label: String(n) })),
+          answer: String(num),
+          topicLabel: '数学·11~20数位认识',
+        };
+      }
+
+      if (unitId === 'math_1a_u5') {
         const a = 6 + Math.floor(rng() * 4); // 6..9
         const need = 10 - a;
-        const b = need + 1 + Math.floor(rng() * (Math.min(9, 10) - need)); // a+b in 11..18
+        const b = need + 1 + Math.floor(rng() * (9 - need));
         const ans = a + b;
         const rest = b - need;
-        const pool = [ans - 2, ans - 1, ans + 1, ans + 2, 10, a + b - 3].filter((n) => n >= 10 && n <= 20);
         return {
           id: nextId('m_make10'),
-          key: `m_m10_${a}_${b}`,
           subject: 'math',
+          unitId,
+          unitCode: unitMeta.code,
           kind: 'make10',
-          tag: '黄金凑十笼',
-          prompt: `点右边点心把蒸笼凑满 10，算一算：`,
+          tag: `${tagPrefix}黄金凑十笼`,
+          prompt: '点右边🍓把蒸笼凑满 10，再选得数：',
           bigDisplay: `${a} + ${b} = ?`,
           visual: { type: 'make10', a, b, need, rest },
-          speakText: `${a} 加 ${b} 等于几？先把 ${a} 凑成 10！`,
+          speakText: `${a} 加 ${b} 等于几？先把 ${a} 凑成 10`,
           speakLang: 'zh-CN',
-          hint: `${a} 再拿 ${need} 个凑成 10，右边还剩 ${rest} 个，10 + ${rest} = ${ans}！`,
-          options: uniqueChoices(ans, pool, 4, rng).map((n) => ({ value: String(n), label: String(n) })),
+          hint: `${a} 凑 ${need} 成 10，右边剩 ${rest}，10 + ${rest} = ${ans}`,
+          options: uniqueChoices(ans, [ans - 2, ans - 1, ans + 1, ans + 2, 10].filter((n) => n >= 10 && n <= 20), 4, rng).map((n) => ({ value: String(n), label: String(n) })),
           answer: String(ans),
-          topicLabel: `数学·20以内凑十法`,
+          topicLabel: '数学·20以内凑十法',
         };
       }
 
-      if (kind === 'sub20') {
+      if (unitId === 'math_1b_u1') {
+        const s = pick(data.MATH_SHAPES_2D, rng);
+        return {
+          id: nextId('m_s2d'),
+          subject: 'math',
+          unitId,
+          unitCode: unitMeta.code,
+          kind: 'shape2d',
+          tag: `${tagPrefix}平面图形`,
+          prompt: '这个平面图形叫什么名字？',
+          bigDisplay: '',
+          visual: { type: 'shape2d', shapeId: s.id },
+          speakText: '这个平面图形叫什么名字？',
+          speakLang: 'zh-CN',
+          hint: s.hint,
+          options: shuffle(data.MATH_SHAPES_2D, rng).slice(0, 4).some((x) => x.id === s.id)
+            ? shuffle(data.MATH_SHAPES_2D, rng).slice(0, 4).map((x) => ({ value: x.name, label: x.name }))
+            : shuffle([s, ...shuffle(data.MATH_SHAPES_2D.filter((x) => x.id !== s.id), rng).slice(0, 3)], rng).map((x) => ({ value: x.name, label: x.name })),
+          answer: s.name,
+          topicLabel: '数学·认识平面图形',
+        };
+      }
+
+      if (unitId === 'math_1b_u2') {
         const a = 11 + Math.floor(rng() * 8); // 11..18
-        const b = 2 + Math.floor(rng() * 8); // 2..9
+        const b = (a - 10) + 1 + Math.floor(rng() * Math.max(1, 9 - (a - 10))); // force borrow
         const ans = a - b;
-        const pool = [ans - 2, ans - 1, ans + 1, ans + 2, ans + 3].filter((n) => n >= 1 && n <= 19);
         return {
           id: nextId('m_sub20'),
-          key: `m_s20_${a}_${b}`,
           subject: 'math',
+          unitId,
+          unitCode: unitMeta.code,
           kind: 'sub20',
-          tag: '20以内减法',
-          prompt: `算一算还剩多少个点心？`,
+          tag: `${tagPrefix}破十法减法`,
+          prompt: `算一算还剩几个点心？`,
           bigDisplay: `${a} - ${b} = ?`,
           visual: { type: 'takeaway', a, b },
           speakText: `${a} 减 ${b} 等于几？`,
           speakLang: 'zh-CN',
-          hint: `可以先想 ${b} 加几等于 ${a}，或者拆成 10 来减！`,
-          options: uniqueChoices(ans, pool, 4, rng).map((n) => ({ value: String(n), label: String(n) })),
+          hint: `破十法：把 ${a} 分成 10 和 ${a - 10}，先算 10 - ${b} = ${10 - b}，再加上 ${a - 10} = ${ans}！`,
+          options: uniqueChoices(ans, [ans - 2, ans - 1, ans + 1, ans + 2, ans + 3].filter((n) => n >= 1 && n <= 15), 4, rng).map((n) => ({ value: String(n), label: String(n) })),
           answer: String(ans),
-          topicLabel: `数学·20以内减法`,
+          topicLabel: '数学·20以内退位减法',
         };
       }
 
-      if (kind === 'missing') {
-        const ans = 2 + Math.floor(rng() * 8);
-        const a = 3 + Math.floor(rng() * 7);
-        const total = a + ans;
-        const pool = [ans - 2, ans - 1, ans + 1, ans + 2, ans + 3].filter((n) => n >= 1 && n <= 15);
-        return {
-          id: nextId('m_miss'),
-          key: `m_miss_${a}_${total}`,
-          subject: 'math',
-          kind: 'missing',
-          tag: '神秘点心盒',
-          prompt: `盒子里藏了几个虾饺？`,
-          bigDisplay: `${a} + □ = ${total}`,
-          visual: { type: 'box', a, total },
-          speakText: `${a} 加多少等于 ${total}？`,
-          speakLang: 'zh-CN',
-          hint: `用 ${total} 减掉 ${a}，就能猜出盒子里有几个！`,
-          options: uniqueChoices(ans, pool, 4, rng).map((n) => ({ value: String(n), label: String(n) })),
-          answer: String(ans),
-          topicLabel: `数学·逆向求加数`,
-        };
-      }
-
-      if (kind === 'compare') {
-        const max = difficulty === 'easy' ? 10 : 20;
-        const left = 1 + Math.floor(rng() * max);
-        let right;
-        if (rng() < 0.22) {
-          right = left;
-        } else {
-          right = 1 + Math.floor(rng() * max);
-          if (right === left) right = left < max ? left + 1 : left - 1;
+      if (unitId === 'math_1b_u3') {
+        if (rng() < 0.5) {
+          const tens = 2 + Math.floor(rng() * 8); // 2..9
+          const ones = 1 + Math.floor(rng() * 9);
+          const num = tens * 10 + ones;
+          const pool = [ones * 10 + tens, num + 10, num - 10, num + 1].filter((n) => n >= 10 && n <= 99);
+          return {
+            id: nextId('m_pv100'),
+            subject: 'math',
+            unitId,
+            unitCode: unitMeta.code,
+            kind: 'placevalue',
+            tag: `${tagPrefix}100以内数位`,
+            prompt: '看计数器，它表示哪个两位数？',
+            bigDisplay: `${tens} 个十 + ${ones} 个一`,
+            visual: { type: 'placevalue', tens, ones },
+            speakText: `${tens} 个十和 ${ones} 个一是多少？`,
+            speakLang: 'zh-CN',
+            hint: `十位写 ${tens}，个位写 ${ones}，读作 ${num}`,
+            options: uniqueChoices(num, pool, 4, rng).map((n) => ({ value: String(n), label: String(n) })),
+            answer: String(num),
+            topicLabel: '数学·100以内数的认识',
+          };
         }
+        const left = 12 + Math.floor(rng() * 85);
+        let right = rng() < 0.2 ? left : 12 + Math.floor(rng() * 85);
         const ans = left > right ? '>' : left < right ? '<' : '=';
         return {
-          id: nextId('m_cmp'),
-          key: `m_cmp_${left}_${right}`,
+          id: nextId('m_cmp100'),
           subject: 'math',
+          unitId,
+          unitCode: unitMeta.code,
           kind: 'compare',
-          tag: '鳄鱼比大小',
-          prompt: `鳄鱼大嘴巴要咬更大的那一边：`,
-          bigDisplay: `${left}  ○  ${right}`,
+          tag: `${tagPrefix}鳄鱼比大小`,
+          prompt: '先比十位，再比个位：',
+          bigDisplay: `${left} ○ ${right}`,
           visual: { type: 'compare', left, right },
-          speakText: `${left} 和 ${right} 比大小，填大于、小于还是等于？`,
+          speakText: `${left} 和 ${right} 比大小`,
           speakLang: 'zh-CN',
-          hint: `记住口诀：大口朝大数，尖尖朝小数，一样大用等于号！`,
+          hint: '两位数比大小，先看十位谁更大！',
           options: [
             { value: '>', label: '> 大于' },
             { value: '<', label: '< 小于' },
             { value: '=', label: '= 等于' },
           ],
           answer: ans,
-          topicLabel: `数学·比大小`,
+          topicLabel: '数学·100以内比大小',
         };
       }
 
-      if (kind === 'clock') {
-        const hour = 1 + Math.floor(rng() * 12);
-        const half = difficulty !== 'easy' && rng() < 0.5;
-        const minute = half ? 30 : 0;
-        const label = (h, m) => (m === 30 ? `${h}时半` : `${h}时`);
-        const ans = label(hour, minute);
-        const candidates = [];
-        const altH1 = hour === 12 ? 1 : hour + 1;
-        const altH2 = hour === 1 ? 12 : hour - 1;
-        candidates.push(label(hour, half ? 0 : 30));
-        candidates.push(label(altH1, minute));
-        candidates.push(label(altH2, minute));
-        candidates.push(label(altH1, half ? 0 : 30));
+      if (unitId === 'math_1b_u4') {
+        const isTens = rng() < 0.5;
+        let a, b, op, ans;
+        if (isTens) {
+          a = (2 + Math.floor(rng() * 6)) * 10;
+          b = (1 + Math.floor(rng() * 3)) * 10;
+          op = rng() < 0.5 ? '+' : '-';
+          ans = op === '+' ? a + b : a - b;
+        } else {
+          a = 20 + Math.floor(rng() * 60);
+          b = 2 + Math.floor(rng() * 7);
+          const canAdd = (a % 10) + b < 10;
+          op = canAdd && rng() < 0.5 ? '+' : (a % 10 >= b ? '-' : '+');
+          ans = op === '+' ? a + b : a - b;
+        }
+        const pool = [ans - 10, ans + 10, ans - 1, ans + 1, ans + 2].filter((n) => n >= 0 && n <= 99);
         return {
-          id: nextId('m_clk'),
-          key: `m_clk_${hour}_${minute}`,
+          id: nextId('m_m100'),
           subject: 'math',
-          kind: 'clock',
-          tag: '珠江小钟表',
-          prompt: `看一看时针和分针，现在是几点？`,
-          bigDisplay: '',
-          visual: { type: 'clock', hour, minute },
-          speakText: `现在钟表上是几点呢？`,
+          unitId,
+          unitCode: unitMeta.code,
+          kind: 'mental100',
+          tag: `${tagPrefix}口算小能手`,
+          prompt: '直接口算得出答案：',
+          bigDisplay: `${a} ${op} ${b} = ?`,
+          speakText: `${a} ${op === '+' ? '加' : '减'} ${b} 等于几？`,
           speakLang: 'zh-CN',
-          hint: half ? '分针指着 6 就是半点，看时针刚过几！' : '分针指着 12 就是整点，时针指几就是几时！',
-          options: uniqueChoices(ans, candidates, 4, rng).map((v) => ({ value: v, label: v })),
-          answer: ans,
-          topicLabel: `数学·认识钟表`,
+          hint: '十位跟十位算，个位跟个位算！',
+          options: uniqueChoices(ans, pool, 4, rng).map((n) => ({ value: String(n), label: String(n) })),
+          answer: String(ans),
+          topicLabel: '数学·100以内口算',
         };
       }
 
-      // shape
-      const shape = pick(data.MATH_SHAPES, rng);
+      if (unitId === 'math_1b_u5') {
+        const op = rng() < 0.55 ? '+' : '-';
+        const t1 = 2 + Math.floor(rng() * 5);
+        const o1 = op === '+' ? 1 + Math.floor(rng() * 5) : 4 + Math.floor(rng() * 5);
+        const t2 = 1 + Math.floor(rng() * (op === '+' ? 3 : t1 - 1));
+        const o2 = op === '+' ? 1 + Math.floor(rng() * (9 - o1)) : 1 + Math.floor(rng() * o1);
+        const a = t1 * 10 + o1;
+        const b = t2 * 10 + o2;
+        const ans = op === '+' ? a + b : a - b;
+        const pool = [ans + 10, ans - 10, ans + 1, ans - 1, ans + 2].filter((n) => n >= 10 && n <= 99);
+        return {
+          id: nextId('m_col100'),
+          subject: 'math',
+          unitId,
+          unitCode: unitMeta.code,
+          kind: 'column100',
+          tag: `${tagPrefix}竖式对齐算`,
+          prompt: '相同数位对齐，先算个位再算十位：',
+          bigDisplay: `${a} ${op} ${b} = ?`,
+          visual: { type: 'column', a, b, op },
+          speakText: `${a} ${op === '+' ? '加' : '减'} ${b} 等于几？`,
+          speakLang: 'zh-CN',
+          hint: `个位：${o1} ${op} ${o2} = ${op === '+' ? o1 + o2 : o1 - o2}；十位：${t1} ${op} ${t2} = ${op === '+' ? t1 + t2 : t1 - t2}`,
+          options: uniqueChoices(ans, pool, 4, rng).map((n) => ({ value: String(n), label: String(n) })),
+          answer: String(ans),
+          topicLabel: '数学·100以内笔算',
+        };
+      }
+
+      if (unitId === 'math_1b_u6') {
+        const item = pick(data.MATH_SHOP_ITEMS, rng);
+        const pay = item.price <= 5 ? pick([5, 10], rng) : pick([10, 20], rng);
+        const ans = pay - item.price;
+        const pool = [ans - 2, ans - 1, ans + 1, ans + 2, ans + 3, item.price].filter((n) => n >= 0 && n <= 20);
+        return {
+          id: nextId('m_shop'),
+          subject: 'math',
+          unitId,
+          unitCode: unitMeta.code,
+          kind: 'shop',
+          tag: `${tagPrefix}欢乐购物街`,
+          prompt: `买一份「${item.name}」${item.price}元，付给老板 ${pay}元，应找回多少元？`,
+          bigDisplay: `${pay}元 - ${item.price}元 = ?`,
+          visual: { type: 'shop', item, pay },
+          speakText: `买一份${item.name}${item.price}元，付了${pay}元，应该找回多少钱？`,
+          speakLang: 'zh-CN',
+          hint: `用付的 ${pay} 元减去价格 ${item.price} 元，就是找回的 ${ans} 元！`,
+          options: uniqueChoices(ans, pool, 4, rng).map((n) => ({ value: String(n), label: `${n} 元` })),
+          answer: String(ans),
+          topicLabel: '数学·人民币购物找零',
+        };
+      }
+
+      // math_extra_clock
+      const hour = 1 + Math.floor(rng() * 12);
+      const half = rng() < 0.5;
+      const minute = half ? 30 : 0;
+      const fmt = (h, m) => (m === 30 ? `${h}时半` : `${h}时`);
+      const ans = fmt(hour, minute);
+      const alt1 = hour === 12 ? 1 : hour + 1;
+      const alt2 = hour === 1 ? 12 : hour - 1;
       return {
-        id: nextId('m_shp'),
-        key: `m_shp_${shape.id}`,
+        id: nextId('m_clk'),
         subject: 'math',
-        kind: 'shape',
-        tag: '立体图形装箱',
-        prompt: `这个立体图形叫什么名字？`,
+        unitId,
+        unitCode: unitMeta ? unitMeta.code : '拓展',
+        kind: 'clock',
+        tag: `${tagPrefix}珠江小钟表`,
+        prompt: '看一看时针和分针，现在是几点？',
         bigDisplay: '',
-        visual: { type: 'shape', shapeId: shape.id },
-        speakText: `这个立体图形叫什么名字？`,
+        visual: { type: 'clock', hour, minute },
+        speakText: '现在钟表上是几点？',
         speakLang: 'zh-CN',
-        hint: shape.hint,
-        options: shuffle(data.MATH_SHAPES, rng).map((s) => ({ value: s.name, label: s.name })),
-        answer: shape.name,
-        topicLabel: `数学·认识立体图形`,
+        hint: half ? '分针指着 6 就是半点，看时针刚过几！' : '分针指着 12 就是整点，时针指几就是几时！',
+        options: uniqueChoices(ans, [fmt(hour, half ? 0 : 30), fmt(alt1, minute), fmt(alt2, minute), fmt(alt1, half ? 0 : 30)], 4, rng).map((v) => ({ value: v, label: v })),
+        answer: ans,
+        topicLabel: '数学·认识钟表（拓展）',
       };
     }
 
-    function makeEnQuestion(difficulty, usedKeys) {
-      const maxLv = maxLevelFor(difficulty);
-      const roll = rng();
-      if (roll < 0.22) {
-        const pool = data.EN_PHRASES.filter((x) => x.level <= maxLv && !usedKeys.has(`en_p_${x.en}`));
-        if (pool.length) {
-          const item = pick(pool, rng);
-          usedKeys.add(`en_p_${item.en}`);
-          return {
-            id: nextId('en_p'),
-            key: `en_p_${item.en}`,
-            subject: 'en',
-            kind: 'en_phrase',
-            tag: '英语口语情境',
-            prompt: item.situation,
-            bigDisplay: '',
-            emoji: item.emoji,
-            speakText: item.en,
-            speakLang: 'en-US',
-            hint: item.hint,
-            options: shuffle(item.options, rng).map((o) => ({ value: o, label: o })),
-            answer: item.answer,
-            topicLabel: `英语·口语「${item.en}」`,
-          };
-        }
+    // ==================== 英语按广州《英语口语》单元出题 ====================
+    function makeEnForUnit(unitId, usedKeys) {
+      const unitMeta = unitById(data, unitId);
+      const pack = data.EN_UNIT_DATA[unitId];
+      if (!pack) return makeEnForUnit('en_1a_u4', usedKeys);
+
+      const tagPrefix = unitMeta ? `${unitMeta.code} · ` : '';
+
+      // 优先出特色题型：方位介词捉迷藏（U3 下册）
+      if (pack.prepositions && pack.prepositions.length && rng() < 0.55) {
+        const fresh = pack.prepositions.filter((p) => !usedKeys.has(`en_prep_${p.prep}`));
+        const item = pick(fresh.length ? fresh : pack.prepositions, rng);
+        usedKeys.add(`en_prep_${item.prep}`);
+        return {
+          id: nextId('en_prep'),
+          subject: 'en',
+          unitId,
+          unitCode: unitMeta.code,
+          kind: 'en_prep',
+          tag: `${tagPrefix}房间捉迷藏`,
+          prompt: item.prompt,
+          bigDisplay: '',
+          visual: { type: 'room_prep', scene: item.scene },
+          speakText: item.prompt.replace('___', item.prep),
+          speakLang: 'en-US',
+          hint: item.hint,
+          options: shuffle(pack.prepositions, rng).map((p) => ({ value: p.prep, label: p.prep })),
+          answer: item.prep,
+          topicLabel: `英语·${unitMeta.code} 方位介词`,
+        };
       }
 
-      const pool = data.EN_WORDS.filter((x) => x.level <= maxLv && !usedKeys.has(`en_w_${x.en}`));
-      const src = pool.length ? pool : data.EN_WORDS;
-      const item = pick(src, rng);
-      usedKeys.add(`en_w_${item.en}`);
+      // 情景口语
+      if (pack.phrases && pack.phrases.length && rng() < 0.38) {
+        const fresh = pack.phrases.filter((p) => !usedKeys.has(`en_ph_${p.en}`));
+        const item = pick(fresh.length ? fresh : pack.phrases, rng);
+        usedKeys.add(`en_ph_${item.en}`);
+        return {
+          id: nextId('en_ph'),
+          subject: 'en',
+          unitId,
+          unitCode: unitMeta.code,
+          kind: 'en_phrase',
+          tag: `${tagPrefix}口语情境`,
+          prompt: item.sit,
+          bigDisplay: '',
+          emoji: item.emoji,
+          speakText: item.en,
+          speakLang: 'en-US',
+          hint: item.hint,
+          options: shuffle(item.opts, rng).map((o) => ({ value: o, label: o })),
+          answer: item.ans,
+          topicLabel: `英语·${unitMeta.code} 口语`,
+        };
+      }
 
-      const sameCat = data.EN_WORDS.filter((x) => x.category === item.category && x.en !== item.en);
-      const othersPool = sameCat.length >= 3 ? sameCat : data.EN_WORDS.filter((x) => x.en !== item.en);
-      const distractors = shuffle(othersPool, rng).slice(0, 3);
+      // 单词气球（严格无颜色剧透）
+      const words = pack.words;
+      const fresh = words.filter((w) => !usedKeys.has(`en_w_${unitId}_${w.en}`));
+      const item = pick(fresh.length ? fresh : words, rng);
+      usedKeys.add(`en_w_${unitId}_${item.en}`);
+
+      const sameUnitOthers = words.filter((w) => w.en !== item.en);
+      let distractors = shuffle(sameUnitOthers, rng).slice(0, 3);
+      if (distractors.length < 3) {
+        const allOthers = Object.values(data.EN_UNIT_DATA)
+          .flatMap((u) => u.words)
+          .filter((w) => w.en !== item.en && !distractors.some((d) => d.en === w.en));
+        distractors = distractors.concat(shuffle(allOthers, rng).slice(0, 3 - distractors.length));
+      }
       const choices = shuffle([item, ...distractors], rng);
 
-      const listenToZh = rng() < 0.45;
+      const listenToZh = rng() < 0.5;
       if (listenToZh) {
         return {
           id: nextId('en_l2z'),
-          key: `en_w_${item.en}`,
           subject: 'en',
+          unitId,
+          unitCode: unitMeta.code,
           kind: 'en_balloon_zh',
-          tag: `英语气球 · ${item.category}`,
-          prompt: `听声音/看单词，戳中正确的气球：`,
+          tag: `${tagPrefix}${unitMeta.title}`,
+          prompt: '听声音/看单词，戳中正确气球：',
           bigDisplay: item.en,
-          colorSwatch: null, // 不提前剧透颜色，让孩子真正读/听英文单词选气球
+          colorSwatch: null, // 防剧透
           emoji: '🎈',
           speakText: item.en,
           speakLang: 'en-US',
           hint: `点小喇叭再听一遍 "${item.en}" 的发音哦`,
-          options: choices.map((c) => ({
-            value: c.zh,
-            label: `${c.emoji} ${c.zh}`,
-            swatch: c.color || null,
-          })),
+          options: choices.map((c) => ({ value: c.zh, label: `${c.emoji} ${c.zh}`, swatch: c.color || null })),
           answer: item.zh,
-          topicLabel: `英语·单词「${item.en}」`,
+          topicLabel: `英语·${unitMeta.code}「${item.en}」`,
         };
       }
-
       return {
         id: nextId('en_z2e'),
-        key: `en_w_${item.en}`,
         subject: 'en',
+        unitId,
+        unitCode: unitMeta.code,
         kind: 'en_balloon_en',
-        tag: `英语气球 · ${item.category}`,
+        tag: `${tagPrefix}${unitMeta.title}`,
         prompt: `「${item.zh}」用英语怎么说？戳对气球！`,
         bigDisplay: item.zh,
         colorSwatch: item.color || null,
         emoji: item.emoji,
         speakText: item.en,
         speakLang: 'en-US',
-        hint: `先听听小喇叭里的读音，选出正确单词！`,
-        options: choices.map((c) => ({
-          value: c.en,
-          label: c.en,
-          swatch: null, // 不在英文选项旁标色，避免直接看颜色蒙对
-        })),
+        hint: '听小喇叭发音，选出正确英语单词！',
+        options: choices.map((c) => ({ value: c.en, label: c.en, swatch: null })), // 防剧透
         answer: item.en,
-        topicLabel: `英语·单词「${item.en}」`,
+        topicLabel: `英语·${unitMeta.code}「${item.en}」`,
       };
     }
 
-    function buildDeck(mode, difficulty) {
+    function pickUnitsPool(mode, semester) {
+      return data.UNITS.filter((u) => {
+        if (u.id === 'math_extra_clock' && mode === 'mix') return false;
+        const matchSubj = mode === 'mix' ? true : u.subject === mode;
+        const matchSem = semester === 'all' ? true : u.semester === semester;
+        return matchSubj && matchSem;
+      });
+    }
+
+    function buildDeck(mode, semester, unitId, difficulty) {
       const cfg = data.BALANCE.difficulties[difficulty] || data.BALANCE.difficulties.normal;
-      const total = cfg.roundLength;
       const usedKeys = new Set();
+
+      if (unitId) {
+        const meta = unitById(data, unitId);
+        if (!meta) throw new Error(`Unknown unitId: ${unitId}`);
+        const total = cfg.unitLength;
+        return Array.from({ length: total }, () => {
+          if (meta.subject === 'cn') return makeCnForUnit(unitId, usedKeys);
+          if (meta.subject === 'math') return makeMathForUnit(unitId, usedKeys);
+          return makeEnForUnit(unitId, usedKeys);
+        });
+      }
+
+      const pool = pickUnitsPool(mode, semester);
+      const total = cfg.roundLength;
       const subjects =
-        mode === 'cn'
-          ? Array.from({ length: total }, () => 'cn')
-          : mode === 'math'
-          ? Array.from({ length: total }, () => 'math')
-          : mode === 'en'
-          ? Array.from({ length: total }, () => 'en')
-          : Array.from({ length: total }, (_, i) => ['cn', 'math', 'en'][i % 3]);
+        mode === 'mix'
+          ? Array.from({ length: total }, (_, i) => ['cn', 'math', 'en'][i % 3])
+          : Array.from({ length: total }, () => mode);
 
       return subjects.map((subj) => {
-        if (subj === 'cn') return makeCnQuestion(difficulty, usedKeys);
-        if (subj === 'math') return makeMathQuestion(difficulty, usedKeys);
-        return makeEnQuestion(difficulty, usedKeys);
+        const subUnits = pool.filter((u) => u.subject === subj);
+        const chosen = pick(subUnits, rng);
+        if (subj === 'cn') return makeCnForUnit(chosen.id, usedKeys);
+        if (subj === 'math') return makeMathForUnit(chosen.id, usedKeys);
+        return makeEnForUnit(chosen.id, usedKeys);
       });
     }
 
@@ -1863,40 +2360,72 @@ html, body {
       }
     }
 
-    function recordWeakSpot(topicLabel, deltaWrong) {
+    function recordWeakSpot(topicLabel, delta) {
       const idx = progress.weakSpots.findIndex((w) => w.topic === topicLabel);
-      if (deltaWrong > 0) {
-        if (idx >= 0) {
-          progress.weakSpots[idx].count += deltaWrong;
-        } else {
-          progress.weakSpots.unshift({ topic: topicLabel, count: deltaWrong });
-        }
+      if (delta > 0) {
+        if (idx >= 0) progress.weakSpots[idx].count += delta;
+        else progress.weakSpots.unshift({ topic: topicLabel, count: delta });
         progress.weakSpots.sort((a, b) => b.count - a.count);
         progress.weakSpots = progress.weakSpots.slice(0, 8);
       } else if (idx >= 0) {
         progress.weakSpots[idx].count -= 1;
-        if (progress.weakSpots[idx].count <= 0) {
-          progress.weakSpots.splice(idx, 1);
-        }
+        if (progress.weakSpots[idx].count <= 0) progress.weakSpots.splice(idx, 1);
       }
     }
 
+    function updateUnitStat(unitId, accuracy) {
+      if (!unitId) return;
+      const cur = progress.unitStats[unitId] || { runs: 0, bestAccuracy: 0, stars: 0 };
+      const stars = accuracy >= 100 ? 3 : accuracy >= 80 ? 2 : accuracy >= 60 ? 1 : 0;
+      progress.unitStats[unitId] = {
+        runs: cur.runs + 1,
+        bestAccuracy: Math.max(cur.bestAccuracy, accuracy),
+        stars: Math.max(cur.stars, stars),
+      };
+    }
+
     // ==================== 公共动作 ====================
-    function startRun(mode, difficulty) {
-      const validMode = ['mix', 'cn', 'math', 'en'].includes(mode) ? mode : 'mix';
-      const validDiff = data.BALANCE.difficulties[difficulty] ? difficulty : progress.difficulty || 'normal';
-      progress.difficulty = validDiff;
-      const deck = buildDeck(validMode, validDiff);
+    function startRun(arg1, arg2) {
+      let mode = 'mix';
+      let semester = progress.semester || '1A';
+      let unitId = null;
+      let difficulty = progress.difficulty || 'normal';
+
+      if (arg1 && typeof arg1 === 'object') {
+        if (arg1.mode) mode = arg1.mode;
+        if (arg1.semester) semester = arg1.semester;
+        if (arg1.unitId) unitId = arg1.unitId;
+        if (arg1.difficulty) difficulty = arg1.difficulty;
+      } else {
+        if (arg1) mode = arg1;
+        if (arg2) difficulty = arg2;
+      }
+
+      if (unitId) {
+        const meta = unitById(data, unitId);
+        if (meta) {
+          mode = meta.subject;
+          semester = meta.semester;
+        }
+      }
+      if (!['mix', 'cn', 'math', 'en'].includes(mode)) mode = 'mix';
+      if (!['1A', '1B', 'all'].includes(semester)) semester = '1A';
+      if (!data.BALANCE.difficulties[difficulty]) difficulty = 'normal';
+
+      progress.difficulty = difficulty;
+      progress.semester = semester;
+
+      const deck = buildDeck(mode, semester, unitId, difficulty);
       activeRun = {
         id: nextId('run'),
-        mode: validMode,
-        difficulty: validDiff,
+        mode,
+        semester,
+        unitId,
+        difficulty,
         deck,
         index: 0,
-        retryQueue: [],
         answered: 0,
         correct: 0,
-        firstTryCorrect: 0,
         starsEarned: 0,
         streak: 0,
         maxStreak: 0,
@@ -1916,12 +2445,8 @@ html, body {
     }
 
     function submitAnswer(value) {
-      if (phase !== 'playing' || !activeRun) {
-        return { ok: false, reason: 'not_playing' };
-      }
-      if (activeRun.awaitingNext) {
-        return { ok: false, reason: 'awaiting_next' };
-      }
+      if (phase !== 'playing' || !activeRun) return { ok: false, reason: 'not_playing' };
+      if (activeRun.awaitingNext) return { ok: false, reason: 'awaiting_next' };
       const q = getCurrentQuestion();
       if (!q) return { ok: false, reason: 'no_question' };
 
@@ -1941,8 +2466,6 @@ html, body {
         progress.today.correct += 1;
         progress.bySubject[q.subject].correct += 1;
         activeRun.correct += 1;
-        if (!isRetry) activeRun.firstTryCorrect += 1;
-
         activeRun.streak += 1;
         if (activeRun.streak > activeRun.maxStreak) activeRun.maxStreak = activeRun.streak;
         if (activeRun.streak > progress.bestStreak) progress.bestStreak = activeRun.streak;
@@ -1973,8 +2496,6 @@ html, body {
       } else {
         activeRun.streak = 0;
         recordWeakSpot(q.topicLabel, 1);
-
-        // 温柔复习：非重练题过 2 题悄悄再出现一次，最多重练 1 次
         if (!isRetry) {
           const retryQ = Object.assign({}, clone(q), {
             id: nextId('retry'),
@@ -1984,7 +2505,6 @@ html, body {
           const insertAt = Math.min(activeRun.deck.length, activeRun.index + 1 + data.BALANCE.retryDelayQuestions);
           activeRun.deck.splice(insertAt, 0, retryQ);
         }
-
         checkBadges(newlyUnlocked);
         activeRun.lastFeedback = {
           correct: false,
@@ -2010,28 +2530,29 @@ html, body {
     }
 
     function nextQuestion() {
-      if (phase !== 'playing' || !activeRun) return getState();
-      if (!activeRun.awaitingNext) return getState();
-
+      if (phase !== 'playing' || !activeRun || !activeRun.awaitingNext) return getState();
       activeRun.awaitingNext = false;
       activeRun.lastFeedback = null;
       activeRun.index += 1;
 
       if (activeRun.index >= activeRun.deck.length) {
-        // 结算
         const newly = [];
         const accuracy = activeRun.answered > 0 ? Math.round((activeRun.correct / activeRun.answered) * 100) : 0;
         unlockBadge('first_run', newly);
-        if (activeRun.mode === 'mix' && accuracy >= 85) {
-          unlockBadge('all_round', newly);
-        }
+        if (accuracy >= 85 && activeRun.correct >= 6) unlockBadge('all_round', newly);
         for (const b of newly) {
           if (!activeRun.newBadges.includes(b)) activeRun.newBadges.push(b);
         }
-
+        if (activeRun.unitId) {
+          updateUnitStat(activeRun.unitId, accuracy);
+        }
+        const meta = activeRun.unitId ? unitById(data, activeRun.unitId) : null;
         const summary = {
           id: activeRun.id,
           mode: activeRun.mode,
+          semester: activeRun.semester,
+          unitId: activeRun.unitId,
+          unitLabel: meta ? `${meta.code} ${meta.title}` : null,
           difficulty: activeRun.difficulty,
           correct: activeRun.correct,
           total: activeRun.answered,
@@ -2053,47 +2574,41 @@ html, body {
       if (phase === 'playing') phase = 'paused';
       return getState();
     }
-
     function resume() {
       if (phase === 'paused') phase = 'playing';
       return getState();
     }
-
     function goHome() {
       phase = 'ready';
       activeRun = null;
       return getState();
     }
-
     function setDifficulty(diff) {
-      if (data.BALANCE.difficulties[diff]) {
-        progress.difficulty = diff;
-      }
+      if (data.BALANCE.difficulties[diff]) progress.difficulty = diff;
       return getState();
     }
-
+    function setSemester(sem) {
+      if (['1A', '1B', 'all'].includes(sem)) progress.semester = sem;
+      return getState();
+    }
     function toggleSound() {
       progress.soundOn = !progress.soundOn;
       return progress.soundOn;
     }
-
     function toggleSpeech() {
       progress.speechOn = !progress.speechOn;
       return progress.speechOn;
     }
-
     function resetProgress() {
       progress = createDefaultProgress();
       phase = 'ready';
       activeRun = null;
       return getState();
     }
-
     function reseed(newSeed) {
       seed = (newSeed >>> 0) || 1;
       rng = mulberry32(seed);
     }
-
     function getState() {
       return {
         phase,
@@ -2103,6 +2618,8 @@ html, body {
           ? {
               id: activeRun.id,
               mode: activeRun.mode,
+              semester: activeRun.semester,
+              unitId: activeRun.unitId,
               difficulty: activeRun.difficulty,
               index: activeRun.index,
               total: activeRun.deck.length,
@@ -2121,17 +2638,15 @@ html, body {
           : null,
       };
     }
-
     function serialize() {
       return {
-        version: 1,
+        version: 2,
         seed,
         phase: phase === 'settled' ? 'ready' : phase,
         progress: clone(progress),
         activeRun: phase === 'playing' || phase === 'paused' ? clone(activeRun) : null,
       };
     }
-
     function restore(snap) {
       if (!snap || typeof snap !== 'object') return false;
       if (snap.progress && typeof snap.progress === 'object') {
@@ -2159,6 +2674,7 @@ html, body {
       resume,
       goHome,
       setDifficulty,
+      setSemester,
       toggleSound,
       toggleSpeech,
       resetProgress,
@@ -2180,29 +2696,28 @@ html, body {
 </script>
   <script>
 /**
- * 《羊城小状元：早茶闯关记》视图与交互层
- * - 纯离线 Web Audio 合成音效 + 浏览器 Web Speech 朗读
- * - SVG 绘本插画（五羊、木棉、动态钟表、立体图形、鳄鱼）
- * - 暴露 window.__GA__ 供自动化测试 / Game-Anything 工具调用
+ * 《羊城小状元：早茶闯关记》v2 视图与交互层
+ * - 支持 上册 (1A) / 下册 (1B) / 全部 切换
+ * - 支持按教材每个 Unit 独立闯关并记录星级 (0~3 ⭐)
+ * - 纯离线内联 SVG + Web Audio + Web Speech
  */
 (function () {
   'use strict';
 
   const DATA = window.GZ_GRADE1_DATA;
   const ENGINE_MOD = window.GZ_GRADE1_ENGINE;
-  const STORAGE_KEY = 'yangcheng_grade1_save_v1';
+  const STORAGE_KEY = 'yangcheng_grade1_save_v2';
 
   const MODE_META = {
-    mix: { name: '全科早茶闯关', icon: '🐐', sub: '语数英轮流上桌，挑战羊城小状元' },
-    cn: { name: '早茶识字亭', icon: '🥟', sub: '拼音声调 · 反义词 · 量词 · 古诗' },
-    math: { name: '点心凑十列车', icon: '🚂', sub: '凑十法 · 加减法 · 比大小 · 钟表图形' },
-    en: { name: '珠江英语气球屋', icon: '🎈', sub: '听发音戳气球 · 颜色数字水果动物口语' },
+    mix: { name: '全科早茶闯关', icon: '🐐', sub: '语数英轮流上桌，综合冲刺' },
+    cn: { name: '早茶识字亭', icon: '🥟', sub: '新统编版语文（拼音·识字·古诗·课文）' },
+    math: { name: '点心凑十列车', icon: '🚂', sub: '新人教版数学（方位·凑十·图形·购物街）' },
+    en: { name: '珠江英语气球屋', icon: '🎈', sub: '广州《英语口语》（U1–U6 听音·方位·点单）' },
   };
 
-  // ==================== 本地存储 ====================
   function loadSave() {
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
+      const raw = window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem('yangcheng_grade1_save_v1');
       return raw ? JSON.parse(raw) : null;
     } catch (_e) {
       return null;
@@ -2213,7 +2728,7 @@ html, body {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(snap));
     } catch (_e) {
-      // ignore quota / privacy errors
+      // ignore
     }
   }
 
@@ -2224,15 +2739,20 @@ html, body {
   });
 
   let pendingResumeSnapshot =
-    saved && saved.activeRun && Array.isArray(saved.activeRun.deck) && saved.activeRun.index < saved.activeRun.deck.length
+    saved &&
+    saved.version === 2 &&
+    saved.activeRun &&
+    Array.isArray(saved.activeRun.deck) &&
+    saved.activeRun.index < saved.activeRun.deck.length
       ? saved
       : null;
 
   let parentModalOpen = false;
-  let make10Moved = 0; // 当前题凑十法已移动的点心数
+  let unitFilter = 'all'; // all | cn | math | en
+  let make10Moved = 0;
   let lastQuestionId = '';
 
-  // ==================== Web Audio 温和音效 ====================
+  // ==================== 音效与语音 ====================
   let audioCtx = null;
   function getAudio() {
     if (!engine.getState().progress.soundOn) return null;
@@ -2242,47 +2762,27 @@ html, body {
     if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     return audioCtx;
   }
-
-  function playTone(freq, duration, type, startDelay, gainPeak) {
+  function playTone(freq, duration, type, delay, peak) {
     const ctx = getAudio();
     if (!ctx) return;
-    const t0 = ctx.currentTime + (startDelay || 0);
+    const t0 = ctx.currentTime + (delay || 0);
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = type || 'sine';
     osc.frequency.setValueAtTime(freq, t0);
     gain.gain.setValueAtTime(0.0001, t0);
-    gain.gain.exponentialRampToValueAtTime(gainPeak || 0.12, t0 + 0.02);
+    gain.gain.exponentialRampToValueAtTime(peak || 0.12, t0 + 0.02);
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start(t0);
     osc.stop(t0 + duration + 0.03);
   }
+  const sfxCorrect = () => { playTone(523.25, 0.16, 'triangle', 0, 0.14); playTone(659.25, 0.18, 'triangle', 0.09, 0.14); playTone(783.99, 0.28, 'sine', 0.18, 0.16); };
+  const sfxWrong = () => { playTone(300, 0.18, 'sine', 0, 0.1); playTone(255, 0.22, 'sine', 0.12, 0.09); };
+  const sfxTap = () => playTone(440, 0.07, 'sine', 0, 0.06);
+  const sfxFanfare = () => { playTone(523.25, 0.15, 'triangle', 0, 0.14); playTone(659.25, 0.15, 'triangle', 0.12, 0.14); playTone(783.99, 0.15, 'triangle', 0.24, 0.14); playTone(1046.5, 0.42, 'sine', 0.36, 0.16); };
 
-  function sfxCorrect() {
-    playTone(523.25, 0.16, 'triangle', 0, 0.14);
-    playTone(659.25, 0.18, 'triangle', 0.09, 0.14);
-    playTone(783.99, 0.28, 'sine', 0.18, 0.16);
-  }
-
-  function sfxWrong() {
-    playTone(300, 0.18, 'sine', 0, 0.1);
-    playTone(255, 0.22, 'sine', 0.12, 0.09);
-  }
-
-  function sfxTap() {
-    playTone(440, 0.07, 'sine', 0, 0.06);
-  }
-
-  function sfxFanfare() {
-    playTone(523.25, 0.15, 'triangle', 0, 0.14);
-    playTone(659.25, 0.15, 'triangle', 0.12, 0.14);
-    playTone(783.99, 0.15, 'triangle', 0.24, 0.14);
-    playTone(1046.5, 0.42, 'sine', 0.36, 0.16);
-  }
-
-  // ==================== Web Speech 朗读 ====================
   function speak(text, lang) {
     if (!text || !engine.getState().progress.speechOn) return;
     if (typeof window.speechSynthesis === 'undefined') return;
@@ -2293,9 +2793,7 @@ html, body {
       u.rate = lang === 'en-US' ? 0.85 : 0.92;
       u.pitch = 1.05;
       window.speechSynthesis.speak(u);
-    } catch (_e) {
-      // ignore if speech blocked
-    }
+    } catch (_e) {}
   }
 
   // ==================== 彩纸粒子 ====================
@@ -2303,7 +2801,6 @@ html, body {
   const confettiCtx = confettiCanvas ? confettiCanvas.getContext('2d') : null;
   let particles = [];
   let animId = null;
-
   function resizeCanvas() {
     if (!confettiCanvas) return;
     confettiCanvas.width = window.innerWidth;
@@ -2317,34 +2814,19 @@ html, body {
     const colors = ['#e5534b', '#f5a623', '#1e9e75', '#2c7be5', '#ec6fa9', '#ffe066'];
     const cx = window.innerWidth / 2;
     const cy = Math.min(260, window.innerHeight * 0.35);
-    for (let i = 0; i < (count || 26); i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = 3 + Math.random() * 6;
-      particles.push({
-        x: cx,
-        y: cy,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 3.5,
-        size: 6 + Math.random() * 6,
-        color: colors[i % colors.length],
-        rot: Math.random() * 360,
-        vr: (Math.random() - 0.5) * 12,
-        life: 55 + Math.random() * 25,
-      });
+    for (let i = 0; i < (count || 24); i++) {
+      const a = Math.random() * Math.PI * 2;
+      const s = 3 + Math.random() * 6;
+      particles.push({ x: cx, y: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 3.5, size: 6 + Math.random() * 6, color: colors[i % colors.length], rot: Math.random() * 360, vr: (Math.random() - 0.5) * 12, life: 55 + Math.random() * 20 });
     }
     if (!animId) tickConfetti();
   }
-
   function tickConfetti() {
     if (!confettiCtx) return;
     confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
     particles = particles.filter((p) => p.life > 0);
     for (const p of particles) {
-      p.x += p.vx;
-      p.y += p.vy;
-      p.vy += 0.18;
-      p.rot += p.vr;
-      p.life -= 1;
+      p.x += p.vx; p.y += p.vy; p.vy += 0.18; p.rot += p.vr; p.life -= 1;
       confettiCtx.save();
       confettiCtx.translate(p.x, p.y);
       confettiCtx.rotate((p.rot * Math.PI) / 180);
@@ -2353,41 +2835,30 @@ html, body {
       confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
       confettiCtx.restore();
     }
-    if (particles.length > 0) {
-      animId = window.requestAnimationFrame(tickConfetti);
-    } else {
-      animId = null;
-    }
+    animId = particles.length > 0 ? window.requestAnimationFrame(tickConfetti) : null;
   }
 
-  // ==================== SVG 绘本插画 ====================
+  // ==================== SVG 插画 ====================
   function svgMascot() {
     return `<svg viewBox="0 0 120 120" class="hero-mascot" aria-label="羊城小五羊">
       <circle cx="60" cy="60" r="54" fill="#fff7e6" stroke="#f0c078" stroke-width="4"/>
-      <!-- 小羊角 -->
       <path d="M36 42 C24 30, 30 16, 42 22 C46 24, 46 32, 42 36" fill="#f3b664" stroke="#b97b2c" stroke-width="3" stroke-linecap="round"/>
       <path d="M84 42 C96 30, 90 16, 78 22 C74 24, 74 32, 78 36" fill="#f3b664" stroke="#b97b2c" stroke-width="3" stroke-linecap="round"/>
-      <!-- 蓬松羊毛 -->
       <circle cx="60" cy="40" r="24" fill="#ffffff" stroke="#e5c8a2" stroke-width="3"/>
       <circle cx="40" cy="52" r="14" fill="#ffffff" stroke="#e5c8a2" stroke-width="2.5"/>
       <circle cx="80" cy="52" r="14" fill="#ffffff" stroke="#e5c8a2" stroke-width="2.5"/>
-      <!-- 脸 -->
       <ellipse cx="60" cy="64" rx="26" ry="22" fill="#ffe9d2" stroke="#d5ab81" stroke-width="2.5"/>
-      <!-- 腮红 -->
       <ellipse cx="44" cy="68" rx="6" ry="4" fill="#f7a6a1" opacity="0.7"/>
       <ellipse cx="76" cy="68" rx="6" ry="4" fill="#f7a6a1" opacity="0.7"/>
-      <!-- 眼睛和微笑 -->
       <circle cx="50" cy="60" r="3.6" fill="#2b2118"/>
       <circle cx="70" cy="60" r="3.6" fill="#2b2118"/>
       <circle cx="51.2" cy="58.6" r="1.3" fill="#fff"/>
       <circle cx="71.2" cy="58.6" r="1.3" fill="#fff"/>
       <path d="M54 70 Q60 76 66 70" fill="none" stroke="#a65b3a" stroke-width="3" stroke-linecap="round"/>
-      <!-- 头顶小红木棉花 -->
       <circle cx="60" cy="24" r="7" fill="#e5534b"/>
       <circle cx="53" cy="27" r="5" fill="#ec6a62"/>
       <circle cx="67" cy="27" r="5" fill="#ec6a62"/>
       <circle cx="60" cy="24" r="2.6" fill="#ffd166"/>
-      <!-- 围巾/广州小领结 -->
       <path d="M40 86 Q60 98 80 86 L76 96 Q60 105 44 96 Z" fill="#1e9e75"/>
     </svg>`;
   }
@@ -2398,66 +2869,125 @@ html, body {
     let ticks = '';
     for (let i = 1; i <= 12; i++) {
       const a = ((i * 30 - 90) * Math.PI) / 180;
-      const tx = 70 + Math.cos(a) * 46;
-      const ty = 70 + Math.sin(a) * 46 + 4;
-      ticks += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="#5e4730">${i}</text>`;
+      ticks += `<text x="${(70 + Math.cos(a) * 46).toFixed(1)}" y="${(74 + Math.sin(a) * 46).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="#5e4730">${i}</text>`;
     }
     return `<svg viewBox="0 0 140 140" width="144" height="144" aria-label="钟表">
       <circle cx="70" cy="70" r="62" fill="#fff6e2" stroke="#e5534b" stroke-width="6"/>
-      <circle cx="70" cy="70" r="56" fill="#ffffff" stroke="#f0d9b8" stroke-width="2"/>
+      <circle cx="70" cy="70" r="56" fill="#fff" stroke="#f0d9b8" stroke-width="2"/>
       ${ticks}
-      <!-- 时针 -->
-      <g transform="rotate(${hAngle} 70 70)">
-        <line x1="70" y1="70" x2="70" y2="39" stroke="#e5534b" stroke-width="6.5" stroke-linecap="round"/>
-      </g>
-      <!-- 分针 -->
-      <g transform="rotate(${mAngle} 70 70)">
-        <line x1="70" y1="70" x2="70" y2="26" stroke="#2c7be5" stroke-width="4.5" stroke-linecap="round"/>
-      </g>
+      <g transform="rotate(${hAngle} 70 70)"><line x1="70" y1="70" x2="70" y2="39" stroke="#e5534b" stroke-width="6.5" stroke-linecap="round"/></g>
+      <g transform="rotate(${mAngle} 70 70)"><line x1="70" y1="70" x2="70" y2="26" stroke="#2c7be5" stroke-width="4.5" stroke-linecap="round"/></g>
       <circle cx="70" cy="70" r="5.5" fill="#2b2118"/>
     </svg>`;
   }
 
-  function svgShape(shapeId) {
-    if (shapeId === 'cube') {
+  function svgShape3D(id) {
+    if (id === 'cube') {
       return `<svg viewBox="0 0 140 120" width="140" height="120" aria-label="正方体">
         <polygon points="40,40 90,40 90,90 40,90" fill="#ffd97d" stroke="#b97b1e" stroke-width="3" stroke-linejoin="round"/>
         <polygon points="40,40 62,22 112,22 90,40" fill="#fff0b8" stroke="#b97b1e" stroke-width="3" stroke-linejoin="round"/>
         <polygon points="90,40 112,22 112,72 90,90" fill="#e6b64c" stroke="#b97b1e" stroke-width="3" stroke-linejoin="round"/>
       </svg>`;
     }
-    if (shapeId === 'cuboid') {
+    if (id === 'cuboid') {
       return `<svg viewBox="0 0 160 120" width="156" height="118" aria-label="长方体">
         <polygon points="20,46 112,46 112,92 20,92" fill="#9cd3ff" stroke="#2b6cb0" stroke-width="3" stroke-linejoin="round"/>
         <polygon points="20,46 48,26 140,26 112,46" fill="#d3ecff" stroke="#2b6cb0" stroke-width="3" stroke-linejoin="round"/>
         <polygon points="112,46 140,26 140,72 112,92" fill="#63a8e5" stroke="#2b6cb0" stroke-width="3" stroke-linejoin="round"/>
       </svg>`;
     }
-    if (shapeId === 'cylinder') {
+    if (id === 'cylinder') {
       return `<svg viewBox="0 0 140 120" width="136" height="116" aria-label="圆柱">
-        <path d="M36,30 L36,88 A34,14 0 0,0 104,88 L104,30 Z" fill="#8ee3c0" stroke="#1b7f5e" stroke-width="3"/>
+        <path d="M36,30 L36,88 A34,14 0 0,0 104,88 L104,30 Z" fill="#8ee3c0" stroke="#1b7f5e" stroke-width="3" stroke-linejoin="round"/>
         <ellipse cx="70" cy="30" rx="34" ry="14" fill="#c9f7e3" stroke="#1b7f5e" stroke-width="3"/>
       </svg>`;
     }
     return `<svg viewBox="0 0 140 120" width="136" height="116" aria-label="球">
-      <defs>
-        <radialGradient id="ballGrad" cx="38%" cy="32%" r="65%">
-          <stop offset="0%" stop-color="#ffd5d2"/>
-          <stop offset="60%" stop-color="#e5534b"/>
-          <stop offset="100%" stop-color="#a82c26"/>
-        </radialGradient>
-      </defs>
-      <circle cx="70" cy="60" r="42" fill="url(#ballGrad)" stroke="#9e2a25" stroke-width="3"/>
+      <defs><radialGradient id="bGrad" cx="38%" cy="32%" r="65%"><stop offset="0%" stop-color="#ffd5d2"/><stop offset="60%" stop-color="#e5534b"/><stop offset="100%" stop-color="#a82c26"/></radialGradient></defs>
+      <circle cx="70" cy="60" r="42" fill="url(#bGrad)" stroke="#9e2a25" stroke-width="3"/>
       <ellipse cx="55" cy="42" rx="11" ry="6" fill="rgba(255,255,255,0.45)" transform="rotate(-28 55 42)"/>
     </svg>`;
+  }
+
+  function svgShape2D(id) {
+    if (id === 'rect') return `<svg viewBox="0 0 160 110" width="156" height="106" aria-label="长方形"><rect x="18" y="24" width="124" height="64" rx="4" fill="#9cd3ff" stroke="#2b6cb0" stroke-width="4" stroke-linejoin="round"/></svg>`;
+    if (id === 'square') return `<svg viewBox="0 0 120 110" width="120" height="106" aria-label="正方形"><rect x="24" y="18" width="72" height="72" rx="4" fill="#ffd97d" stroke="#b97b1e" stroke-width="4" stroke-linejoin="round"/></svg>`;
+    if (id === 'triangle') return `<svg viewBox="0 0 140 110" width="136" height="106" aria-label="三角形"><polygon points="70,14 122,94 18,94" fill="#ffa8a1" stroke="#c53b34" stroke-width="4" stroke-linejoin="round"/></svg>`;
+    if (id === 'circle') return `<svg viewBox="0 0 120 110" width="120" height="106" aria-label="圆"><circle cx="60" cy="55" r="40" fill="#8ee3c0" stroke="#1b7f5e" stroke-width="4"/></svg>`;
+    return `<svg viewBox="0 0 160 110" width="156" height="106" aria-label="平行四边形"><polygon points="44,24 142,24 116,88 18,88" fill="#d5b8ff" stroke="#6c3fb3" stroke-width="4" stroke-linejoin="round"/></svg>`;
   }
 
   function svgCroc() {
     return `<svg viewBox="0 0 80 56" class="compare-croc" aria-hidden="true">
       <path d="M6,28 L66,6 L54,28 L66,50 Z" fill="#32b67a" stroke="#176e47" stroke-width="3" stroke-linejoin="round"/>
-      <circle cx="32" cy="18" r="4.5" fill="#fff"/>
-      <circle cx="32" cy="18" r="2.2" fill="#1b2b20"/>
+      <circle cx="32" cy="18" r="4.5" fill="#fff"/><circle cx="32" cy="18" r="2.2" fill="#1b2b20"/>
       <path d="M44,19 L49,25 L54,16 M44,37 L49,31 L54,40" fill="none" stroke="#fff" stroke-width="2.5"/>
+    </svg>`;
+  }
+
+  function svgMathPosition(scene) {
+    if (scene === '上') {
+      return `<svg viewBox="0 0 200 130" width="210" height="136">
+        <rect x="0" y="0" width="200" height="130" rx="14" fill="#e9f6ff"/>
+        <rect x="88" y="68" width="24" height="50" fill="#9c6b3b"/>
+        <circle cx="100" cy="64" r="34" fill="#52b788"/>
+        <text x="100" y="28" text-anchor="middle" font-size="26">🐦</text>
+      </svg>`;
+    }
+    if (scene === '下') {
+      return `<svg viewBox="0 0 200 130" width="210" height="136">
+        <rect x="0" y="0" width="200" height="130" rx="14" fill="#fff6e6"/>
+        <rect x="44" y="54" width="112" height="14" rx="4" fill="#d09c60"/>
+        <rect x="52" y="68" width="10" height="50" fill="#b07c44"/>
+        <rect x="138" y="68" width="10" height="50" fill="#b07c44"/>
+        <text x="100" y="106" text-anchor="middle" font-size="28">🐱</text>
+      </svg>`;
+    }
+    return `<svg viewBox="0 0 220 120" width="220" height="120">
+      <rect x="0" y="0" width="220" height="120" rx="14" fill="#fff7e6"/>
+      <text x="48" y="72" text-anchor="middle" font-size="36" opacity="${scene === '左' ? '1' : '0.35'}">🫖</text>
+      <text x="110" y="74" text-anchor="middle" font-size="40">🥟</text>
+      <text x="172" y="72" text-anchor="middle" font-size="36" opacity="${scene === '右' ? '1' : '0.35'}">🥧</text>
+      <text x="48" y="104" text-anchor="middle" font-size="11" font-weight="800" fill="#8a6c4c">茶壶</text>
+      <text x="110" y="104" text-anchor="middle" font-size="11" font-weight="800" fill="#8a6c4c">蒸笼</text>
+      <text x="172" y="104" text-anchor="middle" font-size="11" font-weight="800" fill="#8a6c4c">蛋挞</text>
+    </svg>`;
+  }
+
+  function svgRoomPrep(scene) {
+    // 明确区分 in / on / under / behind，纯图形不写英文单词防剧透
+    if (scene === 'in') {
+      return `<svg viewBox="0 0 200 130" width="210" height="136" aria-label="in scene">
+        <rect x="0" y="0" width="200" height="130" rx="14" fill="#eef4ff"/>
+        <rect x="64" y="54" width="72" height="58" rx="6" fill="#d9a566" stroke="#8f6330" stroke-width="3"/>
+        <text x="100" y="88" text-anchor="middle" font-size="30">🐱</text>
+        <rect x="60" y="74" width="80" height="40" rx="4" fill="#e6b87d" stroke="#8f6330" stroke-width="3" opacity="0.9"/>
+      </svg>`;
+    }
+    if (scene === 'on') {
+      return `<svg viewBox="0 0 200 130" width="210" height="136" aria-label="on scene">
+        <rect x="0" y="0" width="200" height="130" rx="14" fill="#eef4ff"/>
+        <rect x="44" y="64" width="112" height="14" rx="4" fill="#c99557" stroke="#8a5f2e" stroke-width="2.5"/>
+        <rect x="52" y="78" width="10" height="40" fill="#a8763e"/>
+        <rect x="138" y="78" width="10" height="40" fill="#a8763e"/>
+        <text x="100" y="58" text-anchor="middle" font-size="32">📘</text>
+      </svg>`;
+    }
+    if (scene === 'under') {
+      return `<svg viewBox="0 0 200 130" width="210" height="136" aria-label="under scene">
+        <rect x="0" y="0" width="200" height="130" rx="14" fill="#eef4ff"/>
+        <rect x="44" y="48" width="112" height="14" rx="4" fill="#c99557" stroke="#8a5f2e" stroke-width="2.5"/>
+        <rect x="52" y="62" width="10" height="54" fill="#a8763e"/>
+        <rect x="138" y="62" width="10" height="54" fill="#a8763e"/>
+        <text x="100" y="106" text-anchor="middle" font-size="30">⚽</text>
+      </svg>`;
+    }
+    // behind
+    return `<svg viewBox="0 0 200 130" width="210" height="136" aria-label="behind scene">
+      <rect x="0" y="0" width="200" height="130" rx="14" fill="#eef4ff"/>
+      <text x="122" y="64" text-anchor="middle" font-size="34">🎒</text>
+      <rect x="66" y="46" width="58" height="68" rx="6" fill="#9cd3ff" stroke="#2b6cb0" stroke-width="3"/>
+      <rect x="58" y="88" width="74" height="12" rx="4" fill="#63a8e5" stroke="#2b6cb0" stroke-width="2.5"/>
     </svg>`;
   }
 
@@ -2474,11 +3004,21 @@ html, body {
     return DATA.BALANCE.badges.find((b) => b.id === id);
   }
 
+  function unitById(id) {
+    return DATA.UNITS.find((u) => u.id === id);
+  }
+
   function persist() {
     writeSave(engine.serialize());
   }
 
-  // ==================== 渲染各界面 ====================
+  function starsText(n) {
+    let s = '';
+    for (let i = 0; i < 3; i++) s += i < n ? '⭐' : '☆';
+    return s;
+  }
+
+  // ==================== 界面渲染 ====================
   const appEl = document.getElementById('app');
 
   function renderTopBar(state) {
@@ -2486,15 +3026,12 @@ html, body {
     const streak = state.run ? state.run.streak : 0;
     return `
       <header class="topbar">
-        <div class="topbar-brand">
-          <span>🌺</span>
-          <span>羊城小状元</span>
-        </div>
+        <div class="topbar-brand"><span>🌺</span><span>羊城小状元</span></div>
         <div class="topbar-stats">
-          <span class="pill" title="总星星">⭐ ${p.totalStars}</span>
+          <span class="pill">⭐ ${p.totalStars}</span>
           ${streak >= 2 ? `<span class="pill streak">🔥 ${streak} 连对</span>` : ''}
-          <button class="icon-btn" data-action="toggle-speech" title="开关朗读">${p.speechOn ? '🔊' : '🔇'}</button>
-          <button class="icon-btn" data-action="open-parent" title="家长看板">👨‍👩‍👧 家长</button>
+          <button class="icon-btn" data-action="toggle-speech">${p.speechOn ? '🔊' : '🔇'}</button>
+          <button class="icon-btn" data-action="open-parent">👨‍👩‍👧 家长</button>
           ${state.phase === 'playing' ? `<button class="icon-btn" data-action="pause">⏸ 暂停</button>` : ''}
         </div>
       </header>
@@ -2503,13 +3040,14 @@ html, body {
 
   function renderHome(state) {
     const p = state.progress;
+    const sem = p.semester || '1A';
     const diff = p.difficulty;
-    const unlockedCount = p.badges.length;
+    const semLabel = sem === '1A' ? '一年级上册' : sem === '1B' ? '一年级下册' : '上下册全部';
 
     const resumeHtml = pendingResumeSnapshot
       ? `<div class="resume-banner">
           <div>
-            <strong>还有一局「${MODE_META[pendingResumeSnapshot.activeRun.mode].name}」没做完</strong>
+            <strong>还有一局「${pendingResumeSnapshot.activeRun.unitId ? esc((unitById(pendingResumeSnapshot.activeRun.unitId) || {}).title || '') : MODE_META[pendingResumeSnapshot.activeRun.mode].name}」没做完</strong>
             <div style="font-size:12px;color:#8a5600;">第 ${pendingResumeSnapshot.activeRun.index + 1} / ${pendingResumeSnapshot.activeRun.deck.length} 题</div>
           </div>
           <div style="display:flex;gap:8px;">
@@ -2520,37 +3058,51 @@ html, body {
       : '';
 
     const diffButtons = Object.entries(DATA.BALANCE.difficulties)
-      .map(
-        ([key, cfg]) => `
+      .map(([key, cfg]) => `
         <button class="diff-btn ${diff === key ? 'active' : ''}" data-action="set-diff" data-diff="${key}">
           <span class="diff-name">${esc(cfg.label)}</span>
-          <span class="diff-desc">${cfg.roundLength} 题 · ${esc(cfg.desc.split('·')[0].trim())}</span>
-        </button>`
-      )
+          <span class="diff-desc">${cfg.roundLength} 题</span>
+        </button>`)
       .join('');
 
     const modeCards = ['mix', 'cn', 'math', 'en']
       .map((m) => {
         const meta = MODE_META[m];
         return `
-        <button class="mode-card ${m}" data-action="start-mode" data-mode="${m}">
-          <div class="mode-head"><span>${meta.icon}</span><span style="font-size:14px;">GO ➜</span></div>
-          <div class="mode-title">${esc(meta.name)}</div>
-          <div class="mode-sub">${esc(meta.sub)}</div>
-          <div class="mode-go">点击开始闯关</div>
-        </button>`;
+          <button class="mode-card ${m}" data-action="start-mode" data-mode="${m}">
+            <div class="mode-head"><span>${meta.icon}</span><span style="font-size:13px;">${esc(semLabel)} ➜</span></div>
+            <div class="mode-title">${esc(meta.name)}</div>
+            <div class="mode-sub">${esc(meta.sub)}</div>
+          </button>`;
+      })
+      .join('');
+
+    // 单元地图
+    const filteredUnits = DATA.UNITS.filter((u) => {
+      const okSem = sem === 'all' ? true : u.semester === sem;
+      const okSubj = unitFilter === 'all' ? true : u.subject === unitFilter;
+      return okSem && okSubj;
+    });
+
+    const unitCardsHtml = filteredUnits
+      .map((u) => {
+        const st = p.unitStats && p.unitStats[u.id];
+        const stars = st ? st.stars : 0;
+        const semBadge = u.semester === '1A' ? '上' : '下';
+        return `
+          <button class="unit-card ${u.subject}" data-action="start-unit" data-unit="${u.id}">
+            <div class="unit-top">
+              <span class="unit-code">${semBadge}册 · ${esc(u.code)}</span>
+              <span class="unit-stars">${starsText(stars)}</span>
+            </div>
+            <div class="unit-title"><span>${u.icon}</span><span>${esc(u.title)}</span></div>
+            <div class="unit-desc">${esc(u.desc)}</div>
+          </button>`;
       })
       .join('');
 
     const badgesHtml = DATA.BALANCE.badges
-      .map((b) => {
-        const ok = p.badges.includes(b.id);
-        return `
-          <div class="badge-item ${ok ? 'unlocked' : 'locked'}" title="${esc(b.desc)}">
-            <span class="badge-icon">${b.icon}</span>
-            <span class="badge-name">${esc(b.name)}</span>
-          </div>`;
-      })
+      .map((b) => `<div class="badge-item ${p.badges.includes(b.id) ? 'unlocked' : 'locked'}" title="${esc(b.desc)}"><span class="badge-icon">${b.icon}</span><span class="badge-name">${esc(b.name)}</span></div>`)
       .join('');
 
     return `
@@ -2558,22 +3110,34 @@ html, body {
       <section class="hero">
         ${svgMascot()}
         <div class="hero-copy">
-          <h1>早茶闯关记</h1>
-          <p>边吃点心边学知识！答对拿星星，集齐 12 枚羊城小徽章</p>
+          <h1>早茶闯关记 v2</h1>
+          <p>按 2024–2026 广州一年级新教材逐单元闯关，集齐 12 枚徽章！</p>
           <div class="curriculum-tags">
-            <span class="tag-chip">📕 部编版语文</span>
-            <span class="tag-chip">📗 人教版数学</span>
+            <span class="tag-chip">📕 新统编版语文</span>
+            <span class="tag-chip">📗 新人教版数学</span>
             <span class="tag-chip">📘 广州版英语口语</span>
           </div>
         </div>
       </section>
       ${resumeHtml}
-      <div class="section-label">第一步：选个小难度</div>
+      <div class="semester-tabs">
+        <button class="sem-btn ${sem === '1A' ? 'active' : ''}" data-action="set-sem" data-sem="1A">📘 一年级上册</button>
+        <button class="sem-btn ${sem === '1B' ? 'active' : ''}" data-action="set-sem" data-sem="1B">📙 一年级下册</button>
+        <button class="sem-btn ${sem === 'all' ? 'active' : ''}" data-action="set-sem" data-sem="all">🌟 上下册全部</button>
+      </div>
       <div class="diff-row">${diffButtons}</div>
-      <div class="section-label">第二步：挑一个早茶关卡开始玩</div>
+      <div class="section-label">随机综合闯关（${esc(semLabel)}）</div>
       <div class="mode-grid">${modeCards}</div>
+      <div class="section-label" style="margin-top:16px;">🗺️ 按教材单元逐关挑战（${filteredUnits.length} 个单元）</div>
+      <div class="subj-tabs">
+        <button class="subj-tab ${unitFilter === 'all' ? 'active' : ''}" data-action="filter-unit" data-subj="all">全部学科</button>
+        <button class="subj-tab ${unitFilter === 'cn' ? 'active' : ''}" data-action="filter-unit" data-subj="cn">🥟 语文</button>
+        <button class="subj-tab ${unitFilter === 'math' ? 'active' : ''}" data-action="filter-unit" data-subj="math">🚂 数学</button>
+        <button class="subj-tab ${unitFilter === 'en' ? 'active' : ''}" data-action="filter-unit" data-subj="en">🎈 英语</button>
+      </div>
+      <div class="unit-grid">${unitCardsHtml}</div>
       <section class="mini-badges">
-        <div class="section-label" style="margin:0 0 10px;">🏅 我的羊城小徽章（${unlockedCount} / ${DATA.BALANCE.badges.length}）</div>
+        <div class="section-label" style="margin:0 0 10px;">🏅 我的羊城小徽章（${p.badges.length} / ${DATA.BALANCE.badges.length}）</div>
         <div class="badge-grid">${badgesHtml}</div>
       </section>
     `;
@@ -2584,13 +3148,14 @@ html, body {
     if (!v) return '';
 
     if (v.type === 'tenframe') {
+      const cap = v.target === 5 ? 5 : 10;
       let slots = '';
-      for (let i = 0; i < 10; i++) {
+      for (let i = 0; i < cap; i++) {
         if (i < v.a) slots += `<div class="slot filled-a">🥟</div>`;
         else if (i < v.a + v.b) slots += `<div class="slot filled-b">🍓</div>`;
         else slots += `<div class="slot"></div>`;
       }
-      return `<div class="tenframe-area"><div class="steamer ${v.a + v.b === 10 ? 'full-ten' : ''}">${slots}</div></div>`;
+      return `<div class="tenframe-area"><div class="steamer ${v.a + v.b === cap ? 'full-ten' : ''}">${slots}</div></div>`;
     }
 
     if (v.type === 'make10') {
@@ -2602,52 +3167,58 @@ html, body {
         else if (i < v.a + moved) slots += `<div class="slot filled-b">🍓</div>`;
         else slots += `<div class="slot"></div>`;
       }
-      const leftInPile = v.b - moved;
+      const left = v.b - moved;
       let pile = '';
-      for (let i = 0; i < leftInPile; i++) {
-        pile += `<button class="tap-dot" data-action="move-one" title="点我装进蒸笼">🍓</button>`;
-      }
-      const note = isFull
-        ? `✨ 太棒啦！蒸笼凑满 10，右边还剩 ${leftInPile} 个，合起来就是 10 + ${leftInPile}！`
-        : `👆 点一下右边的🍓，放进蒸笼凑成 10！（还差 ${v.need - moved} 个）`;
-      return `
-        <div class="tenframe-area">
-          <div class="tenframe-row">
-            <div class="steamer ${isFull ? 'full-ten' : ''}">${slots}</div>
-            ${leftInPile > 0 ? `<div class="dot-pile">${pile}</div>` : ''}
-          </div>
-          <div class="helper-note">${note}</div>
-        </div>
-      `;
+      for (let i = 0; i < left; i++) pile += `<button class="tap-dot" data-action="move-one">🍓</button>`;
+      const note = isFull ? `✨ 蒸笼凑满 10 啦！右边剩 ${left}，10 + ${left}！` : `👆 点右边🍓放进蒸笼凑满 10（还差 ${v.need - moved} 个）`;
+      return `<div class="tenframe-area"><div class="tenframe-row"><div class="steamer ${isFull ? 'full-ten' : ''}">${slots}</div>${left > 0 ? `<div class="dot-pile">${pile}</div>` : ''}</div><div class="helper-note">${note}</div></div>`;
     }
 
     if (v.type === 'takeaway') {
       let dots = '';
       for (let i = 0; i < v.a; i++) {
-        const eaten = i >= v.a - v.b;
-        dots += `<span class="tap-dot ${eaten ? 'dim' : ''}" style="cursor:default;">🥟</span>`;
+        dots += `<span class="tap-dot ${i >= v.a - v.b ? 'dim' : ''}" style="cursor:default;">🥟</span>`;
       }
       return `<div class="dot-pile" style="max-width:340px;">${dots}</div>`;
-    }
-
-    if (v.type === 'box') {
-      let dots = '';
-      for (let i = 0; i < v.a; i++) dots += `<span class="tap-dot" style="cursor:default;">🥟</span>`;
-      return `<div class="tenframe-row"><div class="dot-pile">${dots}</div><span style="font-size:26px;font-weight:900;">+</span><div class="compare-box" style="background:#fff2cc;border-color:#f4c469;color:#8a5600;">📦 ?</div><span style="font-size:26px;font-weight:900;">= ${v.total}</span></div>`;
     }
 
     if (v.type === 'compare') {
       return `<div class="compare-visual"><div class="compare-box">${v.left}</div>${svgCroc()}<div class="compare-box">${v.right}</div></div>`;
     }
 
-    if (v.type === 'clock') {
-      return svgClock(v.hour, v.minute);
+    if (v.type === 'placevalue') {
+      const tb = Array.from({ length: Math.min(9, v.tens) }, () => `<span class="bead tens"></span>`).join('');
+      const ob = Array.from({ length: Math.min(9, v.ones) }, () => `<span class="bead ones"></span>`).join('');
+      return `<div class="abacus">
+        <div class="abacus-col"><div class="abacus-rod">${tb}</div><span class="abacus-lbl">十位（${v.tens}）</span></div>
+        <div class="abacus-col"><div class="abacus-rod">${ob}</div><span class="abacus-lbl">个位（${v.ones}）</span></div>
+      </div>`;
     }
 
-    if (v.type === 'shape') {
-      return svgShape(v.shapeId);
+    if (v.type === 'column') {
+      const t1 = Math.floor(v.a / 10), o1 = v.a % 10;
+      const t2 = Math.floor(v.b / 10), o2 = v.b % 10;
+      return `<div class="col-math">
+        <span></span><span>${t1}</span><span>${o1}</span>
+        <span>${v.op}</span><span>${t2}</span><span>${o2}</span>
+        <span class="line"></span>
+        <span></span><span>?</span><span>?</span>
+      </div>`;
     }
 
+    if (v.type === 'shop') {
+      return `<div class="shop-stage">
+        <div class="shop-tag"><div style="font-size:38px;">${v.item.emoji}</div><div style="font-size:14px;font-weight:900;">${esc(v.item.name)} · ${v.item.price}元</div></div>
+        <span style="font-size:22px;font-weight:900;">← 付款</span>
+        <div class="shop-bill">💴 ${v.pay} 元</div>
+      </div>`;
+    }
+
+    if (v.type === 'position') return svgMathPosition(v.scene);
+    if (v.type === 'room_prep') return svgRoomPrep(v.scene);
+    if (v.type === 'clock') return svgClock(v.hour, v.minute);
+    if (v.type === 'shape3d') return svgShape3D(v.shapeId);
+    if (v.type === 'shape2d') return svgShape2D(v.shapeId);
     return '';
   }
 
@@ -2655,43 +3226,41 @@ html, body {
     const r = state.run;
     const q = r.currentQuestion;
     if (!q) return renderHome(state);
-
     const pct = Math.min(100, Math.round((r.index / Math.max(1, r.total)) * 100));
     const fb = r.lastFeedback;
-    const isEnBalloon = q.subject === 'en';
+    const meta = r.unitId ? unitById(r.unitId) : null;
+    const headerLabel = meta ? `${meta.icon} ${meta.code} ${meta.title}` : `${MODE_META[r.mode].icon} ${MODE_META[r.mode].name}`;
 
     const stageInner = `
       ${q.colorSwatch ? `<div class="color-swatch-big" style="background:${esc(q.colorSwatch)};"></div>` : q.emoji && !q.visual ? `<div class="q-emoji-big">${q.emoji}</div>` : ''}
       ${q.visual ? renderMathVisual(q) : ''}
-      ${q.bigDisplay ? `<div class="q-big-text ${q.kind === 'poem' ? 'poem' : ''}">${esc(q.bigDisplay)}</div>` : ''}
+      ${q.bigDisplay ? `<div class="q-big-text ${q.isPoem ? 'poem' : ''}">${esc(q.bigDisplay)}</div>` : ''}
     `;
 
     const optsHtml = q.options
       .map((opt, idx) => {
         let cls = 'opt-btn';
-        if (isEnBalloon) cls += ' balloon';
+        if (q.subject === 'en') cls += ' balloon';
         if (fb) {
           if (String(opt.value) === String(fb.answer)) cls += ' correct';
           else if (String(opt.value) === String(fb.chosen) && !fb.correct) cls += ' wrong';
         }
-        return `
-          <button class="${cls}" data-action="answer" data-idx="${idx}" data-value="${esc(opt.value)}" ${fb ? 'disabled' : ''}>
-            ${opt.swatch ? `<span class="opt-swatch" style="background:${esc(opt.swatch)};"></span>` : ''}
-            <span>${esc(opt.label)}</span>
-          </button>`;
+        return `<button class="${cls}" data-action="answer" data-idx="${idx}" data-value="${esc(opt.value)}" ${fb ? 'disabled' : ''}>
+          ${opt.swatch ? `<span class="opt-swatch" style="background:${esc(opt.swatch)};"></span>` : ''}
+          <span>${esc(opt.label)}</span>
+        </button>`;
       })
       .join('');
 
     const feedbackHtml = fb
-      ? `
-        <div class="feedback-panel ${fb.correct ? 'ok' : 'try'}">
+      ? `<div class="feedback-panel ${fb.correct ? 'ok' : 'try'}">
           <div class="feedback-title">
             <span>${fb.correct ? (fb.reward ? fb.reward.emoji : '🌟') : '💛'}</span>
             <span>${esc(fb.praise)}</span>
-            ${fb.correct ? `<span class="pill">+${fb.starsGained}⭐${fb.comboBonus ? ' 连击奖励!' : ''}</span>` : ''}
+            ${fb.correct ? `<span class="pill">+${fb.starsGained}⭐${fb.comboBonus ? ' 连击!' : ''}</span>` : ''}
           </div>
-          <div class="feedback-hint">${fb.correct ? (fb.reward ? `端上一笼「${esc(fb.reward.name)}」！ ` : '') : `正确答案是「${esc(fb.answer)}」，待会再一起练一次！ `}${esc(fb.hint)}</div>
-          ${fb.newBadges && fb.newBadges.length ? `<div style="font-size:13px;font-weight:800;color:#b93822;">🎉 解锁新徽章：${fb.newBadges.map((id) => { const b = badgeById(id); return b ? `${b.icon} ${b.name}` : id; }).join('、')}</div>` : ''}
+          <div class="feedback-hint">${fb.correct ? (fb.reward ? `端上一笼「${esc(fb.reward.name)}」！ ` : '') : `正确答案是「${esc(fb.answer)}」，待会再练一次！ `}${esc(fb.hint)}</div>
+          ${fb.newBadges && fb.newBadges.length ? `<div style="font-size:13px;font-weight:800;color:#b93822;">🎉 解锁徽章：${fb.newBadges.map((id) => { const b = badgeById(id); return b ? `${b.icon} ${b.name}` : id; }).join('、')}</div>` : ''}
           <button class="btn-primary" data-action="next">${r.index + 1 >= r.total ? '看看我的成绩单 🏆' : '下一题 ➜'}</button>
         </div>`
       : '';
@@ -2705,59 +3274,43 @@ html, body {
       <section class="game-card subj-${q.subject}">
         <div class="progress-wrap">
           <div class="progress-meta">
-            <span>${MODE_META[r.mode].icon} ${esc(MODE_META[r.mode].name)} · 第 ${r.index + 1} / ${r.total} 题</span>
+            <span>${esc(headerLabel)} · ${r.index + 1}/${r.total}</span>
             <span>本局 ⭐ ${r.starsEarned}</span>
           </div>
           <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
         </div>
         <div class="question-top">
-          <div>
-            <span class="q-tag ${q.subject}">${esc(q.tag)}</span>
-            ${q.isRetry ? `<span class="q-tag retry">🔁 再练一次</span>` : ''}
-          </div>
-          <button class="icon-btn" data-action="speak">🔊 再读一遍</button>
+          <div><span class="q-tag ${q.subject}">${esc(q.tag)}</span>${q.isRetry ? `<span class="q-tag retry">🔁 再练一次</span>` : ''}</div>
+          <button class="icon-btn" data-action="speak">🔊 再读</button>
         </div>
         <div class="q-prompt">${esc(q.prompt)}</div>
         <div class="q-stage">${stageInner}</div>
         <div class="options-grid">${optsHtml}</div>
         ${feedbackHtml}
       </section>
-      <div class="dimsum-tray">
-        <span>点心托盘：</span>
-        ${trayHtml}
-      </div>
+      <div class="dimsum-tray"><span>点心托盘：</span>${trayHtml}</div>
     `;
   }
 
   function renderSettled(state) {
     const r = state.run;
     const s = r.summary;
-    const newBadgeHtml = r.newBadges.length
-      ? `<div style="margin:12px 0;padding:10px;background:#fff2cc;border:2px solid #f4c95d;border-radius:16px;">
-          <div style="font-weight:800;color:#8a5600;margin-bottom:6px;">🎉 本局新解锁徽章！</div>
-          <div style="font-size:15px;font-weight:800;">${r.newBadges.map((id) => { const b = badgeById(id); return b ? `${b.icon} ${esc(b.name)}` : id; }).join('  ')}</div>
-        </div>`
-      : '';
-
+    const unitStars = s.accuracy >= 100 ? 3 : s.accuracy >= 80 ? 2 : s.accuracy >= 60 ? 1 : 0;
     const historyHtml = state.progress.history
-      .map(
-        (h, i) => `
+      .map((h, i) => `
         <div class="history-row">
-          <span>${i === 0 ? '🆕 ' : ''}${MODE_META[h.mode] ? MODE_META[h.mode].icon + ' ' + MODE_META[h.mode].name : h.mode}（${DATA.BALANCE.difficulties[h.difficulty].label}）</span>
+          <span>${i === 0 ? '🆕 ' : ''}${esc(h.unitLabel || (MODE_META[h.mode] ? MODE_META[h.mode].icon + ' ' + MODE_META[h.mode].name : h.mode))}</span>
           <span><strong>${h.correct}/${h.total}</strong>（${h.accuracy}%） · ⭐${h.starsEarned}</span>
-        </div>`
-      )
+        </div>`)
       .join('');
-
-    const cheer =
-      s.accuracy >= 90 ? '太厉害啦，羊城小状元就是你！' : s.accuracy >= 70 ? '非常棒，再玩一局更厉害！' : '很努力啦，点心师傅为你加油！';
 
     return `
       ${renderTopBar(state)}
       <section class="card-panel">
-        <div style="font-size:56px;line-height:1.1;">${s.accuracy >= 85 ? '🏆' : '🎉'}</div>
-        <h2 style="margin:8px 0 4px;font-size:24px;color:var(--gz-kapok-dark);">${cheer}</h2>
-        <div style="font-size:14px;color:var(--gz-sub);font-weight:600;">端上了 ${s.dimsumCount} 笼香喷喷的早茶点心！</div>
+        <div style="font-size:48px;line-height:1.1;">${s.accuracy >= 85 ? '🏆' : '🎉'}</div>
+        ${r.unitId ? `<div style="font-size:28px;margin-top:4px;">${starsText(unitStars)}</div>` : ''}
+        <h2 style="margin:8px 0 4px;font-size:22px;color:var(--gz-kapok-dark);">${s.accuracy >= 90 ? '羊城小状元就是你！' : s.accuracy >= 70 ? '非常棒，再接再厉！' : '很努力啦，继续加油！'}</h2>
+        <div style="font-size:14px;color:var(--gz-sub);font-weight:600;">端上了 ${s.dimsumCount} 笼早茶点心！</div>
         <div class="summary-grid">
           <div class="stat-box"><span class="stat-val">${s.accuracy}%</span><span class="stat-lbl">正确率</span></div>
           <div class="stat-box"><span class="stat-val">+${s.starsEarned}</span><span class="stat-lbl">获得星星</span></div>
@@ -2766,64 +3319,59 @@ html, body {
         <div class="dimsum-tray" style="justify-content:center;margin-bottom:10px;">
           ${r.dimsum.map((d) => `<span class="dimsum-icon" title="${esc(d.name)}">${d.emoji}</span>`).join('') || '<span>下次一定拿满点心！</span>'}
         </div>
-        ${newBadgeHtml}
-        <div class="section-label" style="text-align:left;margin-top:14px;">📜 最近 5 局成绩</div>
+        ${r.newBadges.length ? `<div style="margin:10px 0;padding:10px;background:#fff2cc;border:2px solid #f4c95d;border-radius:16px;font-size:14px;font-weight:800;">🎉 新徽章：${r.newBadges.map((id) => { const b = badgeById(id); return b ? `${b.icon} ${esc(b.name)}` : id; }).join('  ')}</div>` : ''}
+        <div class="section-label" style="text-align:left;margin-top:12px;">📜 最近 5 局成绩</div>
         <div class="history-list">${historyHtml || '<div style="font-size:13px;color:var(--gz-sub);">暂无记录</div>'}</div>
         <div class="btn-row">
-          <button class="btn-primary" data-action="replay" data-mode="${r.mode}">再来一局 🔁</button>
-          <button class="btn-secondary" data-action="go-home">回早茶首页 🏠</button>
+          <button class="btn-primary" data-action="replay" data-mode="${r.mode}" data-unit="${r.unitId || ''}">再来一局 🔁</button>
+          <button class="btn-secondary" data-action="go-home">回单元地图 🏠</button>
         </div>
       </section>
     `;
   }
 
   function renderPausedModal() {
-    return `
-      <div class="overlay-backdrop">
-        <div class="modal-box" style="text-align:center;">
-          <h2>⏸ 喝口早茶歇一歇</h2>
-          <p style="font-size:14px;color:var(--gz-sub);margin:0 0 16px;">进度已经帮你自动存好啦，随时可以继续！</p>
-          <div class="btn-row">
-            <button class="btn-primary" data-action="resume">继续闯关 ▶</button>
-            <button class="btn-secondary" data-action="go-home">回首页（保留进度）</button>
-          </div>
-        </div>
-      </div>`;
+    return `<div class="overlay-backdrop"><div class="modal-box" style="text-align:center;">
+      <h2>⏸ 喝口早茶歇一歇</h2>
+      <p style="font-size:14px;color:var(--gz-sub);margin:0 0 16px;">进度已自动保存，随时可以回来继续！</p>
+      <div class="btn-row">
+        <button class="btn-primary" data-action="resume">继续闯关 ▶</button>
+        <button class="btn-secondary" data-action="go-home">回首页（保留进度）</button>
+      </div>
+    </div></div>`;
   }
 
   function renderParentModal(state) {
     const p = state.progress;
     const rate = (sub) => {
       const s = p.bySubject[sub];
-      if (!s || !s.answered) return '暂无';
-      return `${Math.round((s.correct / s.answered) * 100)}%（${s.correct}/${s.answered}）`;
+      return !s || !s.answered ? '暂无' : `${Math.round((s.correct / s.answered) * 100)}%（${s.correct}/${s.answered}）`;
     };
     const weakHtml = p.weakSpots.length
       ? p.weakSpots.map((w) => `<span class="weak-chip">${esc(w.topic)} ×${w.count}</span>`).join('')
       : '<span style="font-size:13px;color:#1e9e75;font-weight:700;">目前没有薄弱知识点，真棒！</span>';
+    const doneUnits = Object.values(p.unitStats || {}).filter((u) => u.stars >= 1).length;
 
-    return `
-      <div class="overlay-backdrop" data-action="close-parent-bg">
-        <div class="modal-box">
-          <h2>👨‍👩‍👧 家长小看板</h2>
-          <div class="parent-stat-row"><span>今日答题</span><span>${p.today.correct} / ${p.today.answered} 题</span></div>
-          <div class="parent-stat-row"><span>累计总星星</span><span>⭐ ${p.totalStars}（最高连对 ${p.bestStreak}）</span></div>
-          <div class="parent-stat-row"><span>语文（部编版）</span><span>${rate('cn')}</span></div>
-          <div class="parent-stat-row"><span>数学（人教版）</span><span>${rate('math')}</span></div>
-          <div class="parent-stat-row"><span>英语（广州口语）</span><span>${rate('en')}</span></div>
-          <div class="section-label" style="margin:12px 0 4px;">需要多鼓励的小知识点</div>
-          <div style="margin-bottom:12px;">${weakHtml}</div>
-          <div class="section-label" style="margin:12px 0 6px;">声音设置</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
-            <button class="icon-btn" data-action="toggle-sound">${p.soundOn ? '🔔 音效：开' : '🔕 音效：关'}</button>
-            <button class="icon-btn" data-action="toggle-speech">${p.speechOn ? '🔊 朗读：开' : '🔇 朗读：关'}</button>
-          </div>
-          <div class="btn-row" style="justify-content:space-between;">
-            <button class="btn-secondary" style="color:#b93822;border-color:#f0b5ab;" data-action="reset-all">清空全部进度</button>
-            <button class="btn-primary" style="min-height:44px;padding:8px 20px;font-size:15px;" data-action="close-parent">关闭</button>
-          </div>
-        </div>
-      </div>`;
+    return `<div class="overlay-backdrop" data-action="close-parent-bg"><div class="modal-box">
+      <h2>👨‍👩‍👧 家长小看板（v2 新教材版）</h2>
+      <div class="parent-stat-row"><span>今日答题</span><span>${p.today.correct} / ${p.today.answered} 题</span></div>
+      <div class="parent-stat-row"><span>累计总星星</span><span>⭐ ${p.totalStars}（最高连对 ${p.bestStreak}）</span></div>
+      <div class="parent-stat-row"><span>已点亮单元</span><span>${doneUnits} / ${DATA.UNITS.length} 单元</span></div>
+      <div class="parent-stat-row"><span>语文（新统编版）</span><span>${rate('cn')}</span></div>
+      <div class="parent-stat-row"><span>数学（新人教版）</span><span>${rate('math')}</span></div>
+      <div class="parent-stat-row"><span>英语（广州口语）</span><span>${rate('en')}</span></div>
+      <div class="section-label" style="margin:12px 0 4px;">需要多鼓励的小知识点</div>
+      <div style="margin-bottom:12px;">${weakHtml}</div>
+      <div style="font-size:12px;color:var(--gz-sub);margin-bottom:12px;">注：英语下册 U1–U2 公开目录暂未核实到原文，若孩子手头有课本拍目录即可补齐。</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+        <button class="icon-btn" data-action="toggle-sound">${p.soundOn ? '🔔 音效：开' : '🔕 音效：关'}</button>
+        <button class="icon-btn" data-action="toggle-speech">${p.speechOn ? '🔊 朗读：开' : '🔇 朗读：关'}</button>
+      </div>
+      <div class="btn-row" style="justify-content:space-between;">
+        <button class="btn-secondary" style="color:#b93822;border-color:#f0b5ab;" data-action="reset-all">清空全部进度</button>
+        <button class="btn-primary" style="min-height:44px;padding:8px 20px;font-size:15px;" data-action="close-parent">关闭</button>
+      </div>
+    </div></div>`;
   }
 
   function render() {
@@ -2832,9 +3380,7 @@ html, body {
     if (curQ && curQ.id !== lastQuestionId) {
       lastQuestionId = curQ.id;
       make10Moved = 0;
-      if (state.phase === 'playing') {
-        speak(curQ.speakText, curQ.speakLang);
-      }
+      if (state.phase === 'playing') speak(curQ.speakText, curQ.speakLang);
     }
     if (!curQ) lastQuestionId = '';
 
@@ -2842,216 +3388,107 @@ html, body {
     if (state.phase === 'ready') body = renderHome(state);
     else if (state.phase === 'playing' || state.phase === 'paused') body = renderPlaying(state);
     else if (state.phase === 'settled') body = renderSettled(state);
-
     if (state.phase === 'paused') body += renderPausedModal();
     if (parentModalOpen) body += renderParentModal(state);
-
     appEl.innerHTML = body;
   }
 
   // ==================== 事件代理 ====================
   appEl.addEventListener('click', (e) => {
-    const target = e.target.closest('[data-action]');
-    if (!target) return;
-    const action = target.dataset.action;
+    const t = e.target.closest('[data-action]');
+    if (!t) return;
+    const action = t.dataset.action;
 
     if (action === 'close-parent-bg') {
-      if (e.target === target) {
-        parentModalOpen = false;
-        render();
-      }
+      if (e.target === t) { parentModalOpen = false; render(); }
       return;
     }
-
-    if (action === 'set-diff') {
-      sfxTap();
-      engine.setDifficulty(target.dataset.diff);
-      persist();
-      render();
-      return;
+    if (action === 'set-sem') { sfxTap(); engine.setSemester(t.dataset.sem); persist(); render(); return; }
+    if (action === 'filter-unit') { sfxTap(); unitFilter = t.dataset.subj; render(); return; }
+    if (action === 'set-diff') { sfxTap(); engine.setDifficulty(t.dataset.diff); persist(); render(); return; }
+    if (action === 'start-mode') {
+      sfxTap(); pendingResumeSnapshot = null;
+      const st = engine.getState();
+      engine.startRun({ mode: t.dataset.mode, semester: st.progress.semester, difficulty: st.progress.difficulty });
+      persist(); render(); return;
     }
-
-    if (action === 'start-mode' || action === 'replay') {
-      sfxTap();
-      pendingResumeSnapshot = null;
-      const mode = target.dataset.mode;
-      engine.startRun(mode, engine.getState().progress.difficulty);
-      persist();
-      render();
-      return;
+    if (action === 'start-unit') {
+      sfxTap(); pendingResumeSnapshot = null;
+      const st = engine.getState();
+      engine.startRun({ unitId: t.dataset.unit, difficulty: st.progress.difficulty });
+      persist(); render(); return;
     }
-
-    if (action === 'resume-saved') {
-      if (pendingResumeSnapshot) {
-        engine.restore(pendingResumeSnapshot);
-        engine.resume();
-        pendingResumeSnapshot = null;
-        sfxTap();
-        persist();
-        render();
-      }
-      return;
+    if (action === 'replay') {
+      sfxTap(); pendingResumeSnapshot = null;
+      const st = engine.getState();
+      engine.startRun({ mode: t.dataset.mode, unitId: t.dataset.unit || null, semester: st.progress.semester, difficulty: st.progress.difficulty });
+      persist(); render(); return;
     }
-
-    if (action === 'discard-saved') {
-      pendingResumeSnapshot = null;
-      sfxTap();
-      persist();
-      render();
-      return;
+    if (action === 'resume-saved' && pendingResumeSnapshot) {
+      engine.restore(pendingResumeSnapshot); engine.resume(); pendingResumeSnapshot = null; sfxTap(); persist(); render(); return;
     }
-
+    if (action === 'discard-saved') { pendingResumeSnapshot = null; sfxTap(); persist(); render(); return; }
     if (action === 'move-one') {
       const q = engine.getState().run && engine.getState().run.currentQuestion;
       if (q && q.visual && q.visual.type === 'make10' && make10Moved < q.visual.need) {
-        make10Moved += 1;
-        sfxTap();
-        if (make10Moved === q.visual.need) {
-          playTone(659.25, 0.16, 'triangle', 0, 0.12);
-          playTone(880, 0.22, 'sine', 0.1, 0.12);
-        }
+        make10Moved += 1; sfxTap();
+        if (make10Moved === q.visual.need) { playTone(659.25, 0.16, 'triangle', 0, 0.12); playTone(880, 0.22, 'sine', 0.1, 0.12); }
         render();
       }
       return;
     }
-
     if (action === 'answer') {
-      const res = engine.submitAnswer(target.dataset.value);
+      const res = engine.submitAnswer(t.dataset.value);
       if (res.ok) {
-        if (res.feedback.correct) {
-          sfxCorrect();
-          launchConfetti(res.feedback.comboBonus ? 42 : 22);
-        } else {
-          sfxWrong();
-        }
-        persist();
-        render();
+        if (res.feedback.correct) { sfxCorrect(); launchConfetti(res.feedback.comboBonus ? 40 : 20); }
+        else sfxWrong();
+        persist(); render();
       }
       return;
     }
-
     if (action === 'next') {
       sfxTap();
       const s = engine.nextQuestion();
-      if (s.phase === 'settled') {
-        sfxFanfare();
-        launchConfetti(58);
-      }
-      persist();
-      render();
-      return;
+      if (s.phase === 'settled') { sfxFanfare(); launchConfetti(54); }
+      persist(); render(); return;
     }
-
     if (action === 'speak') {
       const q = engine.getState().run && engine.getState().run.currentQuestion;
       if (q) speak(q.speakText, q.speakLang);
       return;
     }
-
-    if (action === 'pause') {
-      engine.pause();
-      persist();
-      render();
-      return;
-    }
-
-    if (action === 'resume') {
-      engine.resume();
-      persist();
-      render();
-      return;
-    }
-
+    if (action === 'pause') { engine.pause(); persist(); render(); return; }
+    if (action === 'resume') { engine.resume(); persist(); render(); return; }
     if (action === 'go-home') {
       const st = engine.getState();
-      if (st.phase === 'paused' && st.run) {
-        pendingResumeSnapshot = engine.serialize();
-        writeSave(pendingResumeSnapshot);
-      }
+      if (st.phase === 'paused' && st.run) { pendingResumeSnapshot = engine.serialize(); writeSave(pendingResumeSnapshot); }
       engine.goHome();
       if (!pendingResumeSnapshot) persist();
-      render();
-      return;
+      render(); return;
     }
-
-    if (action === 'open-parent') {
-      parentModalOpen = true;
-      render();
-      return;
-    }
-
-    if (action === 'close-parent') {
-      parentModalOpen = false;
-      render();
-      return;
-    }
-
-    if (action === 'toggle-sound') {
-      engine.toggleSound();
-      persist();
-      render();
-      return;
-    }
-
-    if (action === 'toggle-speech') {
-      engine.toggleSpeech();
-      persist();
-      render();
-      return;
-    }
-
+    if (action === 'open-parent') { parentModalOpen = true; render(); return; }
+    if (action === 'close-parent') { parentModalOpen = false; render(); return; }
+    if (action === 'toggle-sound') { engine.toggleSound(); persist(); render(); return; }
+    if (action === 'toggle-speech') { engine.toggleSpeech(); persist(); render(); return; }
     if (action === 'reset-all') {
-      if (window.confirm('确定要清空所有星星、徽章和成绩记录吗？')) {
-        pendingResumeSnapshot = null;
-        engine.resetProgress();
-        parentModalOpen = false;
-        persist();
-        render();
+      if (window.confirm('确定要清空所有星星、徽章和单元记录吗？')) {
+        pendingResumeSnapshot = null; engine.resetProgress(); parentModalOpen = false; persist(); render();
       }
     }
   });
 
-  // 键盘支持（1-4 选答案，Enter/Space 下一题，R 重读，P/Esc 暂停）
   window.addEventListener('keydown', (e) => {
     const state = engine.getState();
-    if (parentModalOpen) {
-      if (e.key === 'Escape') {
-        parentModalOpen = false;
-        render();
-      }
-      return;
-    }
-    if (state.phase === 'paused') {
-      if (e.key === 'Escape' || e.key.toLowerCase() === 'p') {
-        engine.resume();
-        persist();
-        render();
-      }
-      return;
-    }
+    if (parentModalOpen) { if (e.key === 'Escape') { parentModalOpen = false; render(); } return; }
+    if (state.phase === 'paused') { if (e.key === 'Escape' || e.key.toLowerCase() === 'p') { engine.resume(); persist(); render(); } return; }
     if (state.phase !== 'playing' || !state.run) return;
-
-    if (e.key === 'Escape' || e.key.toLowerCase() === 'p') {
-      engine.pause();
-      persist();
-      render();
-      return;
-    }
-    if (e.key.toLowerCase() === 'r') {
-      const q = state.run.currentQuestion;
-      if (q) speak(q.speakText, q.speakLang);
-      return;
-    }
+    if (e.key === 'Escape' || e.key.toLowerCase() === 'p') { engine.pause(); persist(); render(); return; }
+    if (e.key.toLowerCase() === 'r' && state.run.currentQuestion) { speak(state.run.currentQuestion.speakText, state.run.currentQuestion.speakLang); return; }
     if (state.run.awaitingNext && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault();
       const s = engine.nextQuestion();
-      if (s.phase === 'settled') {
-        sfxFanfare();
-        launchConfetti(58);
-      }
-      persist();
-      render();
-      return;
+      if (s.phase === 'settled') { sfxFanfare(); launchConfetti(54); }
+      persist(); render(); return;
     }
     const idx = ['1', '2', '3', '4'].indexOf(e.key);
     if (idx >= 0 && !state.run.awaitingNext && state.run.currentQuestion) {
@@ -3059,69 +3496,27 @@ html, body {
       if (opt) {
         const res = engine.submitAnswer(opt.value);
         if (res.ok) {
-          if (res.feedback.correct) {
-            sfxCorrect();
-            launchConfetti(22);
-          } else {
-            sfxWrong();
-          }
-          persist();
-          render();
+          if (res.feedback.correct) { sfxCorrect(); launchConfetti(20); }
+          else sfxWrong();
+          persist(); render();
         }
       }
     }
   });
 
-  // ==================== 暴露 Game-Anything 风格接口 ====================
   window.__GA__ = {
     id: 'yangcheng-grade1-game',
-    title: '羊城小状元：早茶闯关记',
+    version: '2.0.0',
+    title: '羊城小状元：早茶闯关记 v2',
     getState: () => engine.getState(),
     setSeed: (s) => engine.reseed(s),
-    startRun: (mode, diff) => {
-      pendingResumeSnapshot = null;
-      const st = engine.startRun(mode, diff);
-      persist();
-      render();
-      return st;
-    },
-    submitAnswer: (v) => {
-      const res = engine.submitAnswer(v);
-      persist();
-      render();
-      return res;
-    },
-    nextQuestion: () => {
-      const st = engine.nextQuestion();
-      persist();
-      render();
-      return st;
-    },
-    pause: () => {
-      const st = engine.pause();
-      persist();
-      render();
-      return st;
-    },
-    resume: () => {
-      const st = engine.resume();
-      persist();
-      render();
-      return st;
-    },
-    goHome: () => {
-      const st = engine.goHome();
-      persist();
-      render();
-      return st;
-    },
-    resetProgress: () => {
-      pendingResumeSnapshot = null;
-      const st = engine.resetProgress();
-      persist();
-      render();
-      return st;
-    },
+    startRun: (arg1, arg2) => { pendingResumeSnapshot = null; const st = engine.startRun(arg1, arg2); persist(); render(); return st; },
+    submitAnswer: (v) => { const r = engine.submitAnswer(v); persist(); render(); return r; },
+    nextQuestion: () => { const st = engine.nextQuestion(); persist(); render(); return st; },
+    pause: () => { const st = engine.pause(); persist(); render(); return st; },
+    resume: () => { const st = engine.resume(); persist(); render(); return st; },
+    goHome: () => { const st = engine.goHome(); persist(); render(); return st; },
+    resetProgress: () => { pendingResumeSnapshot = null; const st = engine.resetProgress(); persist(); render(); return st; },
   };
 
   render();
