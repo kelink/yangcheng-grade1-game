@@ -1,0 +1,3132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>羊城小状元：早茶闯关记</title>
+  <style>
+/* 《羊城小状元：早茶闯关记》绘本暖色主题（无外部字体/图片依赖，手机竖屏与平板通用） */
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  background: var(--background, #fdf4e7);
+  color: var(--foreground, #2b2118);
+  line-height: 1.45;
+  overflow-x: hidden;
+}
+
+.app-shell {
+  --gz-cream: #fff9f0;
+  --gz-paper: #fef0da;
+  --gz-kapok: #e5534b;
+  --gz-kapok-dark: #c53b34;
+  --gz-gold: #f5a623;
+  --gz-gold-soft: #fff2cc;
+  --gz-jade: #1e9e75;
+  --gz-jade-soft: #e2f6ef;
+  --gz-river: #2c7be5;
+  --gz-river-soft: #e6f0ff;
+  --gz-ink: #2b2118;
+  --gz-sub: #6f5b49;
+  --gz-line: #ead7bc;
+  --gz-radius: 22px;
+  --gz-shadow: 0 8px 24px rgba(133, 86, 36, 0.12);
+
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 14px 14px 28px;
+  position: relative;
+  z-index: 1;
+}
+
+#confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 50;
+}
+
+/* 顶部状态栏 */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--gz-cream);
+  border: 2px solid var(--gz-line);
+  border-radius: 18px;
+  padding: 10px 14px;
+  box-shadow: 0 4px 12px rgba(133, 86, 36, 0.08);
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--gz-kapok-dark);
+}
+
+.topbar-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--gz-gold-soft);
+  color: #8a5600;
+  border: 1.5px solid #f7d98e;
+}
+
+.pill.streak {
+  background: #ffe8e3;
+  color: #b93822;
+  border-color: #f8bfb3;
+}
+
+.icon-btn {
+  border: 2px solid var(--gz-line);
+  background: #fff;
+  color: var(--gz-ink);
+  border-radius: 12px;
+  padding: 6px 11px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.icon-btn:active {
+  transform: scale(0.95);
+}
+
+.icon-btn:hover {
+  background: var(--gz-paper);
+}
+
+/* 首页英雄区 */
+.hero {
+  background: linear-gradient(155deg, #fff5e3 0%, #ffe6d5 58%, #e4f5ee 100%);
+  border: 2.5px solid #f0cba8;
+  border-radius: var(--gz-radius);
+  padding: 20px 18px 18px;
+  box-shadow: var(--gz-shadow);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.hero-mascot {
+  flex: 0 0 92px;
+  width: 92px;
+  height: 92px;
+  animation: bob 2.8s ease-in-out infinite;
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+.hero-copy h1 {
+  margin: 0 0 4px;
+  font-size: 24px;
+  line-height: 1.2;
+  color: var(--gz-kapok-dark);
+  letter-spacing: 0.5px;
+}
+
+.hero-copy p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--gz-sub);
+  font-weight: 600;
+}
+
+.curriculum-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.tag-chip {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1.5px solid var(--gz-line);
+  color: var(--gz-ink);
+}
+
+/* 存档继续提示 */
+.resume-banner {
+  background: #fff2cc;
+  border: 2px solid #f4c95d;
+  border-radius: 18px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.resume-banner strong {
+  font-size: 15px;
+  color: #7c4d00;
+}
+
+/* 难度选择 */
+.section-label {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--gz-sub);
+  margin: 12px 4px 8px;
+  letter-spacing: 0.3px;
+}
+
+.diff-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.diff-btn {
+  border: 2.5px solid var(--gz-line);
+  background: var(--gz-cream);
+  border-radius: 16px;
+  padding: 10px 8px;
+  text-align: center;
+  cursor: pointer;
+  color: var(--gz-ink);
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.diff-btn:active {
+  transform: scale(0.96);
+}
+
+.diff-btn .diff-name {
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.diff-btn .diff-desc {
+  display: block;
+  font-size: 11px;
+  color: var(--gz-sub);
+  margin-top: 2px;
+}
+
+.diff-btn.active {
+  border-color: var(--gz-kapok);
+  background: #fff0ee;
+  color: var(--gz-kapok-dark);
+  box-shadow: 0 4px 12px rgba(229, 83, 75, 0.18);
+}
+
+/* 关卡卡片 */
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 460px) {
+  .mode-grid {
+    grid-template-columns: 1fr;
+  }
+  .hero {
+    flex-direction: column;
+    text-align: center;
+  }
+  .curriculum-tags {
+    justify-content: center;
+  }
+}
+
+.mode-card {
+  border: 2.5px solid transparent;
+  border-radius: var(--gz-radius);
+  padding: 16px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 6px 18px rgba(133, 86, 36, 0.1);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  color: var(--gz-ink);
+  min-height: 112px;
+}
+
+.mode-card:hover {
+  transform: translateY(-2px);
+}
+
+.mode-card:active {
+  transform: scale(0.97);
+}
+
+.mode-card.mix {
+  background: linear-gradient(135deg, #fff0eb 0%, #ffe0cf 100%);
+  border-color: #f3b29d;
+}
+
+.mode-card.cn {
+  background: linear-gradient(135deg, #fff8e2 0%, #fde8b4 100%);
+  border-color: #f1cb71;
+}
+
+.mode-card.math {
+  background: linear-gradient(135deg, #e7f8f1 0%, #cdeee0 100%);
+  border-color: #8fd7ba;
+}
+
+.mode-card.en {
+  background: linear-gradient(135deg, #eaf2ff 0%, #d4e6ff 100%);
+  border-color: #9ec0f6;
+}
+
+.mode-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 26px;
+}
+
+.mode-title {
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.mode-sub {
+  font-size: 12.5px;
+  color: var(--gz-sub);
+  font-weight: 600;
+}
+
+.mode-go {
+  margin-top: auto;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--gz-kapok-dark);
+}
+
+/* 主按钮 */
+.btn-primary {
+  background: linear-gradient(180deg, #ef665e 0%, #d9463e 100%);
+  color: #fff;
+  border: none;
+  border-radius: 16px;
+  padding: 13px 22px;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #a9322c, 0 8px 16px rgba(217, 70, 62, 0.28);
+  transition: transform 0.1s ease;
+  min-height: 52px;
+}
+
+.btn-primary:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #a9322c;
+}
+
+.btn-secondary {
+  background: #fff;
+  color: var(--gz-ink);
+  border: 2px solid var(--gz-line);
+  border-radius: 14px;
+  padding: 10px 16px;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  min-height: 46px;
+}
+
+.btn-secondary:hover {
+  background: var(--gz-paper);
+}
+
+/* 徽章预览 */
+.mini-badges {
+  background: var(--gz-cream);
+  border: 2px solid var(--gz-line);
+  border-radius: var(--gz-radius);
+  padding: 14px;
+  margin-top: 14px;
+}
+
+.badge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+.badge-item {
+  border-radius: 14px;
+  padding: 8px 6px;
+  text-align: center;
+  border: 1.5px solid var(--gz-line);
+  background: #fff;
+  font-size: 12px;
+}
+
+.badge-item.locked {
+  opacity: 0.45;
+  filter: grayscale(0.8);
+}
+
+.badge-item.unlocked {
+  background: linear-gradient(180deg, #fff9e3 0%, #ffefc0 100%);
+  border-color: #f3c655;
+}
+
+.badge-icon {
+  font-size: 24px;
+  display: block;
+}
+
+.badge-name {
+  font-weight: 800;
+  display: block;
+  margin-top: 2px;
+}
+
+/* 游戏题目卡 */
+.game-card {
+  background: var(--gz-cream);
+  border: 3px solid var(--gz-line);
+  border-radius: 26px;
+  padding: 18px 16px 20px;
+  box-shadow: var(--gz-shadow);
+  position: relative;
+}
+
+.game-card.subj-cn { border-color: #f1cb71; }
+.game-card.subj-math { border-color: #8fd7ba; }
+.game-card.subj-en { border-color: #9ec0f6; }
+
+.progress-wrap {
+  margin-bottom: 12px;
+}
+
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--gz-sub);
+  margin-bottom: 6px;
+}
+
+.progress-bar {
+  height: 12px;
+  border-radius: 999px;
+  background: #f0e3cf;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f5a623 0%, #e5534b 100%);
+  transition: width 0.35s ease;
+}
+
+.question-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.q-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  background: var(--gz-paper);
+  color: var(--gz-ink);
+}
+
+.q-tag.cn { background: #fff0c2; color: #875500; }
+.q-tag.math { background: #ddf6ec; color: #0e6f51; }
+.q-tag.en { background: #e3eeff; color: #1d57b0; }
+.q-tag.retry { background: #ffe4e0; color: #b93822; margin-left: 6px; }
+
+.q-prompt {
+  font-size: 18px;
+  font-weight: 800;
+  text-align: center;
+  margin: 6px 0 10px;
+  color: var(--gz-ink);
+}
+
+.q-stage {
+  background: #fff;
+  border: 2px dashed var(--gz-line);
+  border-radius: 20px;
+  padding: 16px 12px;
+  margin-bottom: 16px;
+  text-align: center;
+  min-height: 118px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.q-emoji-big {
+  font-size: 50px;
+  line-height: 1.1;
+}
+
+.q-big-text {
+  font-size: 38px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: var(--gz-kapok-dark);
+  line-height: 1.25;
+}
+
+.q-big-text.poem {
+  font-size: 23px;
+  color: var(--gz-ink);
+}
+
+.color-swatch-big {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+}
+
+/* 数学互动：十格黄金蒸笼 */
+.tenframe-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.tenframe-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.steamer {
+  background: #f5dfb8;
+  border: 3px solid #c99b5b;
+  border-radius: 16px;
+  padding: 8px;
+  display: grid;
+  grid-template-columns: repeat(5, 36px);
+  grid-auto-rows: 36px;
+  gap: 5px;
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.steamer.full-ten {
+  border-color: #f5a623;
+  background: #fff2bd;
+  box-shadow: 0 0 0 4px rgba(245, 166, 35, 0.3);
+}
+
+.slot {
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1.5px dashed #d3b27c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+
+.slot.filled-a {
+  background: #ffe9d6;
+  border: 1.5px solid #e7a977;
+}
+
+.slot.filled-b {
+  background: #daf4e8;
+  border: 1.5px solid #6dc49e;
+  animation: pop 0.22s ease;
+}
+
+.dot-pile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  max-width: 190px;
+  padding: 6px;
+  background: #f8f1e6;
+  border-radius: 14px;
+  border: 1.5px solid var(--gz-line);
+}
+
+.tap-dot {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid #5bbf96;
+  background: #e1f8ed;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.tap-dot:active {
+  transform: scale(0.86);
+}
+
+.tap-dot.dim {
+  opacity: 0.32;
+  filter: grayscale(0.7);
+  text-decoration: line-through;
+}
+
+.helper-note {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gz-jade);
+}
+
+.compare-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-size: 32px;
+  font-weight: 900;
+}
+
+.compare-box {
+  min-width: 78px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: #eef6ff;
+  border: 2.5px solid #9ec0f6;
+  color: #1c4e9d;
+}
+
+.compare-croc {
+  width: 68px;
+  height: 52px;
+}
+
+/* 选项按钮（大热区） */
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.opt-btn {
+  min-height: 62px;
+  border: 2.5px solid var(--gz-line);
+  border-radius: 18px;
+  background: #fff;
+  color: var(--gz-ink);
+  font-size: 22px;
+  font-weight: 800;
+  padding: 10px 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 0 #e2cba9;
+  transition: transform 0.1s ease, background 0.14s ease, border-color 0.14s ease;
+}
+
+.opt-btn:hover:not(:disabled) {
+  background: #fff6e6;
+}
+
+.opt-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #e2cba9;
+}
+
+.opt-btn.balloon {
+  border-radius: 28px 28px 24px 24px;
+  border-color: #9ec0f6;
+  background: linear-gradient(180deg, #ffffff 0%, #edf4ff 100%);
+  box-shadow: 0 4px 0 #9ec0f6;
+}
+
+.opt-btn.correct {
+  background: #dff7eb;
+  border-color: #1e9e75;
+  color: #0d6a4c;
+  box-shadow: 0 4px 0 #1e9e75;
+  animation: pop 0.3s ease;
+}
+
+.opt-btn.wrong {
+  background: #fff0ed;
+  border-color: #e58373;
+  color: #a13a29;
+  box-shadow: 0 4px 0 #e58373;
+}
+
+.opt-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 0, 0, 0.15);
+  flex: 0 0 24px;
+}
+
+@keyframes pop {
+  0% { transform: scale(0.92); }
+  60% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+/* 反馈条 */
+.feedback-panel {
+  margin-top: 14px;
+  border-radius: 18px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: pop 0.25s ease;
+}
+
+.feedback-panel.ok {
+  background: #e1f8ed;
+  border: 2.5px solid #6ec9a3;
+}
+
+.feedback-panel.try {
+  background: #fff2dc;
+  border: 2.5px solid #f4c469;
+}
+
+.feedback-title {
+  font-size: 18px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.feedback-hint {
+  font-size: 14px;
+  color: var(--gz-sub);
+  font-weight: 600;
+}
+
+/* 点心托盘 */
+.dimsum-tray {
+  margin-top: 12px;
+  background: var(--gz-cream);
+  border: 2px solid var(--gz-line);
+  border-radius: 16px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gz-sub);
+}
+
+.dimsum-icon {
+  font-size: 22px;
+  animation: pop 0.25s ease;
+}
+
+/* 结算与弹窗 */
+.card-panel {
+  background: var(--gz-cream);
+  border: 2.5px solid var(--gz-line);
+  border-radius: 26px;
+  padding: 20px 18px;
+  box-shadow: var(--gz-shadow);
+  text-align: center;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.stat-box {
+  background: #fff;
+  border: 2px solid var(--gz-line);
+  border-radius: 16px;
+  padding: 12px 6px;
+}
+
+.stat-val {
+  font-size: 26px;
+  font-weight: 900;
+  color: var(--gz-kapok-dark);
+  display: block;
+}
+
+.stat-lbl {
+  font-size: 12px;
+  color: var(--gz-sub);
+  font-weight: 700;
+}
+
+.history-list {
+  text-align: left;
+  background: #fff;
+  border: 2px solid var(--gz-line);
+  border-radius: 16px;
+  padding: 10px 12px;
+  margin: 12px 0;
+}
+
+.history-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  padding: 5px 0;
+  border-bottom: 1px dashed var(--gz-line);
+}
+
+.history-row:last-child {
+  border-bottom: none;
+}
+
+.btn-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.overlay-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(43, 33, 24, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 60;
+}
+
+.modal-box {
+  background: var(--gz-cream);
+  border: 3px solid var(--gz-line);
+  border-radius: 24px;
+  padding: 20px;
+  width: 100%;
+  max-width: 440px;
+  max-height: 85%;
+  overflow-y: auto;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+  text-align: left;
+}
+
+.modal-box h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+  color: var(--gz-kapok-dark);
+}
+
+.parent-stat-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--gz-line);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.weak-chip {
+  display: inline-block;
+  margin: 4px 4px 0 0;
+  padding: 4px 10px;
+  background: #ffe8e3;
+  color: #a13a29;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+</style>
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+  <div id="app" class="app-shell"></div>
+  <script>
+/**
+ * 《羊城小状元：早茶闯关记》题库与平衡参数
+ * 对齐广州市小学一年级：
+ * - 语文：部编版（人教社）一年级上/下册
+ * - 数学：人教版一年级上/下册（动态生成 + 具象化交互道具）
+ * - 英语：广州出版社《英语口语》一年级第一、二册启蒙
+ */
+(function (root) {
+  'use strict';
+
+  const BALANCE = {
+    version: 1,
+    difficulties: {
+      easy: {
+        label: '入门',
+        desc: '10以内加减 · 常见拼音与单词',
+        roundLength: 9,
+        mathMaxSum: 10,
+        starsPerCorrect: 1,
+        comboBonusAt: 3,
+      },
+      normal: {
+        label: '进阶',
+        desc: '20以内凑十 · 量词古诗 · 整点半点',
+        roundLength: 12,
+        mathMaxSum: 20,
+        starsPerCorrect: 1,
+        comboBonusAt: 3,
+      },
+      challenge: {
+        label: '挑战',
+        desc: '综合提速 · 20以内退位与进阶题',
+        roundLength: 15,
+        mathMaxSum: 20,
+        starsPerCorrect: 2,
+        comboBonusAt: 3,
+      },
+    },
+    retryDelayQuestions: 2,
+    maxHistoryEntries: 5,
+    badges: [
+      { id: 'first_star', icon: '🌸', name: '木棉新星', desc: '完成第 1 题' },
+      { id: 'first_run', icon: '🏆', name: '早茶小客官', desc: '完成第 1 局闯关' },
+      { id: 'streak_3', icon: '🔥', name: '三连小火苗', desc: '连续答对 3 题' },
+      { id: 'streak_5', icon: '⚡', name: '五连小天才', desc: '连续答对 5 题' },
+      { id: 'streak_8', icon: '👑', name: '十项全能王', desc: '连续答对 8 题' },
+      { id: 'cn_5', icon: '🥟', name: '早茶识字星', desc: '累计答对 5 道语文题' },
+      { id: 'cn_15', icon: '📜', name: '小小木棉诗人', desc: '累计答对 15 道语文题' },
+      { id: 'math_5', icon: '🚂', name: '点心凑十手', desc: '累计答对 5 道数学题' },
+      { id: 'math_15', icon: '🧮', name: '珠江神算子', desc: '累计答对 15 道数学题' },
+      { id: 'en_5', icon: '🎈', name: '气球英语星', desc: '累计答对 5 道英语题' },
+      { id: 'en_15', icon: '🌍', name: '羊城小翻译', desc: '累计答对 15 道英语题' },
+      { id: 'all_round', icon: '🐐', name: '羊城小状元', desc: '综合闯关正确率 ≥ 85%' },
+    ],
+  };
+
+  // ==================== 语文（部编版一年级） ====================
+  const CN_PINYIN = [
+    { char: '山', pinyin: 'shān', options: ['shān', 'sān', 'shán', 'shǎn'], hint: '翘舌音 sh，第一声平平读', emoji: '⛰️', level: 1 },
+    { char: '水', pinyin: 'shuǐ', options: ['shuǐ', 'suǐ', 'shuí', 'shuì'], hint: '翘舌音 sh，第三声拐个弯', emoji: '💧', level: 1 },
+    { char: '火', pinyin: 'huǒ', options: ['huǒ', 'huō', 'huó', 'huò'], hint: '第三声，先降后升', emoji: '🔥', level: 1 },
+    { char: '日', pinyin: 'rì', options: ['rì', 'lì', 'rí', 'rǐ'], hint: '卷舌音 r，第四声干脆下降', emoji: '☀️', level: 1 },
+    { char: '月', pinyin: 'yuè', options: ['yuè', 'yüè', 'yué', 'yè'], hint: '整体认读音节 yue，去掉两点', emoji: '🌙', level: 1 },
+    { char: '花', pinyin: 'huā', options: ['huā', 'hā', 'huá', 'fā'], hint: '三拼音节 h-u-ā，第一声', emoji: '🌺', level: 1 },
+    { char: '鸟', pinyin: 'niǎo', options: ['niǎo', 'liǎo', 'nǎo', 'niào'], hint: '鼻音 n，第三声', emoji: '🐦', level: 1 },
+    { char: '鱼', pinyin: 'yú', options: ['yú', 'yǘ', 'yǔ', 'yù'], hint: '整体认读音节 yu，第二声往上扬', emoji: '🐟', level: 1 },
+    { char: '马', pinyin: 'mǎ', options: ['mǎ', 'mā', 'má', 'mà'], hint: '第三声，小马跑得稳稳的', emoji: '🐴', level: 1 },
+    { char: '云', pinyin: 'yún', options: ['yún', 'yǘn', 'yǔn', 'yìn'], hint: '整体认读音节 yun，第二声', emoji: '☁️', level: 1 },
+    { char: '风', pinyin: 'fēng', options: ['fēng', 'fēn', 'hēng', 'féng'], hint: '后鼻音 eng，第一声', emoji: '🍃', level: 1 },
+    { char: '羊', pinyin: 'yáng', options: ['yáng', 'yán', 'yǎng', 'ráng'], hint: '后鼻音 ang，第二声，广州五羊', emoji: '🐐', level: 1 },
+    { char: '竹', pinyin: 'zhú', options: ['zhú', 'zú', 'zhǔ', 'zhù'], hint: '翘舌音 zh，第二声', emoji: '🎋', level: 2 },
+    { char: '草', pinyin: 'cǎo', options: ['cǎo', 'chǎo', 'cáo', 'cào'], hint: '平舌音 c，第三声', emoji: '🌱', level: 2 },
+    { char: '虫', pinyin: 'chóng', options: ['chóng', 'cóng', 'chón', 'zhóng'], hint: '翘舌音 ch + 后鼻音 ong', emoji: '🐛', level: 2 },
+    { char: '星', pinyin: 'xīng', options: ['xīng', 'xīn', 'qīng', 'xíng'], hint: '后鼻音 ing，第一声', emoji: '⭐', level: 2 },
+    { char: '春', pinyin: 'chūn', options: ['chūn', 'cūn', 'chún', 'chōng'], hint: '翘舌音 ch，第一声', emoji: '🌸', level: 2 },
+    { char: '船', pinyin: 'chuán', options: ['chuán', 'cuán', 'chán', 'chuǎn'], hint: '三拼音节 ch-u-án，第二声', emoji: '⛵', level: 2 },
+    { char: '桥', pinyin: 'qiáo', options: ['qiáo', 'jiáo', 'qáo', 'qiǎo'], hint: '声母 q，第二声，珠江上的桥', emoji: '🌉', level: 2 },
+    { char: '蛙', pinyin: 'wā', options: ['wā', 'guā', 'wá', 'huā'], hint: '声母 w，第一声，小青蛙', emoji: '🐸', level: 2 },
+    { char: '雨', pinyin: 'yǔ', options: ['yǔ', 'yǚ', 'yú', 'yù'], hint: '整体认读音节 yu，第三声', emoji: '🌧️', level: 1 },
+    { char: '手', pinyin: 'shǒu', options: ['shǒu', 'sǒu', 'shóu', 'shòu'], hint: '翘舌音 sh，第三声', emoji: '✋', level: 1 },
+    { char: '牙', pinyin: 'yá', options: ['yá', 'yā', 'yǎ', 'rǎ'], hint: '第二声，小月牙', emoji: '🦷', level: 2 },
+    { char: '秋', pinyin: 'qiū', options: ['qiū', 'quī', 'qiú', 'qū'], hint: '复韵母 iu，声调标在 u 上', emoji: '🍂', level: 2 },
+  ];
+
+  const CN_ANTONYMS = [
+    { word: '大', answer: '小', options: ['小', '多', '高', '长'], hint: '大象大，蚂蚁小', emoji: '🐘', level: 1 },
+    { word: '多', answer: '少', options: ['少', '短', '低', '小'], hint: '虾饺很多，盘子剩很少', emoji: '🥟', level: 1 },
+    { word: '上', answer: '下', options: ['下', '左', '前', '关'], hint: '小鸟飞上，雨滴落下', emoji: '⬆️', level: 1 },
+    { word: '开', answer: '关', options: ['关', '出', '黑', '晚'], hint: '开门迎客，关门睡觉', emoji: '🚪', level: 1 },
+    { word: '男', answer: '女', options: ['女', '老', '大', '左'], hint: '男生和女生', emoji: '🧒', level: 1 },
+    { word: '黑', answer: '白', options: ['白', '亮', '红', '新'], hint: '夜晚黑，白云白', emoji: '🐼', level: 1 },
+    { word: '长', answer: '短', options: ['短', '扁', '浅', '细'], hint: '长颈鹿脖子长，小兔尾巴短', emoji: '🦒', level: 1 },
+    { word: '远', answer: '近', options: ['近', '高', '低', '慢'], hint: '白云很远，书桌很近', emoji: '🔭', level: 2 },
+    { word: '来', answer: '去', options: ['去', '走', '进', '上'], hint: '春去花还在，人来鸟不惊', emoji: '🚶', level: 2 },
+    { word: '早', answer: '晚', options: ['晚', '明', '前', '快'], hint: '广州早茶在早上，夜市在晚上', emoji: '🌅', level: 1 },
+    { word: '正', answer: '反', options: ['反', '歪', '坏', '斜'], hint: '正面反面', emoji: '🪙', level: 2 },
+    { word: '东', answer: '西', options: ['西', '南', '北', '中'], hint: '太阳东升西落', emoji: '🧭', level: 2 },
+    { word: '前', answer: '后', options: ['后', '左', '右', '外'], hint: '前面和后面', emoji: '👣', level: 1 },
+    { word: '左', answer: '右', options: ['右', '前', '上', '里'], hint: '左手和右手', emoji: '🙌', level: 1 },
+    { word: '里', answer: '外', options: ['外', '上', '下', '中'], hint: '蒸笼里面，蒸笼外面', emoji: '📦', level: 2 },
+    { word: '高', answer: '矮', options: ['矮', '小', '短', '少'], hint: '广州塔很高，小草很矮', emoji: '🗼', level: 2 },
+    { word: '快', answer: '慢', options: ['慢', '轻', '小', '短'], hint: '小兔快，乌龟慢', emoji: '🐢', level: 2 },
+    { word: '笑', answer: '哭', options: ['哭', '唱', '说', '喊'], hint: '开心笑，难过哭', emoji: '😊', level: 1 },
+  ];
+
+  const CN_CLASSIFIERS = [
+    { prefix: '一', noun: '牛', answer: '头', options: ['头', '只', '条', '朵'], hint: '大动物常用“头”', emoji: '🐄', level: 1 },
+    { prefix: '一', noun: '小鸟', answer: '只', options: ['只', '头', '把', '本'], hint: '小鸟、小猫常用“只”', emoji: '🐦', level: 1 },
+    { prefix: '一', noun: '小鱼', answer: '条', options: ['条', '朵', '颗', '本'], hint: '长长弯弯的鱼儿用“条”', emoji: '🐟', level: 1 },
+    { prefix: '一', noun: '木棉花', answer: '朵', options: ['朵', '条', '只', '双'], hint: '花儿和云朵都用“朵”', emoji: '🌺', level: 1 },
+    { prefix: '一', noun: '课本', answer: '本', options: ['本', '支', '个', '片'], hint: '书本用“本”', emoji: '📘', level: 1 },
+    { prefix: '一', noun: '铅笔', answer: '支', options: ['支', '本', '把', '双'], hint: '细长笔类用“支”', emoji: '✏️', level: 1 },
+    { prefix: '一', noun: '星星', answer: '颗', options: ['颗', '朵', '条', '把'], hint: '圆圆小小的星用“颗”', emoji: '⭐', level: 2 },
+    { prefix: '一', noun: '雨伞', answer: '把', options: ['把', '张', '朵', '头'], hint: '有手柄能握住的用“把”', emoji: '☂️', level: 2 },
+    { prefix: '一', noun: '筷子', answer: '双', options: ['双', '条', '个', '片'], hint: '成对的筷子、鞋子用“双”', emoji: '🥢', level: 2 },
+    { prefix: '一', noun: '苹果', answer: '个', options: ['个', '条', '把', '双'], hint: '大大的水果常用“个”', emoji: '🍎', level: 1 },
+    { prefix: '一', noun: '叶子', answer: '片', options: ['片', '颗', '头', '本'], hint: '扁扁薄薄的叶子用“片”', emoji: '🍃', level: 2 },
+    { prefix: '一', noun: '白鸭', answer: '只', options: ['只', '头', '颗', '支'], hint: '鸭子常用“只”', emoji: '🦆', level: 1 },
+    { prefix: '一', noun: '虾饺', answer: '笼', options: ['笼', '双', '把', '本'], hint: '广州早茶点心装在蒸笼里，叫一笼', emoji: '🥟', level: 2 },
+    { prefix: '一', noun: '书包', answer: '个', options: ['个', '支', '条', '朵'], hint: '一个书包', emoji: '🎒', level: 1 },
+  ];
+
+  const CN_POEMS = [
+    {
+      title: '《咏鹅》',
+      line: '鹅，鹅，鹅，曲项向天 ___。',
+      answer: '歌',
+      options: ['歌', '河', '草', '波'],
+      hint: '白毛浮绿水，红掌拨清波',
+      emoji: '🦢',
+      level: 1,
+    },
+    {
+      title: '《咏鹅》',
+      line: '白毛浮绿 ___，红掌拨清波。',
+      answer: '水',
+      options: ['水', '火', '云', '风'],
+      hint: '大白鹅在水面上游泳呀',
+      emoji: '🦢',
+      level: 1,
+    },
+    {
+      title: '《画》',
+      line: '远看 ___ 有色，近听水无声。',
+      answer: '山',
+      options: ['山', '云', '天', '花'],
+      hint: '春去花还在，人来鸟不惊',
+      emoji: '🖼️',
+      level: 1,
+    },
+    {
+      title: '《画》',
+      line: '春去花还在，人来 ___ 不惊。',
+      answer: '鸟',
+      options: ['鸟', '鱼', '马', '羊'],
+      hint: '画上的小动物不怕人呢',
+      emoji: '🖼️',
+      level: 1,
+    },
+    {
+      title: '《悯农》',
+      line: '锄禾日当 ___，汗滴禾下土。',
+      answer: '午',
+      options: ['午', '早', '晚', '夜'],
+      hint: '中午太阳最大，农民伯伯真辛苦',
+      emoji: '🌾',
+      level: 2,
+    },
+    {
+      title: '《悯农》',
+      line: '谁知盘中餐，粒粒皆 ___ 苦。',
+      answer: '辛',
+      options: ['辛', '香', '甜', '小'],
+      hint: '不浪费每一粒米饭，粒粒皆辛苦',
+      emoji: '🍚',
+      level: 2,
+    },
+    {
+      title: '《静夜思》',
+      line: '床前明月 ___，疑是地上霜。',
+      answer: '光',
+      options: ['光', '花', '风', '雨'],
+      hint: '明亮的月亮照在床前',
+      emoji: '🌙',
+      level: 1,
+    },
+    {
+      title: '《静夜思》',
+      line: '举头望明月，低头思 ___ 乡。',
+      answer: '故',
+      options: ['故', '古', '家', '老'],
+      hint: '李白在想念他的故乡',
+      emoji: '🌙',
+      level: 2,
+    },
+    {
+      title: '《江南》',
+      line: '江南可采莲，莲叶何 ___ ___。',
+      answer: '田田',
+      options: ['田田', '圆圆', '红红', '大大'],
+      hint: '鱼戏莲叶间，荷叶一片连一片',
+      emoji: '🪷',
+      level: 2,
+    },
+    {
+      title: '《古朗月行》',
+      line: '小时不识月，呼作白玉 ___。',
+      answer: '盘',
+      options: ['盘', '球', '镜', '碗'],
+      hint: '圆圆的月亮像洁白的玉盘',
+      emoji: '🌕',
+      level: 2,
+    },
+    {
+      title: '《风》',
+      line: '解落三秋叶，能开 ___ 月花。',
+      answer: '二',
+      options: ['二', '三', '五', '十'],
+      hint: '过江千尺浪，入竹万竿斜',
+      emoji: '🍃',
+      level: 2,
+    },
+  ];
+
+  // ==================== 数学立体图形（SVG 绘制） ====================
+  const MATH_SHAPES = [
+    { id: 'cube', name: '正方体', hint: '6 个面都是方方正正的正方形，像骰子和魔方', level: 1 },
+    { id: 'cuboid', name: '长方体', hint: '像文具盒、牛奶盒和砖头，长长方方的', level: 1 },
+    { id: 'cylinder', name: '圆柱', hint: '上下两个圆圆平平的面，像水杯和易拉罐', level: 1 },
+    { id: 'sphere', name: '球', hint: '圆滚滚的，往哪个方向都会滚，像皮球和西瓜', level: 1 },
+  ];
+
+  // ==================== 英语（广州出版社《英语口语》一年级） ====================
+  const EN_WORDS = [
+    // 颜色
+    { en: 'red', zh: '红色', category: '颜色', color: '#E84A5F', emoji: '🍎', level: 1 },
+    { en: 'blue', zh: '蓝色', category: '颜色', color: '#2F80ED', emoji: '🐳', level: 1 },
+    { en: 'yellow', zh: '黄色', category: '颜色', color: '#F2C94C', emoji: '🍌', level: 1 },
+    { en: 'green', zh: '绿色', category: '颜色', color: '#27AE60', emoji: '🐸', level: 1 },
+    { en: 'orange', zh: '橙色', category: '颜色', color: '#F2994A', emoji: '🍊', level: 1 },
+    { en: 'pink', zh: '粉色', category: '颜色', color: '#EC6FA9', emoji: '🌸', level: 1 },
+    { en: 'purple', zh: '紫色', category: '颜色', color: '#8E63D2', emoji: '🍇', level: 2 },
+    { en: 'black', zh: '黑色', category: '颜色', color: '#333642', emoji: '🐼', level: 2 },
+    { en: 'white', zh: '白色', category: '颜色', color: '#DDE5EE', emoji: '☁️', level: 2 },
+    // 数字 1-10
+    { en: 'one', zh: '1 (一)', category: '数字', emoji: '1️⃣', level: 1 },
+    { en: 'two', zh: '2 (二)', category: '数字', emoji: '2️⃣', level: 1 },
+    { en: 'three', zh: '3 (三)', category: '数字', emoji: '3️⃣', level: 1 },
+    { en: 'four', zh: '4 (四)', category: '数字', emoji: '4️⃣', level: 1 },
+    { en: 'five', zh: '5 (五)', category: '数字', emoji: '5️⃣', level: 1 },
+    { en: 'six', zh: '6 (六)', category: '数字', emoji: '6️⃣', level: 1 },
+    { en: 'seven', zh: '7 (七)', category: '数字', emoji: '7️⃣', level: 2 },
+    { en: 'eight', zh: '8 (八)', category: '数字', emoji: '8️⃣', level: 2 },
+    { en: 'nine', zh: '9 (九)', category: '数字', emoji: '9️⃣', level: 2 },
+    { en: 'ten', zh: '10 (十)', category: '数字', emoji: '🔟', level: 1 },
+    // 动物
+    { en: 'cat', zh: '小猫', category: '动物', emoji: '🐱', level: 1 },
+    { en: 'dog', zh: '小狗', category: '动物', emoji: '🐶', level: 1 },
+    { en: 'duck', zh: '鸭子', category: '动物', emoji: '🦆', level: 1 },
+    { en: 'bird', zh: '小鸟', category: '动物', emoji: '🐦', level: 1 },
+    { en: 'fish', zh: '小鱼', category: '动物', emoji: '🐟', level: 1 },
+    { en: 'rabbit', zh: '兔子', category: '动物', emoji: '🐰', level: 1 },
+    { en: 'pig', zh: '小猪', category: '动物', emoji: '🐷', level: 1 },
+    { en: 'bear', zh: '小熊', category: '动物', emoji: '🐻', level: 2 },
+    // 水果与食物
+    { en: 'apple', zh: '苹果', category: '水果食物', emoji: '🍎', level: 1 },
+    { en: 'banana', zh: '香蕉', category: '水果食物', emoji: '🍌', level: 1 },
+    { en: 'pear', zh: '梨子', category: '水果食物', emoji: '🍐', level: 1 },
+    { en: 'milk', zh: '牛奶', category: '水果食物', emoji: '🥛', level: 1 },
+    { en: 'egg', zh: '鸡蛋', category: '水果食物', emoji: '🥚', level: 1 },
+    { en: 'cake', zh: '蛋糕', category: '水果食物', emoji: '🎂', level: 1 },
+    { en: 'rice', zh: '米饭', category: '水果食物', emoji: '🍚', level: 2 },
+    { en: 'bread', zh: '面包', category: '水果食物', emoji: '🍞', level: 2 },
+    // 文具与身体
+    { en: 'book', zh: '书本', category: '文具', emoji: '📘', level: 1 },
+    { en: 'pen', zh: '钢笔', category: '文具', emoji: '🖊️', level: 1 },
+    { en: 'pencil', zh: '铅笔', category: '文具', emoji: '✏️', level: 1 },
+    { en: 'ruler', zh: '尺子', category: '文具', emoji: '📏', level: 2 },
+    { en: 'bag', zh: '书包', category: '文具', emoji: '🎒', level: 1 },
+    { en: 'eye', zh: '眼睛', category: '身体', emoji: '👁️', level: 1 },
+    { en: 'ear', zh: '耳朵', category: '身体', emoji: '👂', level: 1 },
+    { en: 'nose', zh: '鼻子', category: '身体', emoji: '👃', level: 1 },
+    { en: 'mouth', zh: '嘴巴', category: '身体', emoji: '👄', level: 2 },
+    { en: 'hand', zh: '手', category: '身体', emoji: '✋', level: 1 },
+    // 家庭
+    { en: 'dad', zh: '爸爸', category: '家庭', emoji: '👨', level: 1 },
+    { en: 'mum', zh: '妈妈', category: '家庭', emoji: '👩', level: 1 },
+    { en: 'brother', zh: '哥哥/弟弟', category: '家庭', emoji: '👦', level: 2 },
+    { en: 'sister', zh: '姐姐/妹妹', category: '家庭', emoji: '👧', level: 2 },
+  ];
+
+  const EN_PHRASES = [
+    {
+      en: 'Good morning!',
+      zh: '早上好！',
+      situation: '早上走进校门，见到老师应该说？',
+      answer: 'Good morning!',
+      options: ['Good morning!', 'Good night!', 'Goodbye!', 'Thank you!'],
+      emoji: '🌅',
+      hint: '早上见面打招呼用 Good morning',
+      level: 1,
+    },
+    {
+      en: 'Thank you!',
+      zh: '谢谢你！',
+      situation: '同学借给你一块橡皮，你应该说？',
+      answer: 'Thank you!',
+      options: ['Thank you!', 'Hello!', 'Goodbye!', 'I am sorry.'],
+      emoji: '🙏',
+      hint: '表达感谢说 Thank you!',
+      level: 1,
+    },
+    {
+      en: 'Goodbye!',
+      zh: '再见！',
+      situation: '放学了，挥挥手跟朋友说？',
+      answer: 'Goodbye!',
+      options: ['Goodbye!', 'Good morning!', 'Hi!', 'Sit down!'],
+      emoji: '👋',
+      hint: '说再见用 Goodbye / Bye-bye',
+      level: 1,
+    },
+    {
+      en: 'Nice to meet you.',
+      zh: '很高兴认识你。',
+      situation: '认识新同学时，可以礼貌地说？',
+      answer: 'Nice to meet you.',
+      options: ['Nice to meet you.', 'Good night.', 'Stand up.', 'Thank you.'],
+      emoji: '🤝',
+      hint: '初次见面常用 Nice to meet you.',
+      level: 2,
+    },
+    {
+      en: "I'm sorry.",
+      zh: '对不起。',
+      situation: '不小心撞到了小朋友，应该说？',
+      answer: "I'm sorry.",
+      options: ["I'm sorry.", 'Thank you!', 'Hello!', 'Good afternoon!'],
+      emoji: '🙇',
+      hint: '道歉时说 I am sorry.',
+      level: 2,
+    },
+    {
+      en: 'Good night!',
+      zh: '晚安！',
+      situation: '晚上准备上床睡觉，对爸爸妈妈说？',
+      answer: 'Good night!',
+      options: ['Good night!', 'Good morning!', 'Hello!', 'How are you?'],
+      emoji: '🌙',
+      hint: '睡前道晚安用 Good night!',
+      level: 1,
+    },
+  ];
+
+  const DIMSUM_REWARDS = [
+    { name: '晶莹虾饺', emoji: '🥟' },
+    { name: '蟹籽烧卖', emoji: '🥠' },
+    { name: '黄金蛋挞', emoji: '🥧' },
+    { name: '流沙奶黄包', emoji: '🥯' },
+    { name: '香滑肠粉', emoji: '🌯' },
+    { name: '叉烧小包', emoji: '🍞' },
+    { name: '木棉甜糕', emoji: '🍰' },
+    { name: '双皮奶', emoji: '🍮' },
+  ];
+
+  const PRAISE_WORDS = [
+    '劲啊！答对啦！',
+    '哇，真系叻！',
+    '太棒了，继续冲！',
+    '小状元就是你！',
+    '真聪明，拿一笼点心！',
+    '漂亮！全对连击！',
+  ];
+
+  const DATA = {
+    BALANCE,
+    CN_PINYIN,
+    CN_ANTONYMS,
+    CN_CLASSIFIERS,
+    CN_POEMS,
+    MATH_SHAPES,
+    EN_WORDS,
+    EN_PHRASES,
+    DIMSUM_REWARDS,
+    PRAISE_WORDS,
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = DATA;
+  } else {
+    root.GZ_GRADE1_DATA = DATA;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+  <script>
+/**
+ * 《羊城小状元：早茶闯关记》纯确定性游戏引擎
+ * 遵循 Game-Anything 原则：
+ * - 规则与视图完全解耦，零 DOM 依赖，可由 Node.js 直接单测通关
+ * - 支持固定种子 PRNG（mulberry32），便于复现与自动评测
+ * - 完整生命周期：ready -> playing <-> paused -> settled
+ * - 温柔复习队列：答错不扣星，过 retryDelayQuestions 题后再出现一次巩固
+ */
+(function (root) {
+  'use strict';
+
+  function mulberry32(seed) {
+    let a = (seed >>> 0) || 1;
+    return function () {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function shuffle(arr, rng) {
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      const tmp = out[i];
+      out[i] = out[j];
+      out[j] = tmp;
+    }
+    return out;
+  }
+
+  function pick(arr, rng) {
+    return arr[Math.floor(rng() * arr.length)];
+  }
+
+  function uniqueChoices(answer, pool, count, rng) {
+    const set = [answer];
+    const shuffled = shuffle(pool.filter((x) => String(x) !== String(answer)), rng);
+    for (const item of shuffled) {
+      if (set.length >= count) break;
+      if (!set.some((x) => String(x) === String(item))) {
+        set.push(item);
+      }
+    }
+    return shuffle(set, rng);
+  }
+
+  function createDefaultProgress() {
+    return {
+      totalStars: 0,
+      totalAnswered: 0,
+      totalCorrect: 0,
+      bestStreak: 0,
+      bySubject: {
+        cn: { answered: 0, correct: 0 },
+        math: { answered: 0, correct: 0 },
+        en: { answered: 0, correct: 0 },
+      },
+      badges: [],
+      history: [],
+      weakSpots: [],
+      today: { date: '', answered: 0, correct: 0 },
+      difficulty: 'normal',
+      soundOn: true,
+      speechOn: true,
+    };
+  }
+
+  function getTodayKey(nowMs) {
+    const d = new Date(nowMs);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function clone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function createGameEngine(data, options) {
+    if (!data || !data.BALANCE) {
+      throw new Error('createGameEngine requires GZ_GRADE1_DATA');
+    }
+    const opts = options || {};
+    const nowFn = typeof opts.now === 'function' ? opts.now : () => Date.now();
+    let seed = (opts.seed >>> 0) || 20261221;
+    let rng = mulberry32(seed);
+    let seq = 0;
+
+    let progress = Object.assign(createDefaultProgress(), opts.progress ? clone(opts.progress) : {});
+    if (!progress.bySubject) {
+      progress.bySubject = createDefaultProgress().bySubject;
+    }
+    if (!Array.isArray(progress.badges)) progress.badges = [];
+    if (!Array.isArray(progress.history)) progress.history = [];
+    if (!Array.isArray(progress.weakSpots)) progress.weakSpots = [];
+    if (!progress.today) progress.today = { date: '', answered: 0, correct: 0 };
+
+    let phase = 'ready'; // ready | playing | paused | settled
+    let activeRun = null;
+
+    function nextId(prefix) {
+      seq += 1;
+      return `${prefix}_${seed}_${seq}`;
+    }
+
+    function maxLevelFor(difficulty) {
+      return difficulty === 'easy' ? 1 : 2;
+    }
+
+    // ==================== 题目生成器 ====================
+    function makeCnQuestion(difficulty, usedKeys) {
+      const maxLv = maxLevelFor(difficulty);
+      const types = ['pinyin', 'antonym', 'classifier', 'poem'];
+      const preferred = shuffle(types, rng);
+
+      for (const kind of preferred) {
+        if (kind === 'pinyin') {
+          const pool = data.CN_PINYIN.filter((x) => x.level <= maxLv && !usedKeys.has(`cn_py_${x.char}`));
+          if (!pool.length) continue;
+          const item = pick(pool, rng);
+          usedKeys.add(`cn_py_${item.char}`);
+          return {
+            id: nextId('cn_py'),
+            key: `cn_py_${item.char}`,
+            subject: 'cn',
+            kind: 'pinyin',
+            tag: '拼音声调',
+            prompt: `「${item.char}」的正确拼音是？`,
+            bigDisplay: item.char,
+            emoji: item.emoji,
+            speakText: item.char,
+            speakLang: 'zh-CN',
+            hint: item.hint,
+            options: shuffle(item.options, rng).map((o) => ({ value: o, label: o })),
+            answer: item.pinyin,
+            topicLabel: `语文·拼音「${item.char}」`,
+          };
+        }
+        if (kind === 'antonym') {
+          const pool = data.CN_ANTONYMS.filter((x) => x.level <= maxLv && !usedKeys.has(`cn_ant_${x.word}`));
+          if (!pool.length) continue;
+          const item = pick(pool, rng);
+          usedKeys.add(`cn_ant_${item.word}`);
+          return {
+            id: nextId('cn_ant'),
+            key: `cn_ant_${item.word}`,
+            subject: 'cn',
+            kind: 'antonym',
+            tag: '反义词对对碰',
+            prompt: `「${item.word}」的反义词是谁？`,
+            bigDisplay: `${item.word} ↔ ?`,
+            emoji: item.emoji,
+            speakText: `${item.word}的反义词是什么`,
+            speakLang: 'zh-CN',
+            hint: item.hint,
+            options: shuffle(item.options, rng).map((o) => ({ value: o, label: o })),
+            answer: item.answer,
+            topicLabel: `语文·反义词「${item.word}-${item.answer}」`,
+          };
+        }
+        if (kind === 'classifier') {
+          const pool = data.CN_CLASSIFIERS.filter((x) => x.level <= maxLv && !usedKeys.has(`cn_cls_${x.noun}`));
+          if (!pool.length) continue;
+          const item = pick(pool, rng);
+          usedKeys.add(`cn_cls_${item.noun}`);
+          return {
+            id: nextId('cn_cls'),
+            key: `cn_cls_${item.noun}`,
+            subject: 'cn',
+            kind: 'classifier',
+            tag: '量词好搭档',
+            prompt: `选对量词端上桌：`,
+            bigDisplay: `${item.prefix}（  ）${item.noun}`,
+            emoji: item.emoji,
+            speakText: `${item.prefix}什么${item.noun}`,
+            speakLang: 'zh-CN',
+            hint: item.hint,
+            options: shuffle(item.options, rng).map((o) => ({ value: o, label: o })),
+            answer: item.answer,
+            topicLabel: `语文·量词「一${item.answer}${item.noun}」`,
+          };
+        }
+        if (kind === 'poem') {
+          const pool = data.CN_POEMS.filter((x) => x.level <= maxLv && !usedKeys.has(`cn_poem_${x.line}`));
+          if (!pool.length) continue;
+          const item = pick(pool, rng);
+          usedKeys.add(`cn_poem_${item.line}`);
+          return {
+            id: nextId('cn_poem'),
+            key: `cn_poem_${item.line}`,
+            subject: 'cn',
+            kind: 'poem',
+            tag: `古诗接龙 ${item.title}`,
+            prompt: '补全诗句空白处：',
+            bigDisplay: item.line,
+            emoji: item.emoji,
+            speakText: `${item.title}，${item.line.replace(/___/g, '什么')}`,
+            speakLang: 'zh-CN',
+            hint: item.hint,
+            options: shuffle(item.options, rng).map((o) => ({ value: o, label: o })),
+            answer: item.answer,
+            topicLabel: `语文·古诗${item.title}`,
+          };
+        }
+      }
+      // fallback if pool exhausted
+      usedKeys.clear();
+      return makeCnQuestion(difficulty, usedKeys);
+    }
+
+    function makeMathQuestion(difficulty, usedKeys) {
+      const types =
+        difficulty === 'easy'
+          ? ['add10', 'sub10', 'compare', 'shape']
+          : difficulty === 'normal'
+          ? ['make10', 'sub20', 'compare', 'clock', 'shape']
+          : ['make10', 'sub20', 'compare', 'clock', 'shape', 'missing'];
+
+      const kind = pick(types, rng);
+
+      if (kind === 'add10') {
+        const a = 1 + Math.floor(rng() * 8);
+        const b = 1 + Math.floor(rng() * (10 - a));
+        const ans = a + b;
+        const pool = [ans - 2, ans - 1, ans + 1, ans + 2, ans + 3].filter((n) => n >= 0 && n <= 12);
+        return {
+          id: nextId('m_add10'),
+          key: `m_add_${a}_${b}`,
+          subject: 'math',
+          kind: 'add10',
+          tag: '点心数一数',
+          prompt: `盘子里合起来有几个点心？`,
+          bigDisplay: `${a} + ${b} = ?`,
+          visual: { type: 'tenframe', a, b, op: '+', target: 10 },
+          speakText: `${a} 加 ${b} 等于几？`,
+          speakLang: 'zh-CN',
+          hint: `先数左边 ${a} 个，再接着往后数 ${b} 个！`,
+          options: uniqueChoices(ans, pool, 4, rng).map((n) => ({ value: String(n), label: String(n) })),
+          answer: String(ans),
+          topicLabel: `数学·10以内加法`,
+        };
+      }
+
+      if (kind === 'sub10') {
+        const a = 4 + Math.floor(rng() * 7); // 4..10
+        const b = 1 + Math.floor(rng() * (a - 1));
+        const ans = a - b;
+        const pool = [ans - 2, ans - 1, ans + 1, ans + 2, ans + 3].filter((n) => n >= 0 && n <= 12);
+        return {
+          id: nextId('m_sub10'),
+          key: `m_sub_${a}_${b}`,
+          subject: 'math',
+          kind: 'sub10',
+          tag: '吃掉小点心',
+          prompt: `原来 ${a} 个，吃掉 ${b} 个，还剩几个？`,
+          bigDisplay: `${a} - ${b} = ?`,
+          visual: { type: 'takeaway', a, b },
+          speakText: `${a} 减 ${b} 等于几？`,
+          speakLang: 'zh-CN',
+          hint: `划掉 ${b} 个，数一数还亮着几个`,
+          options: uniqueChoices(ans, pool, 4, rng).map((n) => ({ value: String(n), label: String(n) })),
+          answer: String(ans),
+          topicLabel: `数学·10以内减法`,
+        };
+      }
+
+      if (kind === 'make10') {
+        const a = 6 + Math.floor(rng() * 4); // 6..9
+        const need = 10 - a;
+        const b = need + 1 + Math.floor(rng() * (Math.min(9, 10) - need)); // a+b in 11..18
+        const ans = a + b;
+        const rest = b - need;
+        const pool = [ans - 2, ans - 1, ans + 1, ans + 2, 10, a + b - 3].filter((n) => n >= 10 && n <= 20);
+        return {
+          id: nextId('m_make10'),
+          key: `m_m10_${a}_${b}`,
+          subject: 'math',
+          kind: 'make10',
+          tag: '黄金凑十笼',
+          prompt: `点右边点心把蒸笼凑满 10，算一算：`,
+          bigDisplay: `${a} + ${b} = ?`,
+          visual: { type: 'make10', a, b, need, rest },
+          speakText: `${a} 加 ${b} 等于几？先把 ${a} 凑成 10！`,
+          speakLang: 'zh-CN',
+          hint: `${a} 再拿 ${need} 个凑成 10，右边还剩 ${rest} 个，10 + ${rest} = ${ans}！`,
+          options: uniqueChoices(ans, pool, 4, rng).map((n) => ({ value: String(n), label: String(n) })),
+          answer: String(ans),
+          topicLabel: `数学·20以内凑十法`,
+        };
+      }
+
+      if (kind === 'sub20') {
+        const a = 11 + Math.floor(rng() * 8); // 11..18
+        const b = 2 + Math.floor(rng() * 8); // 2..9
+        const ans = a - b;
+        const pool = [ans - 2, ans - 1, ans + 1, ans + 2, ans + 3].filter((n) => n >= 1 && n <= 19);
+        return {
+          id: nextId('m_sub20'),
+          key: `m_s20_${a}_${b}`,
+          subject: 'math',
+          kind: 'sub20',
+          tag: '20以内减法',
+          prompt: `算一算还剩多少个点心？`,
+          bigDisplay: `${a} - ${b} = ?`,
+          visual: { type: 'takeaway', a, b },
+          speakText: `${a} 减 ${b} 等于几？`,
+          speakLang: 'zh-CN',
+          hint: `可以先想 ${b} 加几等于 ${a}，或者拆成 10 来减！`,
+          options: uniqueChoices(ans, pool, 4, rng).map((n) => ({ value: String(n), label: String(n) })),
+          answer: String(ans),
+          topicLabel: `数学·20以内减法`,
+        };
+      }
+
+      if (kind === 'missing') {
+        const ans = 2 + Math.floor(rng() * 8);
+        const a = 3 + Math.floor(rng() * 7);
+        const total = a + ans;
+        const pool = [ans - 2, ans - 1, ans + 1, ans + 2, ans + 3].filter((n) => n >= 1 && n <= 15);
+        return {
+          id: nextId('m_miss'),
+          key: `m_miss_${a}_${total}`,
+          subject: 'math',
+          kind: 'missing',
+          tag: '神秘点心盒',
+          prompt: `盒子里藏了几个虾饺？`,
+          bigDisplay: `${a} + □ = ${total}`,
+          visual: { type: 'box', a, total },
+          speakText: `${a} 加多少等于 ${total}？`,
+          speakLang: 'zh-CN',
+          hint: `用 ${total} 减掉 ${a}，就能猜出盒子里有几个！`,
+          options: uniqueChoices(ans, pool, 4, rng).map((n) => ({ value: String(n), label: String(n) })),
+          answer: String(ans),
+          topicLabel: `数学·逆向求加数`,
+        };
+      }
+
+      if (kind === 'compare') {
+        const max = difficulty === 'easy' ? 10 : 20;
+        const left = 1 + Math.floor(rng() * max);
+        let right;
+        if (rng() < 0.22) {
+          right = left;
+        } else {
+          right = 1 + Math.floor(rng() * max);
+          if (right === left) right = left < max ? left + 1 : left - 1;
+        }
+        const ans = left > right ? '>' : left < right ? '<' : '=';
+        return {
+          id: nextId('m_cmp'),
+          key: `m_cmp_${left}_${right}`,
+          subject: 'math',
+          kind: 'compare',
+          tag: '鳄鱼比大小',
+          prompt: `鳄鱼大嘴巴要咬更大的那一边：`,
+          bigDisplay: `${left}  ○  ${right}`,
+          visual: { type: 'compare', left, right },
+          speakText: `${left} 和 ${right} 比大小，填大于、小于还是等于？`,
+          speakLang: 'zh-CN',
+          hint: `记住口诀：大口朝大数，尖尖朝小数，一样大用等于号！`,
+          options: [
+            { value: '>', label: '> 大于' },
+            { value: '<', label: '< 小于' },
+            { value: '=', label: '= 等于' },
+          ],
+          answer: ans,
+          topicLabel: `数学·比大小`,
+        };
+      }
+
+      if (kind === 'clock') {
+        const hour = 1 + Math.floor(rng() * 12);
+        const half = difficulty !== 'easy' && rng() < 0.5;
+        const minute = half ? 30 : 0;
+        const label = (h, m) => (m === 30 ? `${h}时半` : `${h}时`);
+        const ans = label(hour, minute);
+        const candidates = [];
+        const altH1 = hour === 12 ? 1 : hour + 1;
+        const altH2 = hour === 1 ? 12 : hour - 1;
+        candidates.push(label(hour, half ? 0 : 30));
+        candidates.push(label(altH1, minute));
+        candidates.push(label(altH2, minute));
+        candidates.push(label(altH1, half ? 0 : 30));
+        return {
+          id: nextId('m_clk'),
+          key: `m_clk_${hour}_${minute}`,
+          subject: 'math',
+          kind: 'clock',
+          tag: '珠江小钟表',
+          prompt: `看一看时针和分针，现在是几点？`,
+          bigDisplay: '',
+          visual: { type: 'clock', hour, minute },
+          speakText: `现在钟表上是几点呢？`,
+          speakLang: 'zh-CN',
+          hint: half ? '分针指着 6 就是半点，看时针刚过几！' : '分针指着 12 就是整点，时针指几就是几时！',
+          options: uniqueChoices(ans, candidates, 4, rng).map((v) => ({ value: v, label: v })),
+          answer: ans,
+          topicLabel: `数学·认识钟表`,
+        };
+      }
+
+      // shape
+      const shape = pick(data.MATH_SHAPES, rng);
+      return {
+        id: nextId('m_shp'),
+        key: `m_shp_${shape.id}`,
+        subject: 'math',
+        kind: 'shape',
+        tag: '立体图形装箱',
+        prompt: `这个立体图形叫什么名字？`,
+        bigDisplay: '',
+        visual: { type: 'shape', shapeId: shape.id },
+        speakText: `这个立体图形叫什么名字？`,
+        speakLang: 'zh-CN',
+        hint: shape.hint,
+        options: shuffle(data.MATH_SHAPES, rng).map((s) => ({ value: s.name, label: s.name })),
+        answer: shape.name,
+        topicLabel: `数学·认识立体图形`,
+      };
+    }
+
+    function makeEnQuestion(difficulty, usedKeys) {
+      const maxLv = maxLevelFor(difficulty);
+      const roll = rng();
+      if (roll < 0.22) {
+        const pool = data.EN_PHRASES.filter((x) => x.level <= maxLv && !usedKeys.has(`en_p_${x.en}`));
+        if (pool.length) {
+          const item = pick(pool, rng);
+          usedKeys.add(`en_p_${item.en}`);
+          return {
+            id: nextId('en_p'),
+            key: `en_p_${item.en}`,
+            subject: 'en',
+            kind: 'en_phrase',
+            tag: '英语口语情境',
+            prompt: item.situation,
+            bigDisplay: '',
+            emoji: item.emoji,
+            speakText: item.en,
+            speakLang: 'en-US',
+            hint: item.hint,
+            options: shuffle(item.options, rng).map((o) => ({ value: o, label: o })),
+            answer: item.answer,
+            topicLabel: `英语·口语「${item.en}」`,
+          };
+        }
+      }
+
+      const pool = data.EN_WORDS.filter((x) => x.level <= maxLv && !usedKeys.has(`en_w_${x.en}`));
+      const src = pool.length ? pool : data.EN_WORDS;
+      const item = pick(src, rng);
+      usedKeys.add(`en_w_${item.en}`);
+
+      const sameCat = data.EN_WORDS.filter((x) => x.category === item.category && x.en !== item.en);
+      const othersPool = sameCat.length >= 3 ? sameCat : data.EN_WORDS.filter((x) => x.en !== item.en);
+      const distractors = shuffle(othersPool, rng).slice(0, 3);
+      const choices = shuffle([item, ...distractors], rng);
+
+      const listenToZh = rng() < 0.45;
+      if (listenToZh) {
+        return {
+          id: nextId('en_l2z'),
+          key: `en_w_${item.en}`,
+          subject: 'en',
+          kind: 'en_balloon_zh',
+          tag: `英语气球 · ${item.category}`,
+          prompt: `听声音/看单词，戳中正确的气球：`,
+          bigDisplay: item.en,
+          colorSwatch: item.color || null,
+          emoji: '🎈',
+          speakText: item.en,
+          speakLang: 'en-US',
+          hint: `点小喇叭再听一遍 "${item.en}" 的发音哦`,
+          options: choices.map((c) => ({
+            value: c.zh,
+            label: `${c.emoji} ${c.zh}`,
+            swatch: c.color || null,
+          })),
+          answer: item.zh,
+          topicLabel: `英语·单词「${item.en}」`,
+        };
+      }
+
+      return {
+        id: nextId('en_z2e'),
+        key: `en_w_${item.en}`,
+        subject: 'en',
+        kind: 'en_balloon_en',
+        tag: `英语气球 · ${item.category}`,
+        prompt: `「${item.zh}」用英语怎么说？戳对气球！`,
+        bigDisplay: item.zh,
+        colorSwatch: item.color || null,
+        emoji: item.emoji,
+        speakText: item.en,
+        speakLang: 'en-US',
+        hint: `先听听小喇叭里的读音，选出正确单词！`,
+        options: choices.map((c) => ({
+          value: c.en,
+          label: c.en,
+          swatch: c.color || null,
+        })),
+        answer: item.en,
+        topicLabel: `英语·单词「${item.en}」`,
+      };
+    }
+
+    function buildDeck(mode, difficulty) {
+      const cfg = data.BALANCE.difficulties[difficulty] || data.BALANCE.difficulties.normal;
+      const total = cfg.roundLength;
+      const usedKeys = new Set();
+      const subjects =
+        mode === 'cn'
+          ? Array.from({ length: total }, () => 'cn')
+          : mode === 'math'
+          ? Array.from({ length: total }, () => 'math')
+          : mode === 'en'
+          ? Array.from({ length: total }, () => 'en')
+          : Array.from({ length: total }, (_, i) => ['cn', 'math', 'en'][i % 3]);
+
+      return subjects.map((subj) => {
+        if (subj === 'cn') return makeCnQuestion(difficulty, usedKeys);
+        if (subj === 'math') return makeMathQuestion(difficulty, usedKeys);
+        return makeEnQuestion(difficulty, usedKeys);
+      });
+    }
+
+    function unlockBadge(id, newly) {
+      if (!progress.badges.includes(id)) {
+        progress.badges.push(id);
+        newly.push(id);
+      }
+    }
+
+    function checkBadges(newly) {
+      if (progress.totalAnswered >= 1) unlockBadge('first_star', newly);
+      if (progress.bestStreak >= 3) unlockBadge('streak_3', newly);
+      if (progress.bestStreak >= 5) unlockBadge('streak_5', newly);
+      if (progress.bestStreak >= 8) unlockBadge('streak_8', newly);
+      if (progress.bySubject.cn.correct >= 5) unlockBadge('cn_5', newly);
+      if (progress.bySubject.cn.correct >= 15) unlockBadge('cn_15', newly);
+      if (progress.bySubject.math.correct >= 5) unlockBadge('math_5', newly);
+      if (progress.bySubject.math.correct >= 15) unlockBadge('math_15', newly);
+      if (progress.bySubject.en.correct >= 5) unlockBadge('en_5', newly);
+      if (progress.bySubject.en.correct >= 15) unlockBadge('en_15', newly);
+    }
+
+    function ensureToday() {
+      const today = getTodayKey(nowFn());
+      if (progress.today.date !== today) {
+        progress.today = { date: today, answered: 0, correct: 0 };
+      }
+    }
+
+    function recordWeakSpot(topicLabel, deltaWrong) {
+      const idx = progress.weakSpots.findIndex((w) => w.topic === topicLabel);
+      if (deltaWrong > 0) {
+        if (idx >= 0) {
+          progress.weakSpots[idx].count += deltaWrong;
+        } else {
+          progress.weakSpots.unshift({ topic: topicLabel, count: deltaWrong });
+        }
+        progress.weakSpots.sort((a, b) => b.count - a.count);
+        progress.weakSpots = progress.weakSpots.slice(0, 8);
+      } else if (idx >= 0) {
+        progress.weakSpots[idx].count -= 1;
+        if (progress.weakSpots[idx].count <= 0) {
+          progress.weakSpots.splice(idx, 1);
+        }
+      }
+    }
+
+    // ==================== 公共动作 ====================
+    function startRun(mode, difficulty) {
+      const validMode = ['mix', 'cn', 'math', 'en'].includes(mode) ? mode : 'mix';
+      const validDiff = data.BALANCE.difficulties[difficulty] ? difficulty : progress.difficulty || 'normal';
+      progress.difficulty = validDiff;
+      const deck = buildDeck(validMode, validDiff);
+      activeRun = {
+        id: nextId('run'),
+        mode: validMode,
+        difficulty: validDiff,
+        deck,
+        index: 0,
+        retryQueue: [],
+        answered: 0,
+        correct: 0,
+        firstTryCorrect: 0,
+        starsEarned: 0,
+        streak: 0,
+        maxStreak: 0,
+        dimsum: [],
+        newBadges: [],
+        lastFeedback: null,
+        startedAt: nowFn(),
+        awaitingNext: false,
+      };
+      phase = 'playing';
+      return getState();
+    }
+
+    function getCurrentQuestion() {
+      if (!activeRun || phase === 'ready' || phase === 'settled') return null;
+      return activeRun.deck[activeRun.index] || null;
+    }
+
+    function submitAnswer(value) {
+      if (phase !== 'playing' || !activeRun) {
+        return { ok: false, reason: 'not_playing' };
+      }
+      if (activeRun.awaitingNext) {
+        return { ok: false, reason: 'awaiting_next' };
+      }
+      const q = getCurrentQuestion();
+      if (!q) return { ok: false, reason: 'no_question' };
+
+      const isCorrect = String(value) === String(q.answer);
+      const isRetry = Boolean(q.isRetry);
+      const newlyUnlocked = [];
+      const diffCfg = data.BALANCE.difficulties[activeRun.difficulty] || data.BALANCE.difficulties.normal;
+
+      ensureToday();
+      progress.totalAnswered += 1;
+      progress.today.answered += 1;
+      progress.bySubject[q.subject].answered += 1;
+      activeRun.answered += 1;
+
+      if (isCorrect) {
+        progress.totalCorrect += 1;
+        progress.today.correct += 1;
+        progress.bySubject[q.subject].correct += 1;
+        activeRun.correct += 1;
+        if (!isRetry) activeRun.firstTryCorrect += 1;
+
+        activeRun.streak += 1;
+        if (activeRun.streak > activeRun.maxStreak) activeRun.maxStreak = activeRun.streak;
+        if (activeRun.streak > progress.bestStreak) progress.bestStreak = activeRun.streak;
+
+        const bonus = activeRun.streak > 0 && activeRun.streak % diffCfg.comboBonusAt === 0 ? 1 : 0;
+        const gained = diffCfg.starsPerCorrect + bonus;
+        activeRun.starsEarned += gained;
+        progress.totalStars += gained;
+
+        const reward = pick(data.DIMSUM_REWARDS, rng);
+        activeRun.dimsum.push(reward);
+        recordWeakSpot(q.topicLabel, -1);
+        checkBadges(newlyUnlocked);
+
+        activeRun.lastFeedback = {
+          correct: true,
+          chosen: String(value),
+          answer: String(q.answer),
+          starsGained: gained,
+          comboBonus: bonus > 0,
+          streak: activeRun.streak,
+          praise: pick(data.PRAISE_WORDS, rng),
+          reward,
+          hint: q.hint,
+          isRetry,
+          newBadges: newlyUnlocked,
+        };
+      } else {
+        activeRun.streak = 0;
+        recordWeakSpot(q.topicLabel, 1);
+
+        // 温柔复习：非重练题过 2 题悄悄再出现一次，最多重练 1 次
+        if (!isRetry) {
+          const retryQ = Object.assign({}, clone(q), {
+            id: nextId('retry'),
+            isRetry: true,
+            options: shuffle(q.options, rng),
+          });
+          const insertAt = Math.min(activeRun.deck.length, activeRun.index + 1 + data.BALANCE.retryDelayQuestions);
+          activeRun.deck.splice(insertAt, 0, retryQ);
+        }
+
+        checkBadges(newlyUnlocked);
+        activeRun.lastFeedback = {
+          correct: false,
+          chosen: String(value),
+          answer: String(q.answer),
+          starsGained: 0,
+          comboBonus: false,
+          streak: 0,
+          praise: '没关系，我们记住它！',
+          reward: null,
+          hint: q.hint,
+          isRetry,
+          newBadges: newlyUnlocked,
+        };
+      }
+
+      for (const b of newlyUnlocked) {
+        if (!activeRun.newBadges.includes(b)) activeRun.newBadges.push(b);
+      }
+
+      activeRun.awaitingNext = true;
+      return { ok: true, feedback: clone(activeRun.lastFeedback), state: getState() };
+    }
+
+    function nextQuestion() {
+      if (phase !== 'playing' || !activeRun) return getState();
+      if (!activeRun.awaitingNext) return getState();
+
+      activeRun.awaitingNext = false;
+      activeRun.lastFeedback = null;
+      activeRun.index += 1;
+
+      if (activeRun.index >= activeRun.deck.length) {
+        // 结算
+        const newly = [];
+        const accuracy = activeRun.answered > 0 ? Math.round((activeRun.correct / activeRun.answered) * 100) : 0;
+        unlockBadge('first_run', newly);
+        if (activeRun.mode === 'mix' && accuracy >= 85) {
+          unlockBadge('all_round', newly);
+        }
+        for (const b of newly) {
+          if (!activeRun.newBadges.includes(b)) activeRun.newBadges.push(b);
+        }
+
+        const summary = {
+          id: activeRun.id,
+          mode: activeRun.mode,
+          difficulty: activeRun.difficulty,
+          correct: activeRun.correct,
+          total: activeRun.answered,
+          accuracy,
+          starsEarned: activeRun.starsEarned,
+          maxStreak: activeRun.maxStreak,
+          dimsumCount: activeRun.dimsum.length,
+          finishedAt: nowFn(),
+        };
+        progress.history.unshift(summary);
+        progress.history = progress.history.slice(0, data.BALANCE.maxHistoryEntries);
+        activeRun.summary = summary;
+        phase = 'settled';
+      }
+      return getState();
+    }
+
+    function pause() {
+      if (phase === 'playing') phase = 'paused';
+      return getState();
+    }
+
+    function resume() {
+      if (phase === 'paused') phase = 'playing';
+      return getState();
+    }
+
+    function goHome() {
+      phase = 'ready';
+      activeRun = null;
+      return getState();
+    }
+
+    function setDifficulty(diff) {
+      if (data.BALANCE.difficulties[diff]) {
+        progress.difficulty = diff;
+      }
+      return getState();
+    }
+
+    function toggleSound() {
+      progress.soundOn = !progress.soundOn;
+      return progress.soundOn;
+    }
+
+    function toggleSpeech() {
+      progress.speechOn = !progress.speechOn;
+      return progress.speechOn;
+    }
+
+    function resetProgress() {
+      progress = createDefaultProgress();
+      phase = 'ready';
+      activeRun = null;
+      return getState();
+    }
+
+    function reseed(newSeed) {
+      seed = (newSeed >>> 0) || 1;
+      rng = mulberry32(seed);
+    }
+
+    function getState() {
+      return {
+        phase,
+        seed,
+        progress: clone(progress),
+        run: activeRun
+          ? {
+              id: activeRun.id,
+              mode: activeRun.mode,
+              difficulty: activeRun.difficulty,
+              index: activeRun.index,
+              total: activeRun.deck.length,
+              answered: activeRun.answered,
+              correct: activeRun.correct,
+              starsEarned: activeRun.starsEarned,
+              streak: activeRun.streak,
+              maxStreak: activeRun.maxStreak,
+              dimsum: clone(activeRun.dimsum),
+              newBadges: clone(activeRun.newBadges),
+              awaitingNext: activeRun.awaitingNext,
+              lastFeedback: clone(activeRun.lastFeedback),
+              summary: clone(activeRun.summary || null),
+              currentQuestion: clone(getCurrentQuestion()),
+            }
+          : null,
+      };
+    }
+
+    function serialize() {
+      return {
+        version: 1,
+        seed,
+        phase: phase === 'settled' ? 'ready' : phase,
+        progress: clone(progress),
+        activeRun: phase === 'playing' || phase === 'paused' ? clone(activeRun) : null,
+      };
+    }
+
+    function restore(snap) {
+      if (!snap || typeof snap !== 'object') return false;
+      if (snap.progress && typeof snap.progress === 'object') {
+        progress = Object.assign(createDefaultProgress(), clone(snap.progress));
+      }
+      if (snap.activeRun && Array.isArray(snap.activeRun.deck) && snap.activeRun.index < snap.activeRun.deck.length) {
+        activeRun = clone(snap.activeRun);
+        phase = 'paused';
+      } else {
+        activeRun = null;
+        phase = 'ready';
+      }
+      if (typeof snap.seed === 'number') {
+        seed = snap.seed >>> 0;
+        rng = mulberry32(seed);
+      }
+      return true;
+    }
+
+    return {
+      startRun,
+      submitAnswer,
+      nextQuestion,
+      pause,
+      resume,
+      goHome,
+      setDifficulty,
+      toggleSound,
+      toggleSpeech,
+      resetProgress,
+      reseed,
+      getState,
+      serialize,
+      restore,
+    };
+  }
+
+  const API = { createGameEngine, createDefaultProgress };
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = API;
+  } else {
+    root.GZ_GRADE1_ENGINE = API;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+  <script>
+/**
+ * 《羊城小状元：早茶闯关记》视图与交互层
+ * - 纯离线 Web Audio 合成音效 + 浏览器 Web Speech 朗读
+ * - SVG 绘本插画（五羊、木棉、动态钟表、立体图形、鳄鱼）
+ * - 暴露 window.__GA__ 供自动化测试 / Game-Anything 工具调用
+ */
+(function () {
+  'use strict';
+
+  const DATA = window.GZ_GRADE1_DATA;
+  const ENGINE_MOD = window.GZ_GRADE1_ENGINE;
+  const STORAGE_KEY = 'yangcheng_grade1_save_v1';
+
+  const MODE_META = {
+    mix: { name: '全科早茶闯关', icon: '🐐', sub: '语数英轮流上桌，挑战羊城小状元' },
+    cn: { name: '早茶识字亭', icon: '🥟', sub: '拼音声调 · 反义词 · 量词 · 古诗' },
+    math: { name: '点心凑十列车', icon: '🚂', sub: '凑十法 · 加减法 · 比大小 · 钟表图形' },
+    en: { name: '珠江英语气球屋', icon: '🎈', sub: '听发音戳气球 · 颜色数字水果动物口语' },
+  };
+
+  // ==================== 本地存储 ====================
+  function loadSave() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_e) {
+      return null;
+    }
+  }
+
+  function writeSave(snap) {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(snap));
+    } catch (_e) {
+      // ignore quota / privacy errors
+    }
+  }
+
+  const saved = loadSave();
+  const engine = ENGINE_MOD.createGameEngine(DATA, {
+    progress: saved && saved.progress ? saved.progress : undefined,
+    seed: saved && typeof saved.seed === 'number' ? saved.seed : (Date.now() & 0xffffff),
+  });
+
+  let pendingResumeSnapshot =
+    saved && saved.activeRun && Array.isArray(saved.activeRun.deck) && saved.activeRun.index < saved.activeRun.deck.length
+      ? saved
+      : null;
+
+  let parentModalOpen = false;
+  let make10Moved = 0; // 当前题凑十法已移动的点心数
+  let lastQuestionId = '';
+
+  // ==================== Web Audio 温和音效 ====================
+  let audioCtx = null;
+  function getAudio() {
+    if (!engine.getState().progress.soundOn) return null;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+
+  function playTone(freq, duration, type, startDelay, gainPeak) {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const t0 = ctx.currentTime + (startDelay || 0);
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, t0);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(gainPeak || 0.12, t0 + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + duration + 0.03);
+  }
+
+  function sfxCorrect() {
+    playTone(523.25, 0.16, 'triangle', 0, 0.14);
+    playTone(659.25, 0.18, 'triangle', 0.09, 0.14);
+    playTone(783.99, 0.28, 'sine', 0.18, 0.16);
+  }
+
+  function sfxWrong() {
+    playTone(300, 0.18, 'sine', 0, 0.1);
+    playTone(255, 0.22, 'sine', 0.12, 0.09);
+  }
+
+  function sfxTap() {
+    playTone(440, 0.07, 'sine', 0, 0.06);
+  }
+
+  function sfxFanfare() {
+    playTone(523.25, 0.15, 'triangle', 0, 0.14);
+    playTone(659.25, 0.15, 'triangle', 0.12, 0.14);
+    playTone(783.99, 0.15, 'triangle', 0.24, 0.14);
+    playTone(1046.5, 0.42, 'sine', 0.36, 0.16);
+  }
+
+  // ==================== Web Speech 朗读 ====================
+  function speak(text, lang) {
+    if (!text || !engine.getState().progress.speechOn) return;
+    if (typeof window.speechSynthesis === 'undefined') return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang || 'zh-CN';
+      u.rate = lang === 'en-US' ? 0.85 : 0.92;
+      u.pitch = 1.05;
+      window.speechSynthesis.speak(u);
+    } catch (_e) {
+      // ignore if speech blocked
+    }
+  }
+
+  // ==================== 彩纸粒子 ====================
+  const confettiCanvas = document.getElementById('confetti-canvas');
+  const confettiCtx = confettiCanvas ? confettiCanvas.getContext('2d') : null;
+  let particles = [];
+  let animId = null;
+
+  function resizeCanvas() {
+    if (!confettiCanvas) return;
+    confettiCanvas.width = window.innerWidth;
+    confettiCanvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  function launchConfetti(count) {
+    if (!confettiCtx) return;
+    const colors = ['#e5534b', '#f5a623', '#1e9e75', '#2c7be5', '#ec6fa9', '#ffe066'];
+    const cx = window.innerWidth / 2;
+    const cy = Math.min(260, window.innerHeight * 0.35);
+    for (let i = 0; i < (count || 26); i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 3 + Math.random() * 6;
+      particles.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 3.5,
+        size: 6 + Math.random() * 6,
+        color: colors[i % colors.length],
+        rot: Math.random() * 360,
+        vr: (Math.random() - 0.5) * 12,
+        life: 55 + Math.random() * 25,
+      });
+    }
+    if (!animId) tickConfetti();
+  }
+
+  function tickConfetti() {
+    if (!confettiCtx) return;
+    confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    particles = particles.filter((p) => p.life > 0);
+    for (const p of particles) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.18;
+      p.rot += p.vr;
+      p.life -= 1;
+      confettiCtx.save();
+      confettiCtx.translate(p.x, p.y);
+      confettiCtx.rotate((p.rot * Math.PI) / 180);
+      confettiCtx.fillStyle = p.color;
+      confettiCtx.globalAlpha = Math.max(0, Math.min(1, p.life / 30));
+      confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+      confettiCtx.restore();
+    }
+    if (particles.length > 0) {
+      animId = window.requestAnimationFrame(tickConfetti);
+    } else {
+      animId = null;
+    }
+  }
+
+  // ==================== SVG 绘本插画 ====================
+  function svgMascot() {
+    return `<svg viewBox="0 0 120 120" class="hero-mascot" aria-label="羊城小五羊">
+      <circle cx="60" cy="60" r="54" fill="#fff7e6" stroke="#f0c078" stroke-width="4"/>
+      <!-- 小羊角 -->
+      <path d="M36 42 C24 30, 30 16, 42 22 C46 24, 46 32, 42 36" fill="#f3b664" stroke="#b97b2c" stroke-width="3" stroke-linecap="round"/>
+      <path d="M84 42 C96 30, 90 16, 78 22 C74 24, 74 32, 78 36" fill="#f3b664" stroke="#b97b2c" stroke-width="3" stroke-linecap="round"/>
+      <!-- 蓬松羊毛 -->
+      <circle cx="60" cy="40" r="24" fill="#ffffff" stroke="#e5c8a2" stroke-width="3"/>
+      <circle cx="40" cy="52" r="14" fill="#ffffff" stroke="#e5c8a2" stroke-width="2.5"/>
+      <circle cx="80" cy="52" r="14" fill="#ffffff" stroke="#e5c8a2" stroke-width="2.5"/>
+      <!-- 脸 -->
+      <ellipse cx="60" cy="64" rx="26" ry="22" fill="#ffe9d2" stroke="#d5ab81" stroke-width="2.5"/>
+      <!-- 腮红 -->
+      <ellipse cx="44" cy="68" rx="6" ry="4" fill="#f7a6a1" opacity="0.7"/>
+      <ellipse cx="76" cy="68" rx="6" ry="4" fill="#f7a6a1" opacity="0.7"/>
+      <!-- 眼睛和微笑 -->
+      <circle cx="50" cy="60" r="3.6" fill="#2b2118"/>
+      <circle cx="70" cy="60" r="3.6" fill="#2b2118"/>
+      <circle cx="51.2" cy="58.6" r="1.3" fill="#fff"/>
+      <circle cx="71.2" cy="58.6" r="1.3" fill="#fff"/>
+      <path d="M54 70 Q60 76 66 70" fill="none" stroke="#a65b3a" stroke-width="3" stroke-linecap="round"/>
+      <!-- 头顶小红木棉花 -->
+      <circle cx="60" cy="24" r="7" fill="#e5534b"/>
+      <circle cx="53" cy="27" r="5" fill="#ec6a62"/>
+      <circle cx="67" cy="27" r="5" fill="#ec6a62"/>
+      <circle cx="60" cy="24" r="2.6" fill="#ffd166"/>
+      <!-- 围巾/广州小领结 -->
+      <path d="M40 86 Q60 98 80 86 L76 96 Q60 105 44 96 Z" fill="#1e9e75"/>
+    </svg>`;
+  }
+
+  function svgClock(hour, minute) {
+    const hAngle = ((hour % 12) + minute / 60) * 30;
+    const mAngle = minute * 6;
+    let ticks = '';
+    for (let i = 1; i <= 12; i++) {
+      const a = ((i * 30 - 90) * Math.PI) / 180;
+      const tx = 70 + Math.cos(a) * 46;
+      const ty = 70 + Math.sin(a) * 46 + 4;
+      ticks += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="#5e4730">${i}</text>`;
+    }
+    return `<svg viewBox="0 0 140 140" width="144" height="144" aria-label="钟表">
+      <circle cx="70" cy="70" r="62" fill="#fff6e2" stroke="#e5534b" stroke-width="6"/>
+      <circle cx="70" cy="70" r="56" fill="#ffffff" stroke="#f0d9b8" stroke-width="2"/>
+      ${ticks}
+      <!-- 时针 -->
+      <g transform="rotate(${hAngle} 70 70)">
+        <line x1="70" y1="70" x2="70" y2="39" stroke="#e5534b" stroke-width="6.5" stroke-linecap="round"/>
+      </g>
+      <!-- 分针 -->
+      <g transform="rotate(${mAngle} 70 70)">
+        <line x1="70" y1="70" x2="70" y2="26" stroke="#2c7be5" stroke-width="4.5" stroke-linecap="round"/>
+      </g>
+      <circle cx="70" cy="70" r="5.5" fill="#2b2118"/>
+    </svg>`;
+  }
+
+  function svgShape(shapeId) {
+    if (shapeId === 'cube') {
+      return `<svg viewBox="0 0 140 120" width="140" height="120" aria-label="正方体">
+        <polygon points="40,40 90,40 90,90 40,90" fill="#ffd97d" stroke="#b97b1e" stroke-width="3"/>
+        <polygon points="40,40 62,22 112,22 90,40" fill="#fff0b8" stroke="#b97b1e" stroke-width="3"/>
+        <polygon points="90,40 112,22 112,72 90,90" fill="#e6b64c" stroke="#b97b1e" stroke-width="3"/>
+      </svg>`;
+    }
+    if (shapeId === 'cuboid') {
+      return `<svg viewBox="0 0 160 120" width="156" height="118" aria-label="长方体">
+        <polygon points="20,46 112,46 112,92 20,92" fill="#9cd3ff" stroke="#2b6cb0" stroke-width="3"/>
+        <polygon points="20,46 48,26 140,26 112,46" fill="#d3ecff" stroke="#2b6cb0" stroke-width="3"/>
+        <polygon points="112,46 140,26 140,72 112,92" fill="#63a8e5" stroke="#2b6cb0" stroke-width="3"/>
+      </svg>`;
+    }
+    if (shapeId === 'cylinder') {
+      return `<svg viewBox="0 0 140 120" width="136" height="116" aria-label="圆柱">
+        <path d="M36,30 L36,88 A34,14 0 0,0 104,88 L104,30 Z" fill="#8ee3c0" stroke="#1b7f5e" stroke-width="3"/>
+        <ellipse cx="70" cy="30" rx="34" ry="14" fill="#c9f7e3" stroke="#1b7f5e" stroke-width="3"/>
+      </svg>`;
+    }
+    return `<svg viewBox="0 0 140 120" width="136" height="116" aria-label="球">
+      <defs>
+        <radialGradient id="ballGrad" cx="38%" cy="32%" r="65%">
+          <stop offset="0%" stop-color="#ffd5d2"/>
+          <stop offset="60%" stop-color="#e5534b"/>
+          <stop offset="100%" stop-color="#a82c26"/>
+        </radialGradient>
+      </defs>
+      <circle cx="70" cy="60" r="42" fill="url(#ballGrad)" stroke="#9e2a25" stroke-width="3"/>
+      <ellipse cx="55" cy="42" rx="11" ry="6" fill="rgba(255,255,255,0.45)" transform="rotate(-28 55 42)"/>
+    </svg>`;
+  }
+
+  function svgCroc() {
+    return `<svg viewBox="0 0 80 56" class="compare-croc" aria-hidden="true">
+      <path d="M6,28 L66,6 L54,28 L66,50 Z" fill="#32b67a" stroke="#176e47" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="32" cy="18" r="4.5" fill="#fff"/>
+      <circle cx="32" cy="18" r="2.2" fill="#1b2b20"/>
+      <path d="M44,19 L49,25 L54,16 M44,37 L49,31 L54,40" fill="none" stroke="#fff" stroke-width="2.5"/>
+    </svg>`;
+  }
+
+  // ==================== 工具函数 ====================
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function badgeById(id) {
+    return DATA.BALANCE.badges.find((b) => b.id === id);
+  }
+
+  function persist() {
+    writeSave(engine.serialize());
+  }
+
+  // ==================== 渲染各界面 ====================
+  const appEl = document.getElementById('app');
+
+  function renderTopBar(state) {
+    const p = state.progress;
+    const streak = state.run ? state.run.streak : 0;
+    return `
+      <header class="topbar">
+        <div class="topbar-brand">
+          <span>🌺</span>
+          <span>羊城小状元</span>
+        </div>
+        <div class="topbar-stats">
+          <span class="pill" title="总星星">⭐ ${p.totalStars}</span>
+          ${streak >= 2 ? `<span class="pill streak">🔥 ${streak} 连对</span>` : ''}
+          <button class="icon-btn" data-action="toggle-speech" title="开关朗读">${p.speechOn ? '🔊' : '🔇'}</button>
+          <button class="icon-btn" data-action="open-parent" title="家长看板">👨‍👩‍👧 家长</button>
+          ${state.phase === 'playing' ? `<button class="icon-btn" data-action="pause">⏸ 暂停</button>` : ''}
+        </div>
+      </header>
+    `;
+  }
+
+  function renderHome(state) {
+    const p = state.progress;
+    const diff = p.difficulty;
+    const unlockedCount = p.badges.length;
+
+    const resumeHtml = pendingResumeSnapshot
+      ? `<div class="resume-banner">
+          <div>
+            <strong>还有一局「${MODE_META[pendingResumeSnapshot.activeRun.mode].name}」没做完</strong>
+            <div style="font-size:12px;color:#8a5600;">第 ${pendingResumeSnapshot.activeRun.index + 1} / ${pendingResumeSnapshot.activeRun.deck.length} 题</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-primary" style="min-height:42px;padding:8px 16px;font-size:14px;" data-action="resume-saved">继续闯关</button>
+            <button class="btn-secondary" style="min-height:42px;padding:8px 12px;font-size:13px;" data-action="discard-saved">重开</button>
+          </div>
+        </div>`
+      : '';
+
+    const diffButtons = Object.entries(DATA.BALANCE.difficulties)
+      .map(
+        ([key, cfg]) => `
+        <button class="diff-btn ${diff === key ? 'active' : ''}" data-action="set-diff" data-diff="${key}">
+          <span class="diff-name">${esc(cfg.label)}</span>
+          <span class="diff-desc">${cfg.roundLength} 题 · ${esc(cfg.desc.split('·')[0].trim())}</span>
+        </button>`
+      )
+      .join('');
+
+    const modeCards = ['mix', 'cn', 'math', 'en']
+      .map((m) => {
+        const meta = MODE_META[m];
+        return `
+        <button class="mode-card ${m}" data-action="start-mode" data-mode="${m}">
+          <div class="mode-head"><span>${meta.icon}</span><span style="font-size:14px;">GO ➜</span></div>
+          <div class="mode-title">${esc(meta.name)}</div>
+          <div class="mode-sub">${esc(meta.sub)}</div>
+          <div class="mode-go">点击开始闯关</div>
+        </button>`;
+      })
+      .join('');
+
+    const badgesHtml = DATA.BALANCE.badges
+      .map((b) => {
+        const ok = p.badges.includes(b.id);
+        return `
+          <div class="badge-item ${ok ? 'unlocked' : 'locked'}" title="${esc(b.desc)}">
+            <span class="badge-icon">${b.icon}</span>
+            <span class="badge-name">${esc(b.name)}</span>
+          </div>`;
+      })
+      .join('');
+
+    return `
+      ${renderTopBar(state)}
+      <section class="hero">
+        ${svgMascot()}
+        <div class="hero-copy">
+          <h1>早茶闯关记</h1>
+          <p>边吃点心边学知识！答对拿星星，集齐 12 枚羊城小徽章</p>
+          <div class="curriculum-tags">
+            <span class="tag-chip">📕 部编版语文</span>
+            <span class="tag-chip">📗 人教版数学</span>
+            <span class="tag-chip">📘 广州版英语口语</span>
+          </div>
+        </div>
+      </section>
+      ${resumeHtml}
+      <div class="section-label">第一步：选个小难度</div>
+      <div class="diff-row">${diffButtons}</div>
+      <div class="section-label">第二步：挑一个早茶关卡开始玩</div>
+      <div class="mode-grid">${modeCards}</div>
+      <section class="mini-badges">
+        <div class="section-label" style="margin:0 0 10px;">🏅 我的羊城小徽章（${unlockedCount} / ${DATA.BALANCE.badges.length}）</div>
+        <div class="badge-grid">${badgesHtml}</div>
+      </section>
+    `;
+  }
+
+  function renderMathVisual(q) {
+    const v = q.visual;
+    if (!v) return '';
+
+    if (v.type === 'tenframe') {
+      let slots = '';
+      for (let i = 0; i < 10; i++) {
+        if (i < v.a) slots += `<div class="slot filled-a">🥟</div>`;
+        else if (i < v.a + v.b) slots += `<div class="slot filled-b">🍓</div>`;
+        else slots += `<div class="slot"></div>`;
+      }
+      return `<div class="tenframe-area"><div class="steamer ${v.a + v.b === 10 ? 'full-ten' : ''}">${slots}</div></div>`;
+    }
+
+    if (v.type === 'make10') {
+      const moved = Math.min(make10Moved, v.need);
+      const isFull = v.a + moved === 10;
+      let slots = '';
+      for (let i = 0; i < 10; i++) {
+        if (i < v.a) slots += `<div class="slot filled-a">🥟</div>`;
+        else if (i < v.a + moved) slots += `<div class="slot filled-b">🍓</div>`;
+        else slots += `<div class="slot"></div>`;
+      }
+      const leftInPile = v.b - moved;
+      let pile = '';
+      for (let i = 0; i < leftInPile; i++) {
+        pile += `<button class="tap-dot" data-action="move-one" title="点我装进蒸笼">🍓</button>`;
+      }
+      const note = isFull
+        ? `✨ 太棒啦！蒸笼凑满 10，右边还剩 ${leftInPile} 个，合起来就是 10 + ${leftInPile}！`
+        : `👆 点一下右边的🍓，放进蒸笼凑成 10！（还差 ${v.need - moved} 个）`;
+      return `
+        <div class="tenframe-area">
+          <div class="tenframe-row">
+            <div class="steamer ${isFull ? 'full-ten' : ''}">${slots}</div>
+            ${leftInPile > 0 ? `<div class="dot-pile">${pile}</div>` : ''}
+          </div>
+          <div class="helper-note">${note}</div>
+        </div>
+      `;
+    }
+
+    if (v.type === 'takeaway') {
+      let dots = '';
+      for (let i = 0; i < v.a; i++) {
+        const eaten = i >= v.a - v.b;
+        dots += `<span class="tap-dot ${eaten ? 'dim' : ''}" style="cursor:default;">🥟</span>`;
+      }
+      return `<div class="dot-pile" style="max-width:340px;">${dots}</div>`;
+    }
+
+    if (v.type === 'box') {
+      let dots = '';
+      for (let i = 0; i < v.a; i++) dots += `<span class="tap-dot" style="cursor:default;">🥟</span>`;
+      return `<div class="tenframe-row"><div class="dot-pile">${dots}</div><span style="font-size:26px;font-weight:900;">+</span><div class="compare-box" style="background:#fff2cc;border-color:#f4c469;color:#8a5600;">📦 ?</div><span style="font-size:26px;font-weight:900;">= ${v.total}</span></div>`;
+    }
+
+    if (v.type === 'compare') {
+      return `<div class="compare-visual"><div class="compare-box">${v.left}</div>${svgCroc()}<div class="compare-box">${v.right}</div></div>`;
+    }
+
+    if (v.type === 'clock') {
+      return svgClock(v.hour, v.minute);
+    }
+
+    if (v.type === 'shape') {
+      return svgShape(v.shapeId);
+    }
+
+    return '';
+  }
+
+  function renderPlaying(state) {
+    const r = state.run;
+    const q = r.currentQuestion;
+    if (!q) return renderHome(state);
+
+    const pct = Math.min(100, Math.round((r.index / Math.max(1, r.total)) * 100));
+    const fb = r.lastFeedback;
+    const isEnBalloon = q.subject === 'en';
+
+    const stageInner = `
+      ${q.colorSwatch ? `<div class="color-swatch-big" style="background:${esc(q.colorSwatch)};"></div>` : q.emoji && !q.visual ? `<div class="q-emoji-big">${q.emoji}</div>` : ''}
+      ${q.visual ? renderMathVisual(q) : ''}
+      ${q.bigDisplay ? `<div class="q-big-text ${q.kind === 'poem' ? 'poem' : ''}">${esc(q.bigDisplay)}</div>` : ''}
+    `;
+
+    const optsHtml = q.options
+      .map((opt, idx) => {
+        let cls = 'opt-btn';
+        if (isEnBalloon) cls += ' balloon';
+        if (fb) {
+          if (String(opt.value) === String(fb.answer)) cls += ' correct';
+          else if (String(opt.value) === String(fb.chosen) && !fb.correct) cls += ' wrong';
+        }
+        return `
+          <button class="${cls}" data-action="answer" data-idx="${idx}" data-value="${esc(opt.value)}" ${fb ? 'disabled' : ''}>
+            ${opt.swatch ? `<span class="opt-swatch" style="background:${esc(opt.swatch)};"></span>` : ''}
+            <span>${esc(opt.label)}</span>
+          </button>`;
+      })
+      .join('');
+
+    const feedbackHtml = fb
+      ? `
+        <div class="feedback-panel ${fb.correct ? 'ok' : 'try'}">
+          <div class="feedback-title">
+            <span>${fb.correct ? (fb.reward ? fb.reward.emoji : '🌟') : '💛'}</span>
+            <span>${esc(fb.praise)}</span>
+            ${fb.correct ? `<span class="pill">+${fb.starsGained}⭐${fb.comboBonus ? ' 连击奖励!' : ''}</span>` : ''}
+          </div>
+          <div class="feedback-hint">${fb.correct ? (fb.reward ? `端上一笼「${esc(fb.reward.name)}」！ ` : '') : `正确答案是「${esc(fb.answer)}」，待会再一起练一次！ `}${esc(fb.hint)}</div>
+          ${fb.newBadges && fb.newBadges.length ? `<div style="font-size:13px;font-weight:800;color:#b93822;">🎉 解锁新徽章：${fb.newBadges.map((id) => { const b = badgeById(id); return b ? `${b.icon} ${b.name}` : id; }).join('、')}</div>` : ''}
+          <button class="btn-primary" data-action="next">${r.index + 1 >= r.total ? '看看我的成绩单 🏆' : '下一题 ➜'}</button>
+        </div>`
+      : '';
+
+    const trayHtml = r.dimsum.length
+      ? r.dimsum.map((d) => `<span class="dimsum-icon" title="${esc(d.name)}">${d.emoji}</span>`).join('')
+      : `<span style="font-weight:600;opacity:0.75;">答对就会冒出热腾腾的早茶点心哦～</span>`;
+
+    return `
+      ${renderTopBar(state)}
+      <section class="game-card subj-${q.subject}">
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span>${MODE_META[r.mode].icon} ${esc(MODE_META[r.mode].name)} · 第 ${r.index + 1} / ${r.total} 题</span>
+            <span>本局 ⭐ ${r.starsEarned}</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+        <div class="question-top">
+          <div>
+            <span class="q-tag ${q.subject}">${esc(q.tag)}</span>
+            ${q.isRetry ? `<span class="q-tag retry">🔁 再练一次</span>` : ''}
+          </div>
+          <button class="icon-btn" data-action="speak">🔊 再读一遍</button>
+        </div>
+        <div class="q-prompt">${esc(q.prompt)}</div>
+        <div class="q-stage">${stageInner}</div>
+        <div class="options-grid">${optsHtml}</div>
+        ${feedbackHtml}
+      </section>
+      <div class="dimsum-tray">
+        <span>点心托盘：</span>
+        ${trayHtml}
+      </div>
+    `;
+  }
+
+  function renderSettled(state) {
+    const r = state.run;
+    const s = r.summary;
+    const newBadgeHtml = r.newBadges.length
+      ? `<div style="margin:12px 0;padding:10px;background:#fff2cc;border:2px solid #f4c95d;border-radius:16px;">
+          <div style="font-weight:800;color:#8a5600;margin-bottom:6px;">🎉 本局新解锁徽章！</div>
+          <div style="font-size:15px;font-weight:800;">${r.newBadges.map((id) => { const b = badgeById(id); return b ? `${b.icon} ${esc(b.name)}` : id; }).join('  ')}</div>
+        </div>`
+      : '';
+
+    const historyHtml = state.progress.history
+      .map(
+        (h, i) => `
+        <div class="history-row">
+          <span>${i === 0 ? '🆕 ' : ''}${MODE_META[h.mode] ? MODE_META[h.mode].icon + ' ' + MODE_META[h.mode].name : h.mode}（${DATA.BALANCE.difficulties[h.difficulty].label}）</span>
+          <span><strong>${h.correct}/${h.total}</strong>（${h.accuracy}%） · ⭐${h.starsEarned}</span>
+        </div>`
+      )
+      .join('');
+
+    const cheer =
+      s.accuracy >= 90 ? '太厉害啦，羊城小状元就是你！' : s.accuracy >= 70 ? '非常棒，再玩一局更厉害！' : '很努力啦，点心师傅为你加油！';
+
+    return `
+      ${renderTopBar(state)}
+      <section class="card-panel">
+        <div style="font-size:56px;line-height:1.1;">${s.accuracy >= 85 ? '🏆' : '🎉'}</div>
+        <h2 style="margin:8px 0 4px;font-size:24px;color:var(--gz-kapok-dark);">${cheer}</h2>
+        <div style="font-size:14px;color:var(--gz-sub);font-weight:600;">端上了 ${s.dimsumCount} 笼香喷喷的早茶点心！</div>
+        <div class="summary-grid">
+          <div class="stat-box"><span class="stat-val">${s.accuracy}%</span><span class="stat-lbl">正确率</span></div>
+          <div class="stat-box"><span class="stat-val">+${s.starsEarned}</span><span class="stat-lbl">获得星星</span></div>
+          <div class="stat-box"><span class="stat-val">${s.maxStreak}</span><span class="stat-lbl">最高连对</span></div>
+        </div>
+        <div class="dimsum-tray" style="justify-content:center;margin-bottom:10px;">
+          ${r.dimsum.map((d) => `<span class="dimsum-icon" title="${esc(d.name)}">${d.emoji}</span>`).join('') || '<span>下次一定拿满点心！</span>'}
+        </div>
+        ${newBadgeHtml}
+        <div class="section-label" style="text-align:left;margin-top:14px;">📜 最近 5 局成绩</div>
+        <div class="history-list">${historyHtml || '<div style="font-size:13px;color:var(--gz-sub);">暂无记录</div>'}</div>
+        <div class="btn-row">
+          <button class="btn-primary" data-action="replay" data-mode="${r.mode}">再来一局 🔁</button>
+          <button class="btn-secondary" data-action="go-home">回早茶首页 🏠</button>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderPausedModal() {
+    return `
+      <div class="overlay-backdrop">
+        <div class="modal-box" style="text-align:center;">
+          <h2>⏸ 喝口早茶歇一歇</h2>
+          <p style="font-size:14px;color:var(--gz-sub);margin:0 0 16px;">进度已经帮你自动存好啦，随时可以继续！</p>
+          <div class="btn-row">
+            <button class="btn-primary" data-action="resume">继续闯关 ▶</button>
+            <button class="btn-secondary" data-action="go-home">回首页（保留进度）</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderParentModal(state) {
+    const p = state.progress;
+    const rate = (sub) => {
+      const s = p.bySubject[sub];
+      if (!s || !s.answered) return '暂无';
+      return `${Math.round((s.correct / s.answered) * 100)}%（${s.correct}/${s.answered}）`;
+    };
+    const weakHtml = p.weakSpots.length
+      ? p.weakSpots.map((w) => `<span class="weak-chip">${esc(w.topic)} ×${w.count}</span>`).join('')
+      : '<span style="font-size:13px;color:#1e9e75;font-weight:700;">目前没有薄弱知识点，真棒！</span>';
+
+    return `
+      <div class="overlay-backdrop" data-action="close-parent-bg">
+        <div class="modal-box">
+          <h2>👨‍👩‍👧 家长小看板</h2>
+          <div class="parent-stat-row"><span>今日答题</span><span>${p.today.correct} / ${p.today.answered} 题</span></div>
+          <div class="parent-stat-row"><span>累计总星星</span><span>⭐ ${p.totalStars}（最高连对 ${p.bestStreak}）</span></div>
+          <div class="parent-stat-row"><span>语文（部编版）</span><span>${rate('cn')}</span></div>
+          <div class="parent-stat-row"><span>数学（人教版）</span><span>${rate('math')}</span></div>
+          <div class="parent-stat-row"><span>英语（广州口语）</span><span>${rate('en')}</span></div>
+          <div class="section-label" style="margin:12px 0 4px;">需要多鼓励的小知识点</div>
+          <div style="margin-bottom:12px;">${weakHtml}</div>
+          <div class="section-label" style="margin:12px 0 6px;">声音设置</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+            <button class="icon-btn" data-action="toggle-sound">${p.soundOn ? '🔔 音效：开' : '🔕 音效：关'}</button>
+            <button class="icon-btn" data-action="toggle-speech">${p.speechOn ? '🔊 朗读：开' : '🔇 朗读：关'}</button>
+          </div>
+          <div class="btn-row" style="justify-content:space-between;">
+            <button class="btn-secondary" style="color:#b93822;border-color:#f0b5ab;" data-action="reset-all">清空全部进度</button>
+            <button class="btn-primary" style="min-height:44px;padding:8px 20px;font-size:15px;" data-action="close-parent">关闭</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function render() {
+    const state = engine.getState();
+    const curQ = state.run ? state.run.currentQuestion : null;
+    if (curQ && curQ.id !== lastQuestionId) {
+      lastQuestionId = curQ.id;
+      make10Moved = 0;
+      if (state.phase === 'playing') {
+        speak(curQ.speakText, curQ.speakLang);
+      }
+    }
+    if (!curQ) lastQuestionId = '';
+
+    let body = '';
+    if (state.phase === 'ready') body = renderHome(state);
+    else if (state.phase === 'playing' || state.phase === 'paused') body = renderPlaying(state);
+    else if (state.phase === 'settled') body = renderSettled(state);
+
+    if (state.phase === 'paused') body += renderPausedModal();
+    if (parentModalOpen) body += renderParentModal(state);
+
+    appEl.innerHTML = body;
+  }
+
+  // ==================== 事件代理 ====================
+  appEl.addEventListener('click', (e) => {
+    const target = e.target.closest('[data-action]');
+    if (!target) return;
+    const action = target.dataset.action;
+
+    if (action === 'close-parent-bg') {
+      if (e.target === target) {
+        parentModalOpen = false;
+        render();
+      }
+      return;
+    }
+
+    if (action === 'set-diff') {
+      sfxTap();
+      engine.setDifficulty(target.dataset.diff);
+      persist();
+      render();
+      return;
+    }
+
+    if (action === 'start-mode' || action === 'replay') {
+      sfxTap();
+      pendingResumeSnapshot = null;
+      const mode = target.dataset.mode;
+      engine.startRun(mode, engine.getState().progress.difficulty);
+      persist();
+      render();
+      return;
+    }
+
+    if (action === 'resume-saved') {
+      if (pendingResumeSnapshot) {
+        engine.restore(pendingResumeSnapshot);
+        engine.resume();
+        pendingResumeSnapshot = null;
+        sfxTap();
+        persist();
+        render();
+      }
+      return;
+    }
+
+    if (action === 'discard-saved') {
+      pendingResumeSnapshot = null;
+      sfxTap();
+      persist();
+      render();
+      return;
+    }
+
+    if (action === 'move-one') {
+      const q = engine.getState().run && engine.getState().run.currentQuestion;
+      if (q && q.visual && q.visual.type === 'make10' && make10Moved < q.visual.need) {
+        make10Moved += 1;
+        sfxTap();
+        if (make10Moved === q.visual.need) {
+          playTone(659.25, 0.16, 'triangle', 0, 0.12);
+          playTone(880, 0.22, 'sine', 0.1, 0.12);
+        }
+        render();
+      }
+      return;
+    }
+
+    if (action === 'answer') {
+      const res = engine.submitAnswer(target.dataset.value);
+      if (res.ok) {
+        if (res.feedback.correct) {
+          sfxCorrect();
+          launchConfetti(res.feedback.comboBonus ? 42 : 22);
+        } else {
+          sfxWrong();
+        }
+        persist();
+        render();
+      }
+      return;
+    }
+
+    if (action === 'next') {
+      sfxTap();
+      const s = engine.nextQuestion();
+      if (s.phase === 'settled') {
+        sfxFanfare();
+        launchConfetti(58);
+      }
+      persist();
+      render();
+      return;
+    }
+
+    if (action === 'speak') {
+      const q = engine.getState().run && engine.getState().run.currentQuestion;
+      if (q) speak(q.speakText, q.speakLang);
+      return;
+    }
+
+    if (action === 'pause') {
+      engine.pause();
+      persist();
+      render();
+      return;
+    }
+
+    if (action === 'resume') {
+      engine.resume();
+      persist();
+      render();
+      return;
+    }
+
+    if (action === 'go-home') {
+      const st = engine.getState();
+      if (st.phase === 'paused' && st.run) {
+        pendingResumeSnapshot = engine.serialize();
+        writeSave(pendingResumeSnapshot);
+      }
+      engine.goHome();
+      if (!pendingResumeSnapshot) persist();
+      render();
+      return;
+    }
+
+    if (action === 'open-parent') {
+      parentModalOpen = true;
+      render();
+      return;
+    }
+
+    if (action === 'close-parent') {
+      parentModalOpen = false;
+      render();
+      return;
+    }
+
+    if (action === 'toggle-sound') {
+      engine.toggleSound();
+      persist();
+      render();
+      return;
+    }
+
+    if (action === 'toggle-speech') {
+      engine.toggleSpeech();
+      persist();
+      render();
+      return;
+    }
+
+    if (action === 'reset-all') {
+      if (window.confirm('确定要清空所有星星、徽章和成绩记录吗？')) {
+        pendingResumeSnapshot = null;
+        engine.resetProgress();
+        parentModalOpen = false;
+        persist();
+        render();
+      }
+    }
+  });
+
+  // 键盘支持（1-4 选答案，Enter/Space 下一题，R 重读，P/Esc 暂停）
+  window.addEventListener('keydown', (e) => {
+    const state = engine.getState();
+    if (parentModalOpen) {
+      if (e.key === 'Escape') {
+        parentModalOpen = false;
+        render();
+      }
+      return;
+    }
+    if (state.phase === 'paused') {
+      if (e.key === 'Escape' || e.key.toLowerCase() === 'p') {
+        engine.resume();
+        persist();
+        render();
+      }
+      return;
+    }
+    if (state.phase !== 'playing' || !state.run) return;
+
+    if (e.key === 'Escape' || e.key.toLowerCase() === 'p') {
+      engine.pause();
+      persist();
+      render();
+      return;
+    }
+    if (e.key.toLowerCase() === 'r') {
+      const q = state.run.currentQuestion;
+      if (q) speak(q.speakText, q.speakLang);
+      return;
+    }
+    if (state.run.awaitingNext && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      const s = engine.nextQuestion();
+      if (s.phase === 'settled') {
+        sfxFanfare();
+        launchConfetti(58);
+      }
+      persist();
+      render();
+      return;
+    }
+    const idx = ['1', '2', '3', '4'].indexOf(e.key);
+    if (idx >= 0 && !state.run.awaitingNext && state.run.currentQuestion) {
+      const opt = state.run.currentQuestion.options[idx];
+      if (opt) {
+        const res = engine.submitAnswer(opt.value);
+        if (res.ok) {
+          if (res.feedback.correct) {
+            sfxCorrect();
+            launchConfetti(22);
+          } else {
+            sfxWrong();
+          }
+          persist();
+          render();
+        }
+      }
+    }
+  });
+
+  // ==================== 暴露 Game-Anything 风格接口 ====================
+  window.__GA__ = {
+    id: 'yangcheng-grade1-game',
+    title: '羊城小状元：早茶闯关记',
+    getState: () => engine.getState(),
+    setSeed: (s) => engine.reseed(s),
+    startRun: (mode, diff) => {
+      pendingResumeSnapshot = null;
+      const st = engine.startRun(mode, diff);
+      persist();
+      render();
+      return st;
+    },
+    submitAnswer: (v) => {
+      const res = engine.submitAnswer(v);
+      persist();
+      render();
+      return res;
+    },
+    nextQuestion: () => {
+      const st = engine.nextQuestion();
+      persist();
+      render();
+      return st;
+    },
+    pause: () => {
+      const st = engine.pause();
+      persist();
+      render();
+      return st;
+    },
+    resume: () => {
+      const st = engine.resume();
+      persist();
+      render();
+      return st;
+    },
+    goHome: () => {
+      const st = engine.goHome();
+      persist();
+      render();
+      return st;
+    },
+    resetProgress: () => {
+      pendingResumeSnapshot = null;
+      const st = engine.resetProgress();
+      persist();
+      render();
+      return st;
+    },
+  };
+
+  render();
+})();
+
+</script>
+</body>
+</html>

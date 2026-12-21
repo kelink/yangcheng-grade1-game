@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "difficulties": {
+    "easy": {
+      "label": "入门",
+      "desc": "10以内加减 · 常见拼音与单词",
+      "roundLength": 9,
+      "mathMaxSum": 10,
+      "starsPerCorrect": 1,
+      "comboBonusAt": 3
+    },
+    "normal": {
+      "label": "进阶",
+      "desc": "20以内凑十 · 量词古诗 · 整点半点",
+      "roundLength": 12,
+      "mathMaxSum": 20,
+      "starsPerCorrect": 1,
+      "comboBonusAt": 3
+    },
+    "challenge": {
+      "label": "挑战",
+      "desc": "综合提速 · 20以内退位与进阶题",
+      "roundLength": 15,
+      "mathMaxSum": 20,
+      "starsPerCorrect": 2,
+      "comboBonusAt": 3
+    }
+  },
+  "retryDelayQuestions": 2,
+  "maxHistoryEntries": 5,
+  "badges": [
+    { "id": "first_star", "icon": "🌸", "name": "木棉新星", "desc": "完成第 1 题" },
+    { "id": "first_run", "icon": "🏆", "name": "早茶小客官", "desc": "完成第 1 局闯关" },
+    { "id": "streak_3", "icon": "🔥", "name": "三连小火苗", "desc": "连续答对 3 题" },
+    { "id": "streak_5", "icon": "⚡", "name": "五连小天才", "desc": "连续答对 5 题" },
+    { "id": "streak_8", "icon": "👑", "name": "十项全能王", "desc": "连续答对 8 题" },
+    { "id": "cn_5", "icon": "🥟", "name": "早茶识字星", "desc": "累计答对 5 道语文题" },
+    { "id": "cn_15", "icon": "📜", "name": "小小木棉诗人", "desc": "累计答对 15 道语文题" },
+    { "id": "math_5", "icon": "🚂", "name": "点心凑十手", "desc": "累计答对 5 道数学题" },
+    { "id": "math_15", "icon": "🧮", "name": "珠江神算子", "desc": "累计答对 15 道数学题" },
+    { "id": "en_5", "icon": "🎈", "name": "气球英语星", "desc": "累计答对 5 道英语题" },
+    { "id": "en_15", "icon": "🌍", "name": "羊城小翻译", "desc": "累计答对 15 道英语题" },
+    { "id": "all_round", "icon": "🐐", "name": "羊城小状元", "desc": "综合闯关正确率 ≥ 85%" }
+  ]
+}

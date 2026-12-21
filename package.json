@@ -1,0 +1,11 @@
+{
+  "name": "yangcheng-grade1-game",
+  "version": "1.0.0",
+  "private": true,
+  "description": "《羊城小状元：早茶闯关记》广州小学一年级语数英互动学习网页游戏（inspired by HKUDS/Game-Anything）",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/engine.test.mjs"
+  },
+  "license": "MIT"
+}
