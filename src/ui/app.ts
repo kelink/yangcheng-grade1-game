@@ -1041,6 +1041,10 @@ render();
       if (l === 0 || l === 1 || l === 2) arcade.setLane(l);
       return;
     }
+    if (action === 'arcade-special') {
+      arcade.triggerSpecial();
+      return;
+    }
     if (action === 'arcade-speak') {
       arcade.speakCurrent();
       return;

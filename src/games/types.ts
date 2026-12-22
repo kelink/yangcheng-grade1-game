@@ -53,6 +53,9 @@ export interface ArcadeHudSnapshot {
   statusText: string;
   statusTone: 'neutral' | 'good' | 'bad' | 'hype';
   speedLabel?: string;
+  specialCharge?: number;
+  specialReady?: boolean;
+  specialLabel?: string;
 }
 
 export interface ArcadeResult {
@@ -120,6 +123,7 @@ export interface ArcadeController {
   setLane?: (lane: 0 | 1 | 2) => void;
   moveLane?: (delta: -1 | 1) => void;
   fire?: () => void;
+  triggerSpecial?: () => void;
   finishNow?: () => void;
   pause?: () => void;
   resume?: () => void;

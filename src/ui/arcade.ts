@@ -62,6 +62,7 @@ export interface ArcadeManager {
   closeAll: () => void;
   setLane: (lane: 0 | 1 | 2) => void;
   moveLane: (delta: -1 | 1) => void;
+  triggerSpecial: () => void;
   speakCurrent: () => void;
   render: (themeId: BattleTheme) => string;
   mountStageIfNeeded: (rootEl: HTMLElement) => void;
@@ -341,6 +342,17 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
       if (statusEl) {
         statusEl.textContent = h.statusText;
         statusEl.className = `arcade-status-toast tone-${h.statusTone}`;
+      }
+      const spBtn = document.getElementById('arcade-special-btn') as HTMLButtonElement | null;
+      const spFill = document.getElementById('arcade-special-fill');
+      const spText = document.getElementById('arcade-special-text');
+      if (spBtn && typeof h.specialCharge === 'number') {
+        const pct = Math.max(0, Math.min(100, Math.round(h.specialCharge)));
+        const ready = Boolean(h.specialReady || pct >= 100);
+        spBtn.classList.toggle('is-ready', ready);
+        spBtn.disabled = !ready;
+        if (spFill) spFill.style.width = `${pct}%`;
+        if (spText) spText.textContent = ready ? (h.specialLabel || 'EMP 冲刺 · 就绪!') : `EMP 充能 ${pct}%`;
       }
       return;
     }
@@ -729,16 +741,32 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
     if (state.burstMode) {
       const left = Math.max(0, h?.timeLeftSec ?? state.durationSec);
       const pct = Math.max(0, Math.min(100, (left / Math.max(1, state.durationSec)) * 100));
-      const hintLine = state.gameId === 'plant_blaster'
-        ? '直接点靶或按 1/2/3 击落铁隼靶机与黄金补给舱'
-        : '点 01/02/03 或滑动躲避红色路障、收集能量币';
+      const isBlaster = state.gameId === 'plant_blaster';
+      const isRunner = state.gameId === 'eggy_runner';
+      const hintLine = isBlaster
+        ? '点靶或按 1/2/3 拦截铁隼与精英母舰'
+        : isRunner
+          ? '切道收集补给箱，满充能点 EMP 冲刺震碎路障'
+          : '切道收集能量核心与补给箱，躲避红色路障';
+      const btnLabels = isBlaster ? ['01 左靶', '02 中靶', '03 右靶'] : ['01 左道', '02 中道', '03 右道'];
+      const spCharge = Math.max(0, Math.min(100, Math.round(h?.specialCharge ?? 0)));
+      const spReady = Boolean(h?.specialReady || spCharge >= 100);
+      const specialHtml = isRunner
+        ? `<button type="button" class="arcade-special-btn ${spReady ? 'is-ready' : ''}" id="arcade-special-btn" data-action="arcade-special" ${spReady ? '' : 'disabled'} aria-label="EMP 冲刺技能">
+            <span class="arcade-special-fill" id="arcade-special-fill" style="width:${spCharge}%"></span>
+            <span class="arcade-special-label">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+              <span id="arcade-special-text">${spReady ? 'EMP 冲刺 · 就绪!' : `EMP 充能 ${spCharge}%`}</span>
+            </span>
+          </button>`
+        : '';
       return `
         <section class="arcade-stage-shell is-burst-mode" data-arcade-game="${meta.id}" data-burst="1">
           <div class="burst-hud-bar">
             <div class="burst-stats tabular">
               <span class="burst-timer-pill" id="burst-timer-num">${Math.ceil(left)}s</span>
               <span class="arcade-stat-chip score" id="burst-hits">命中 ${h?.hits ?? 0}</span>
-              <span class="arcade-stat-chip combo" id="burst-coins-preview">预计 +${Math.min(12, Math.max(2, (h?.hits ?? 0) * 2))} 币</span>
+              <span class="arcade-stat-chip combo" id="burst-coins-preview">+${Math.min(12, Math.max(2, (h?.hits ?? 0) * 2))} 币</span>
             </div>
             <button type="button" class="btn-secondary btn-sm burst-skip-btn" data-action="burst-skip">提前下一题</button>
           </div>
@@ -748,10 +776,11 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
             <div class="arcade-status-toast tone-${h?.statusTone || 'hype'}" id="arcade-status-toast">${esc(h?.statusText || '准备突击！')}</div>
             ${state.phase === 'loading' ? `<div class="arcade-loading" id="arcade-loading-overlay" aria-live="polite"><div class="arcade-spinner"></div><div>正在切入 ${esc(meta.shortTitle)}…</div></div>` : ''}
           </div>
+          ${specialHtml}
           <div class="arcade-controls-bar" role="group" aria-label="突击操控">
-            <button class="arcade-ctrl-btn" id="arcade-ctrl-0" data-action="arcade-lane" data-lane="0">01 · 左道</button>
-            <button class="arcade-ctrl-btn lane-center" id="arcade-ctrl-1" data-action="arcade-lane" data-lane="1">02 · 中道</button>
-            <button class="arcade-ctrl-btn" id="arcade-ctrl-2" data-action="arcade-lane" data-lane="2">03 · 右道</button>
+            <button type="button" class="arcade-ctrl-btn lane-0" id="arcade-ctrl-0" data-action="arcade-lane" data-lane="0">${btnLabels[0]}</button>
+            <button type="button" class="arcade-ctrl-btn lane-1 lane-center" id="arcade-ctrl-1" data-action="arcade-lane" data-lane="1">${btnLabels[1]}</button>
+            <button type="button" class="arcade-ctrl-btn lane-2" id="arcade-ctrl-2" data-action="arcade-lane" data-lane="2">${btnLabels[2]}</button>
           </div>
         </section>`;
     }
@@ -794,9 +823,9 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
         </div>
 
         <div class="arcade-controls-bar" role="group" aria-label="车道与开火控制">
-          <button class="arcade-ctrl-btn" id="arcade-ctrl-0" data-action="arcade-lane" data-lane="0">01 · ${esc(c0)}</button>
-          <button class="arcade-ctrl-btn lane-center" id="arcade-ctrl-1" data-action="arcade-lane" data-lane="1">02 · ${esc(c1)}</button>
-          <button class="arcade-ctrl-btn" id="arcade-ctrl-2" data-action="arcade-lane" data-lane="2">03 · ${esc(c2)}</button>
+          <button type="button" class="arcade-ctrl-btn lane-0" id="arcade-ctrl-0" data-action="arcade-lane" data-lane="0">01 · ${esc(c0)}</button>
+          <button type="button" class="arcade-ctrl-btn lane-1 lane-center" id="arcade-ctrl-1" data-action="arcade-lane" data-lane="1">02 · ${esc(c1)}</button>
+          <button type="button" class="arcade-ctrl-btn lane-2" id="arcade-ctrl-2" data-action="arcade-lane" data-lane="2">03 · ${esc(c2)}</button>
         </div>
 
         <div id="arcade-npc-live">
@@ -860,6 +889,7 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
     closeAll,
     setLane: (lane) => controller?.setLane?.(lane),
     moveLane: (delta) => controller?.moveLane?.(delta),
+    triggerSpecial: () => controller?.triggerSpecial?.(),
     speakCurrent,
     mountStageIfNeeded,
     render(themeId) {

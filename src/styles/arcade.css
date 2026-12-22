@@ -172,6 +172,10 @@
 .arcade-play-btn:active { transform: scale(0.99); }
 
 /* Live Arcade Stage */
+.app-shell:has(.arcade-stage-shell) {
+  max-width: 980px;
+}
+
 .arcade-stage-shell {
   position: relative;
   display: flex;
@@ -279,11 +283,13 @@
 .arcade-canvas-frame {
   position: relative;
   width: 100%;
-  height: clamp(380px, 58vh, 510px);
-  border-radius: 4px;
+  min-height: 460px;
+  height: clamp(460px, 60vh, 560px);
+  border-radius: 8px;
   overflow: hidden;
-  border: 1px solid var(--border-crisp);
-  background: #04060A;
+  border: 1.5px solid rgba(245, 158, 11, 0.36);
+  background: #141922;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -649,29 +655,108 @@
 
 .arcade-controls-bar {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 
 .arcade-ctrl-btn {
-  border: 1px solid var(--border-crisp);
-  background: var(--surface-2);
-  color: #F1F5F9;
-  border-radius: 4px;
-  min-height: 46px;
-  padding: 10px 6px;
-  font-size: 13px;
-  font-weight: 800;
+  border: 1.5px solid rgba(148, 163, 184, 0.38);
+  background: linear-gradient(180deg, #252E3B 0%, #161C26 100%);
+  color: #F8FAFC;
+  border-radius: 8px;
+  min-height: 52px;
+  padding: 10px 8px;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
   cursor: pointer;
   touch-action: manipulation;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 0 #080B10;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.12s ease, filter 0.12s ease;
 }
 
-.arcade-ctrl-btn:hover { border-color: #F59E0B; }
-.arcade-ctrl-btn:active { transform: scale(0.97); }
-.arcade-ctrl-btn.lane-center { border-color: rgba(245, 158, 11, 0.5); }
+.arcade-ctrl-btn.lane-0 {
+  border-color: rgba(245, 158, 11, 0.65);
+  background: linear-gradient(180deg, #322714 0%, #19140B 100%);
+  color: #FEF3C7;
+}
+
+.arcade-ctrl-btn.lane-1,
+.arcade-ctrl-btn.lane-center {
+  border-color: rgba(16, 185, 129, 0.72);
+  background: linear-gradient(180deg, #123328 0%, #0A1B16 100%);
+  color: #D1FAE5;
+}
+
+.arcade-ctrl-btn.lane-2 {
+  border-color: rgba(148, 163, 184, 0.68);
+  background: linear-gradient(180deg, #283344 0%, #141A24 100%);
+  color: #F1F5F9;
+}
+
+.arcade-ctrl-btn:hover { filter: brightness(1.12); }
+.arcade-ctrl-btn:active {
+  transform: translateY(3px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 0 #080B10;
+}
+
+.arcade-special-btn {
+  position: relative;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(148, 163, 184, 0.35);
+  background: #141B24;
+  color: #CBD5E1;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  overflow: hidden;
+  cursor: not-allowed;
+  touch-action: manipulation;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.arcade-special-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.32) 0%, rgba(245, 158, 11, 0.42) 100%);
+  transition: width 0.16s ease;
+  pointer-events: none;
+}
+
+.arcade-special-label {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.arcade-special-btn.is-ready {
+  cursor: pointer;
+  border-color: #6EE7B7;
+  background: linear-gradient(90deg, #059669 0%, #D97706 100%);
+  color: #08110D;
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.55), 0 3px 0 #064E3B;
+  animation: empPulse 0.9s ease-in-out infinite alternate;
+}
+
+.arcade-special-btn.is-ready .arcade-special-fill { opacity: 0; }
+.arcade-special-btn.is-ready:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.45), 0 1px 0 #064E3B;
+}
+
+@keyframes empPulse {
+  from { filter: brightness(1); }
+  to { filter: brightness(1.18); }
+}
 
 /* Result card */
 .arcade-result-card {
@@ -802,18 +887,66 @@
 }
 
 .burst-hint-line {
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 700;
   color: #D1FAE5;
   background: rgba(6, 78, 59, 0.35);
   border: 1px solid rgba(16, 185, 129, 0.45);
   border-radius: 4px;
-  padding: 6px 10px;
+  padding: 4px 10px;
   text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-@media (max-width: 480px) {
-  .arcade-canvas-frame { height: clamp(340px, 53vh, 430px); }
+@media (max-width: 639px) {
+  .arcade-stage-shell {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 100dvh;
+    height: 100dvh;
+    padding: max(6px, env(safe-area-inset-top, 0px)) 8px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: #0B1016;
+    overflow: hidden;
+  }
+  .arcade-stage-shell .arcade-canvas-frame {
+    flex: 1 1 auto;
+    min-height: 52dvh;
+    height: auto;
+    width: 100%;
+  }
+  .arcade-stage-shell .burst-hud-bar,
+  .arcade-stage-shell .arcade-hud-bar {
+    flex: 0 0 auto;
+    padding: 5px 8px;
+  }
+  .arcade-stage-shell .burst-timer-track,
+  .arcade-stage-shell .burst-hint-line,
+  .arcade-stage-shell .arcade-question-banner,
+  .arcade-stage-shell .arcade-controls-bar,
+  .arcade-stage-shell .arcade-special-btn,
+  .arcade-stage-shell #arcade-npc-live {
+    flex: 0 0 auto;
+  }
+  .arcade-stage-shell .arcade-question-banner {
+    padding: 6px 10px;
+  }
   .arcade-q-text { font-size: 14px; }
-  .arcade-ctrl-btn { font-size: 12px; padding: 8px 4px; }
+  .arcade-ctrl-btn {
+    min-height: 58px;
+    font-size: 15px;
+    padding: 10px 6px;
+  }
+  .arcade-special-btn {
+    min-height: 44px;
+    font-size: 13.5px;
+  }
+  .arcade-stage-shell #arcade-npc-live .npc-bar {
+    padding: 5px 8px;
+  }
 }

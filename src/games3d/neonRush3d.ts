@@ -180,51 +180,113 @@ function makeFloorGridTexture(): THREE.CanvasTexture {
   c.width = 512;
   c.height = 512;
   const ctx = c.getContext('2d')!;
-  ctx.fillStyle = '#070A10';
+  // Weathered tactical tarmac asphalt base (#161C24)
+  ctx.fillStyle = '#181F28';
   ctx.fillRect(0, 0, 512, 512);
 
-  // Crisp 1px orbital titanium docking deck grid
+  // Subtle asphalt aggregate speckles & longitudinal wear strips
+  for (let i = 0; i < 420; i++) {
+    const gx = (i * 97) % 512;
+    const gy = (i * 193) % 512;
+    ctx.fillStyle = i % 3 === 0 ? 'rgba(203, 213, 225, 0.08)' : 'rgba(9, 13, 18, 0.22)';
+    ctx.fillRect(gx, gy, 3 + (i % 4), 2 + (i % 3));
+  }
+  ctx.fillStyle = 'rgba(42, 52, 66, 0.35)';
+  ctx.fillRect(58, 0, 54, 512);
+  ctx.fillRect(229, 0, 54, 512);
+  ctx.fillRect(400, 0, 54, 512);
+
+  // Concrete expansion slab joints
   ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
   ctx.lineWidth = 3;
-  for (let i = 0; i <= 8; i++) {
-    const p = (i / 8) * 512;
+  for (let y = 0; y < 512; y += 128) {
     ctx.beginPath();
-    ctx.moveTo(0, p);
-    ctx.lineTo(512, p);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(p, 0);
-    ctx.lineTo(p, 512);
+    ctx.moveTo(0, y);
+    ctx.lineTo(512, y);
     ctx.stroke();
   }
 
-  // Delta tactical emerald + amber lane dividers
-  ctx.strokeStyle = 'rgba(16, 185, 129, 0.82)';
-  ctx.lineWidth = 6;
+  // Painted worn dashed runway lane dividers
+  ctx.strokeStyle = 'rgba(245, 158, 11, 0.78)';
+  ctx.lineWidth = 8;
+  ctx.setLineDash([42, 42]);
   ctx.beginPath();
   ctx.moveTo(170, 0);
   ctx.lineTo(170, 512);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(226, 232, 240, 0.72)';
+  ctx.beginPath();
   ctx.moveTo(342, 0);
   ctx.lineTo(342, 512);
   ctx.stroke();
+  ctx.setLineDash([]);
 
-  // Center lane amber directional chevrons
-  ctx.strokeStyle = 'rgba(245, 158, 11, 0.42)';
-  ctx.lineWidth = 4;
+  // Crisp emerald forward guide chevrons
+  ctx.strokeStyle = 'rgba(16, 185, 129, 0.56)';
+  ctx.lineWidth = 6;
   for (const laneCx of [85, 256, 427]) {
-    for (let y = 64; y < 512; y += 128) {
+    for (let y = 76; y < 512; y += 170) {
       ctx.beginPath();
-      ctx.moveTo(laneCx - 22, y + 18);
+      ctx.moveTo(laneCx - 24, y + 20);
       ctx.lineTo(laneCx, y);
-      ctx.lineTo(laneCx + 22, y + 18);
+      ctx.lineTo(laneCx + 24, y + 20);
       ctx.stroke();
     }
   }
+
+  // Painted outer amber/emerald edge lines
+  ctx.fillStyle = '#F59E0B';
+  ctx.fillRect(0, 0, 10, 512);
+  ctx.fillStyle = '#10B981';
+  ctx.fillRect(502, 0, 10, 512);
 
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(1, 14);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeHazardStripeTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 128;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = '#1F0C0E';
+  ctx.fillRect(0, 0, 256, 128);
+  ctx.fillStyle = '#F59E0B';
+  for (let x = -128; x < 384; x += 48) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x + 24, 0);
+    ctx.lineTo(x - 20, 128);
+    ctx.lineTo(x - 44, 128);
+    ctx.closePath();
+    ctx.fill();
+  }
+  // Red top & bottom armored steel frame
+  ctx.fillStyle = '#EF4444';
+  ctx.fillRect(0, 0, 256, 18);
+  ctx.fillRect(0, 110, 256, 18);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeHorizonGlowTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 256;
+  const ctx = c.getContext('2d')!;
+  const grad = ctx.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0, '#0D1622');
+  grad.addColorStop(0.55, '#192638');
+  grad.addColorStop(0.84, '#6B4828');
+  grad.addColorStop(1, '#222831');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 512, 256);
+  const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
@@ -285,18 +347,20 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
   let burstHits = 0;
   let burstSpawnTimer = 0.1;
   const burstEntities: Array<{
-    mesh: THREE.Mesh;
+    group: THREE.Group;
+    spinPart?: THREE.Object3D;
     lane: 0 | 1 | 2;
-    kind: 'ring' | 'barrier';
+    kind: 'core' | 'crate' | 'barrier';
     resolved: boolean;
   }> = [];
+  const shockRings: Array<{ mesh: THREE.Mesh; life: number }> = [];
 
   const width = Math.max(300, Math.floor(container.clientWidth || 412));
   const height = Math.max(320, Math.floor(container.clientHeight || 420));
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x04060a);
-  scene.fog = new THREE.FogExp2(0x04060a, 0.013);
+  scene.background = new THREE.Color(0x0d1622);
+  scene.fog = new THREE.FogExp2(0x111a26, 0.011);
 
   const camera = new THREE.PerspectiveCamera(62, width / height, 0.1, 220);
   camera.position.set(0, 4.35, 9.6);
@@ -315,18 +379,26 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
   renderer.domElement.setAttribute('aria-label', '星门空投撤离 3D 渲染画布');
   container.appendChild(renderer.domElement);
 
-  // Lighting: stark deep-space rim + accretion amber key
-  const ambient = new THREE.AmbientLight(0x94a3b8, 0.85);
+  // Lighting: rich dusk key + warm amber canyon rim + emerald fill
+  const ambient = new THREE.AmbientLight(0xcbd5e1, 1.05);
   scene.add(ambient);
-  const keyLight = new THREE.DirectionalLight(0xfef3c7, 1.8);
-  keyLight.position.set(4, 16, -24);
+  const keyLight = new THREE.DirectionalLight(0xfde68a, 2.0);
+  keyLight.position.set(6, 18, -18);
   scene.add(keyLight);
-  const rimAmber = new THREE.PointLight(0xf59e0b, 30, 40);
-  rimAmber.position.set(-7, 5, -10);
+  const rimAmber = new THREE.PointLight(0xf59e0b, 38, 46);
+  rimAmber.position.set(-7.5, 5.5, -8);
   scene.add(rimAmber);
-  const rimCool = new THREE.PointLight(0xe2e8f0, 20, 36);
-  rimCool.position.set(7, 5, -10);
+  const rimCool = new THREE.PointLight(0x10b981, 26, 40);
+  rimCool.position.set(7.5, 5.5, -8);
   scene.add(rimCool);
+
+  // Atmospheric dusk sky gradient backdrop spanning full frustum seamlessly
+  const horizonTex = makeHorizonGlowTexture();
+  const skyBackdropGeo = new THREE.PlaneGeometry(460, 120);
+  const skyBackdropMat = new THREE.MeshBasicMaterial({ map: horizonTex, fog: false, depthWrite: false });
+  const skyBackdrop = new THREE.Mesh(skyBackdropGeo, skyBackdropMat);
+  skyBackdrop.position.set(0, 34, -128);
+  scene.add(skyBackdrop);
 
   // Starfield dome
   const starGeo = new THREE.BufferGeometry();
@@ -338,7 +410,7 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
     starPos[i * 3 + 2] = -Math.random() * 155 + 15;
   }
   starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-  const starMat = new THREE.PointsMaterial({ color: 0xf1f5f9, size: 0.42, transparent: true, opacity: 0.85 });
+  const starMat = new THREE.PointsMaterial({ color: 0xe2e8f0, size: 0.25, transparent: true, opacity: 0.65 });
   const stars = new THREE.Points(starGeo, starMat);
   scene.add(stars);
 
@@ -377,49 +449,89 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
   enduranceGroup.position.set(0, 14.5, -86);
   scene.add(enduranceGroup);
 
-  // Metallic silver-titanium orbital docking runway
+  // Metallic weathered tarmac extraction runway
   const floorTex = makeFloorGridTexture();
-  const floorGeo = new THREE.PlaneGeometry(11.4, 150);
+  const hazardTex = makeHazardStripeTexture();
+  const floorGeo = new THREE.PlaneGeometry(11.6, 156);
   const floorMat = new THREE.MeshStandardMaterial({
     map: floorTex,
-    roughness: 0.38,
-    metalness: 0.65,
-    emissive: new THREE.Color(0x0b1018),
-    emissiveIntensity: 0.45,
+    roughness: 0.52,
+    metalness: 0.35,
+    emissive: new THREE.Color(0x0b1118),
+    emissiveIntensity: 0.35,
   });
   const floor = new THREE.Mesh(floorGeo, floorMat);
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(0, 0, -56);
   scene.add(floor);
 
-  // Side titanium & amber curb rails
-  const railGeo = new THREE.BoxGeometry(0.24, 0.34, 150);
-  const railMatL = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
-  const railMatR = new THREE.MeshBasicMaterial({ color: 0x10b981 });
+  // Flanking concrete apron shoulders
+  const apronGeo = new THREE.PlaneGeometry(36, 156);
+  const apronMat = new THREE.MeshStandardMaterial({ color: 0x262d36, roughness: 0.9, metalness: 0.1 });
+  const apronL = new THREE.Mesh(apronGeo, apronMat);
+  apronL.rotation.x = -Math.PI / 2;
+  apronL.position.set(-23.8, -0.02, -56);
+  const apronR = new THREE.Mesh(apronGeo, apronMat);
+  apronR.rotation.x = -Math.PI / 2;
+  apronR.position.set(23.8, -0.02, -56);
+  scene.add(apronL, apronR);
+
+  // Side concrete bunker curb walls + amber/emerald beacon rails
+  const railGeo = new THREE.BoxGeometry(0.45, 0.72, 156);
+  const railMatL = new THREE.MeshStandardMaterial({ color: 0x3b4452, roughness: 0.75 });
+  const railMatR = new THREE.MeshStandardMaterial({ color: 0x3b4452, roughness: 0.75 });
   const railL = new THREE.Mesh(railGeo, railMatL);
-  railL.position.set(-5.7, 0.17, -56);
+  railL.position.set(-6.05, 0.36, -56);
   const railR = new THREE.Mesh(railGeo, railMatR);
-  railR.position.set(5.7, 0.17, -56);
+  railR.position.set(6.05, 0.36, -56);
   scene.add(railL, railR);
 
-  // Orbital docking gantry pylons
-  const pillarGroup = new THREE.Group();
-  const pillarGeo = new THREE.BoxGeometry(0.28, 9.2, 0.28);
-  const pillars: THREE.Mesh[] = [];
-  for (let i = 0; i < 12; i++) {
-    const z = -i * 11;
-    const matL = new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x64748b : 0xf59e0b });
-    const matR = new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x64748b : 0x10b981 });
-    const pl = new THREE.Mesh(pillarGeo, matL);
-    pl.position.set(-6.9, 4.2, z);
-    pl.rotation.z = -0.22;
-    const pr = new THREE.Mesh(pillarGeo, matR);
-    pr.position.set(6.9, 4.2, z);
-    pr.rotation.z = 0.22;
-    pillarGroup.add(pl, pr);
-    pillars.push(pl, pr);
+  // Scrolling 3D steel gantry arches, bunker walls & vertical beacon pylons (zero per-frame alloc)
+  const archGroup = new THREE.Group();
+  const arches: THREE.Group[] = [];
+  const archPillarGeo = new THREE.BoxGeometry(0.55, 8.6, 0.6);
+  const archCrossGeo = new THREE.BoxGeometry(15.2, 0.68, 0.72);
+  const archStripGeo = new THREE.BoxGeometry(14.2, 0.16, 0.8);
+  const bunkerWallGeo = new THREE.BoxGeometry(1.1, 2.2, 11.5);
+  const beaconOrbGeo = new THREE.SphereGeometry(0.24, 10, 8);
+  const steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.65, roughness: 0.38 });
+  const bunkerMat = new THREE.MeshStandardMaterial({ color: 0x434952, roughness: 0.88 });
+  const amberMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+  const emeraldMat = new THREE.MeshBasicMaterial({ color: 0x10b981 });
+
+  for (let i = 0; i < 8; i++) {
+    const unit = new THREE.Group();
+    const z = -i * 18;
+    const isAmber = i % 2 === 0;
+    const accentMat = isAmber ? amberMat : emeraldMat;
+
+    const pl = new THREE.Mesh(archPillarGeo, steelMat);
+    pl.position.set(-7.3, 4.3, 0);
+    const pr = new THREE.Mesh(archPillarGeo, steelMat);
+    pr.position.set(7.3, 4.3, 0);
+    const cross = new THREE.Mesh(archCrossGeo, steelMat);
+    cross.position.set(0, 8.45, 0);
+    const strip = new THREE.Mesh(archStripGeo, accentMat);
+    strip.position.set(0, 8.05, 0);
+
+    // Low concrete bunker barriers flanking the runway
+    const wallL = new THREE.Mesh(bunkerWallGeo, bunkerMat);
+    wallL.position.set(-8.6, 1.1, 9);
+    const wallR = new THREE.Mesh(bunkerWallGeo, bunkerMat);
+    wallR.position.set(8.6, 1.1, 9);
+
+    // Glowing curb edge beacon orbs
+    const orbL = new THREE.Mesh(beaconOrbGeo, amberMat);
+    orbL.position.set(-5.95, 0.92, 0);
+    const orbR = new THREE.Mesh(beaconOrbGeo, emeraldMat);
+    orbR.position.set(5.95, 0.92, 0);
+
+    unit.add(pl, pr, cross, strip, wallL, wallR, orbL, orbR);
+    unit.position.z = z;
+    archGroup.add(unit);
+    arches.push(unit);
   }
-  scene.add(pillarGroup);
+  scene.add(archGroup);
 
   // Endurance-inspired sleek delta spacecraft (titanium + obsidian + twin amber-white plasma thrusters)
   const ship = new THREE.Group();
@@ -459,25 +571,37 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
   wing.position.set(0, 0.54, 0.45);
   ship.add(wing);
 
-  const finGeo = new THREE.BoxGeometry(0.12, 0.58, 0.75);
-  const finL = new THREE.Mesh(finGeo, new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
-  finL.position.set(-1.3, 0.76, 0.55);
-  finL.rotation.z = 0.26;
-  const finR = new THREE.Mesh(finGeo, new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
-  finR.position.set(1.3, 0.76, 0.55);
-  finR.rotation.z = -0.26;
+  const finGeo = new THREE.BoxGeometry(0.11, 0.42, 0.92);
+  const finMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.72, roughness: 0.28, emissive: 0xb45309, emissiveIntensity: 0.28 });
+  const finL = new THREE.Mesh(finGeo, finMat);
+  finL.position.set(-1.32, 0.72, 0.56);
+  finL.rotation.z = 0.34;
+  const finR = new THREE.Mesh(finGeo, finMat);
+  finR.position.set(1.32, 0.72, 0.56);
+  finR.rotation.z = -0.34;
   ship.add(finL, finR);
 
   // Twin amber-white plasma thrusters
-  const thrustGeo = new THREE.ConeGeometry(0.22, 1.15, 10);
+  const thrustGeo = new THREE.ConeGeometry(0.18, 1.05, 10);
   const thrustMat = new THREE.MeshBasicMaterial({ color: 0xfde68a });
   const thrustL = new THREE.Mesh(thrustGeo, thrustMat);
   thrustL.rotation.x = Math.PI / 2;
-  thrustL.position.set(-0.45, 0.58, 1.42);
+  thrustL.position.set(-0.45, 0.58, 1.56);
   const thrustR = new THREE.Mesh(thrustGeo, thrustMat);
   thrustR.rotation.x = Math.PI / 2;
-  thrustR.position.set(0.45, 0.58, 1.42);
-  ship.add(thrustL, thrustR);
+  thrustR.position.set(0.45, 0.58, 1.56);
+  const thrusterGlowGeo = new THREE.TorusGeometry(0.32, 0.06, 8, 18);
+  const thrusterGlowMat = new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.72 });
+  const thrusterGlowL = new THREE.Mesh(thrusterGlowGeo, thrusterGlowMat);
+  thrusterGlowL.position.set(-0.45, 0.58, 1.05);
+  const thrusterGlowR = new THREE.Mesh(thrusterGlowGeo, thrusterGlowMat);
+  thrusterGlowR.position.set(0.45, 0.58, 1.05);
+  const nacelleGeo = new THREE.BoxGeometry(0.42, 0.34, 1.55);
+  const nacL = new THREE.Mesh(nacelleGeo, wingMat);
+  nacL.position.set(-0.88, 0.56, 0.45);
+  const nacR = new THREE.Mesh(nacelleGeo, wingMat);
+  nacR.position.set(0.88, 0.56, 0.45);
+  ship.add(thrustL, thrustR, thrusterGlowL, thrusterGlowR, nacL, nacR);
 
   const shieldGeo = new THREE.SphereGeometry(1.75, 14, 10);
   const shieldMat = new THREE.MeshBasicMaterial({
@@ -554,26 +678,73 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
     });
   }
 
-  function spawnBurstEntity(zPos = -54) {
-    const entityLane = Math.floor(Math.random() * 3) as 0 | 1 | 2;
-    const isBarrier = Math.random() < 0.28;
-    const geo = isBarrier
-      ? new THREE.BoxGeometry(2.1, 1.35, 0.5)
-      : new THREE.TorusGeometry(0.82, 0.18, 10, 22);
-    const mat = isBarrier
-      ? new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x7f1d1d, emissiveIntensity: 0.7 })
-      : new THREE.MeshStandardMaterial({ color: Math.random() < 0.4 ? 0xf59e0b : 0x10b981, emissive: 0x10b981, emissiveIntensity: 0.8 });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.position.set(LANE_X[entityLane], isBarrier ? 0.7 : 1.15, zPos);
+  // Shared reusable geometries/materials for burst entities
+  const coreOctGeo = new THREE.OctahedronGeometry(0.66, 0);
+  const coreHaloGeo = new THREE.TorusGeometry(0.95, 0.08, 8, 22);
+  const crateBoxGeo = new THREE.BoxGeometry(1.15, 0.95, 1.15);
+  const crateBeamGeo = new THREE.CylinderGeometry(0.18, 0.34, 4.6, 8);
+  const barWallGeo = new THREE.BoxGeometry(2.45, 1.25, 0.65);
+  const barBaseGeo = new THREE.BoxGeometry(2.65, 0.42, 0.92);
+  const shockGeo = new THREE.RingGeometry(0.6, 1.1, 24);
+  const coreOctMat = new THREE.MeshStandardMaterial({ color: 0x6ee7b7, emissive: 0x10b981, emissiveIntensity: 1.0, metalness: 0.7, roughness: 0.2 });
+  const coreHaloMat = new THREE.MeshBasicMaterial({ color: 0xfde68a });
+  const crateMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xb45309, emissiveIntensity: 0.55, metalness: 0.6, roughness: 0.32 });
+  const crateBeamMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.24 });
+  const barWallMat = new THREE.MeshStandardMaterial({ map: hazardTex, emissive: 0x7f1d1d, emissiveIntensity: 0.35, roughness: 0.55 });
+  const barBaseMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
+
+  function spawnShockwave(x: number, y: number, z: number, colorHex: number) {
+    const mesh = new THREE.Mesh(
+      shockGeo,
+      new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
+    );
+    mesh.position.set(x, y, z);
+    mesh.rotation.x = -Math.PI / 2;
     scene.add(mesh);
-    burstEntities.push({ mesh, lane: entityLane, kind: isBarrier ? 'barrier' : 'ring', resolved: false });
+    shockRings.push({ mesh, life: 0.45 });
+  }
+
+  function spawnBurstEntity(zPos = -54, forceKind?: 'core' | 'crate' | 'barrier') {
+    const entityLane = Math.floor(Math.random() * 3) as 0 | 1 | 2;
+    const roll = Math.random();
+    const kind: 'core' | 'crate' | 'barrier' = forceKind || (roll < 0.32 ? 'barrier' : roll < 0.66 ? 'crate' : 'core');
+    const group = new THREE.Group();
+    let spinPart: THREE.Object3D | undefined;
+
+    if (kind === 'barrier') {
+      const base = new THREE.Mesh(barBaseGeo, barBaseMat);
+      base.position.y = 0.21;
+      const wall = new THREE.Mesh(barWallGeo, barWallMat);
+      wall.position.y = 0.98;
+      group.add(base, wall);
+      group.position.set(LANE_X[entityLane], 0, zPos);
+    } else if (kind === 'crate') {
+      const box = new THREE.Mesh(crateBoxGeo, crateMat);
+      box.position.y = 0.85;
+      const beam = new THREE.Mesh(crateBeamGeo, crateBeamMat);
+      beam.position.y = 2.6;
+      const halo = new THREE.Mesh(coreHaloGeo, coreHaloMat);
+      halo.rotation.x = Math.PI / 2;
+      halo.position.y = 0.35;
+      spinPart = box;
+      group.add(box, beam, halo);
+      group.position.set(LANE_X[entityLane], 0, zPos);
+    } else {
+      const oct = new THREE.Mesh(coreOctGeo, coreOctMat);
+      oct.position.y = 1.25;
+      const halo = new THREE.Mesh(coreHaloGeo, coreHaloMat);
+      halo.position.y = 1.25;
+      spinPart = halo;
+      group.add(oct, halo);
+      group.position.set(LANE_X[entityLane], 0, zPos);
+    }
+    scene.add(group);
+    burstEntities.push({ group, spinPart, lane: entityLane, kind, resolved: false });
   }
 
   function clearBurstEntities() {
     for (const ent of burstEntities) {
-      scene.remove(ent.mesh);
-      ent.mesh.geometry.dispose();
-      (ent.mesh.material as THREE.Material).dispose();
+      scene.remove(ent.group);
     }
     burstEntities.length = 0;
   }
@@ -811,9 +982,11 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
   if (isBurst) {
     crystal.visible = false;
     crystalActive = false;
-    emitHud('空投通道加速！收集翡翠/琥珀能量环，躲避红色路障', 'hype');
-    spawnBurstEntity(-28);
-    spawnBurstEntity(-44);
+    emitHud('空投通道加速！收集翡翠核心与琥珀补给箱，躲避警示路障', 'hype');
+    spawnBurstEntity(-16, 'core');
+    spawnBurstEntity(-28, 'crate');
+    spawnBurstEntity(-42, 'barrier');
+    spawnBurstEntity(-52, 'core');
   } else {
     emitHud('星门空投航道已激活，滑屏或按 ← → 穿越导航星门', 'neutral');
     spawnGateWave();
@@ -840,9 +1013,9 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
 
     floorTex.offset.y -= dt * speed * 0.095;
 
-    for (const p of pillars) {
-      p.position.z += dt * speed * 1.4;
-      if (p.position.z > 14) p.position.z -= 132;
+    for (const a of arches) {
+      a.position.z += dt * speed * 1.6;
+      if (a.position.z > 14) a.position.z -= 144;
     }
 
     const targetX = LANE_X[lane];
@@ -854,6 +1027,8 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
     const tf = 0.9 + Math.sin(ts * 0.04) * 0.24 + (boostTimer > 0 ? 0.95 : 0);
     thrustL.scale.set(1, tf, 1);
     thrustR.scale.set(1, tf, 1);
+    thrusterGlowL.rotation.z += dt * 7;
+    thrusterGlowR.rotation.z -= dt * 7;
 
     const targetFov = boostTimer > 0 ? 74 : 62;
     if (Math.abs(camera.fov - targetFov) > 0.1) {
@@ -894,7 +1069,7 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
       const leftSec = Math.max(0, durationSec - burstElapsed);
       if (burstLastHudAt < 0 || burstElapsed - burstLastHudAt >= 0.1) {
         burstLastHudAt = burstElapsed;
-        emitHud(`收集能量环！剩余 ${Math.ceil(leftSec)} 秒`, 'neutral');
+        emitHud(`收集翡翠核心与补给箱！剩余 ${Math.ceil(leftSec)} 秒`, 'neutral');
       }
       burstSpawnTimer -= dt;
       if (burstSpawnTimer <= 0) {
@@ -903,35 +1078,40 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
       }
       for (let i = burstEntities.length - 1; i >= 0; i--) {
         const ent = burstEntities[i];
-        ent.mesh.position.z += dt * speed * 2.05;
-        if (ent.kind === 'ring') ent.mesh.rotation.z += dt * 3.0;
-        if (!ent.resolved && Math.abs(ent.mesh.position.z - ship.position.z) < 1.5 && ent.lane === lane) {
+        ent.group.position.z += dt * speed * 2.05;
+        if (ent.kind === 'core' && ent.spinPart) {
+          ent.spinPart.rotation.y += dt * 3.4;
+          ent.spinPart.rotation.x += dt * 1.8;
+        } else if (ent.kind === 'crate' && ent.spinPart) {
+          ent.spinPart.rotation.y += dt * 2.2;
+        }
+        if (!ent.resolved && Math.abs(ent.group.position.z - ship.position.z) < 1.6 && ent.lane === lane) {
           ent.resolved = true;
           if (ent.kind === 'barrier') {
             combo = 0;
             shieldFlash = juice.trigger('small').allowFlash ? 0.4 : 0;
-            spawnPrismBurst(ent.mesh.position.x, 1.0, ship.position.z, 0xef4444, 10);
+            spawnPrismBurst(ent.group.position.x, 1.0, ship.position.z, 0xef4444, 14);
+            spawnShockwave(ent.group.position.x, 0.25, ship.position.z, 0xef4444);
             callbacks.onSfx('shield');
-            emitHud('擦碰路障 · 继续收集能量环！', 'bad');
+            emitHud('擦碰路障 · 继续收集补给箱！', 'bad');
           } else {
-            burstHits += 1;
+            const gain = ent.kind === 'crate' ? 2 : 1;
+            burstHits += gain;
             combo += 1;
             maxCombo = Math.max(maxCombo, combo);
-            score += 60;
-            boostTimer = Math.max(boostTimer, 0.35);
-            juice.trigger('small');
-            spawnPrismBurst(ent.mesh.position.x, 1.2, ship.position.z, 0x10b981, 10);
+            score += gain * 65;
+            boostTimer = Math.max(boostTimer, ent.kind === 'crate' ? 0.58 : 0.3);
+            juice.trigger(ent.kind === 'crate' ? 'medium' : 'small');
+            const fxCol = ent.kind === 'crate' ? 0xfbbf24 : 0x10b981;
+            spawnPrismBurst(ent.group.position.x, 1.25, ship.position.z, fxCol, 14);
+            spawnShockwave(ent.group.position.x, 0.25, ship.position.z, fxCol);
             callbacks.onSfx('crystal');
-            emitHud(`能量 +1 · 累计 ${burstHits}`, 'good');
+            emitHud(ent.kind === 'crate' ? `补给箱 +2 · 累计 ${burstHits}` : `核心 +1 · 累计 ${burstHits}`, 'good');
           }
-          scene.remove(ent.mesh);
-          ent.mesh.geometry.dispose();
-          (ent.mesh.material as THREE.Material).dispose();
+          scene.remove(ent.group);
           burstEntities.splice(i, 1);
-        } else if (ent.mesh.position.z > 10) {
-          scene.remove(ent.mesh);
-          ent.mesh.geometry.dispose();
-          (ent.mesh.material as THREE.Material).dispose();
+        } else if (ent.group.position.z > 10) {
+          scene.remove(ent.group);
           burstEntities.splice(i, 1);
         }
       }
@@ -950,6 +1130,18 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
         qIndex += 1;
         if (qIndex >= questions.length) finishGame();
         else spawnGateWave();
+      }
+    }
+
+    for (let i = shockRings.length - 1; i >= 0; i--) {
+      const sr = shockRings[i];
+      sr.life -= dt;
+      sr.mesh.scale.addScalar(dt * 11);
+      (sr.mesh.material as THREE.MeshBasicMaterial).opacity = Math.max(0, sr.life * 2);
+      if (sr.life <= 0) {
+        scene.remove(sr.mesh);
+        (sr.mesh.material as THREE.Material).dispose();
+        shockRings.splice(i, 1);
       }
     }
 
@@ -998,6 +1190,41 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
         s.mesh.geometry.dispose();
         (s.mesh.material as THREE.Material).dispose();
       }
+      for (const sr of shockRings) {
+        scene.remove(sr.mesh);
+        (sr.mesh.material as THREE.Material).dispose();
+      }
+      horizonTex.dispose();
+      hazardTex.dispose();
+      skyBackdropGeo.dispose();
+      skyBackdropMat.dispose();
+      apronGeo.dispose();
+      apronMat.dispose();
+      archPillarGeo.dispose();
+      archCrossGeo.dispose();
+      archStripGeo.dispose();
+      bunkerWallGeo.dispose();
+      beaconOrbGeo.dispose();
+      steelMat.dispose();
+      bunkerMat.dispose();
+      amberMat.dispose();
+      emeraldMat.dispose();
+      thrusterGlowGeo.dispose();
+      thrusterGlowMat.dispose();
+      nacelleGeo.dispose();
+      coreOctGeo.dispose();
+      coreHaloGeo.dispose();
+      crateBoxGeo.dispose();
+      crateBeamGeo.dispose();
+      barWallGeo.dispose();
+      barBaseGeo.dispose();
+      shockGeo.dispose();
+      coreOctMat.dispose();
+      coreHaloMat.dispose();
+      crateMat.dispose();
+      crateBeamMat.dispose();
+      barWallMat.dispose();
+      barBaseMat.dispose();
       blackHoleGeo.dispose();
       blackHoleMat.dispose();
       ringGeo.dispose();
@@ -1012,7 +1239,6 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
       railGeo.dispose();
       railMatL.dispose();
       railMatR.dispose();
-      pillarGeo.dispose();
       noseGeo.dispose();
       hullMat.dispose();
       wingGeo.dispose();
@@ -1020,6 +1246,7 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
       canopyGeo.dispose();
       canopyMat.dispose();
       finGeo.dispose();
+      finMat.dispose();
       thrustGeo.dispose();
       thrustMat.dispose();
       shieldGeo.dispose();
