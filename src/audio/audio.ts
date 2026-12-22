@@ -72,11 +72,12 @@ function getSpeedRate(speed: string, isZh: boolean, forceSlow?: boolean): number
   if (forceSlow) return isZh ? 0.78 : 0.72;
   if (speed === 'slow') return isZh ? 0.8 : 0.74;
   if (speed === 'brisk') return isZh ? 1.14 : 1.04;
-  return isZh ? 0.98 : 0.9;
+  return isZh ? 1.06 : 0.96;
 }
 
 export interface AudioController {
   speak: (text: string, lang?: string, force?: boolean, forceSlow?: boolean) => void;
+  speakAndWait: (text: string, lang?: string) => Promise<void>;
   speakQueued: (text: string, lang?: string) => void;
   cancelSpeech: () => void;
   sfxTap: () => void;
@@ -116,6 +117,7 @@ export function createAudioController(getProgress: () => SaveDataV7): AudioContr
   let audioCtx: AudioContext | null = null;
   let bgmTimer: number | null = null;
   let bgmStep = 0;
+  let finishWaitingSpeech: (() => void) | null = null;
 
   refreshVoices();
 
@@ -231,8 +233,38 @@ export function createAudioController(getProgress: () => SaveDataV7): AudioContr
     if (!force && !speechEnabled()) return;
     const utterance = makeUtterance(text, lang, forceSlow);
     if (!utterance) return;
-    window.speechSynthesis.cancel();
+    cancelSpeech();
     window.speechSynthesis.speak(utterance);
+  }
+
+  function speakAndWait(text: string, lang?: string): Promise<void> {
+    if (!speechEnabled()) return Promise.resolve();
+    const utterance = makeUtterance(text, lang);
+    if (!utterance) return Promise.resolve();
+
+    cancelSpeech();
+    return new Promise((resolve) => {
+      let done = false;
+      let timeout = 0;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        window.clearTimeout(timeout);
+        if (finishWaitingSpeech === finish) finishWaitingSpeech = null;
+        resolve();
+      };
+      finishWaitingSpeech = finish;
+      utterance.onend = finish;
+      utterance.onerror = finish;
+      // Some browser/OS speech engines never dispatch an end event. Keep the
+      // intro from trapping play forever while allowing normal speech to finish.
+      timeout = window.setTimeout(finish, Math.min(30000, Math.max(5000, text.length * 300)));
+      try {
+        window.speechSynthesis.speak(utterance);
+      } catch {
+        finish();
+      }
+    });
   }
 
   function speakQueued(text: string, lang?: string) {
@@ -245,6 +277,7 @@ export function createAudioController(getProgress: () => SaveDataV7): AudioContr
     if (typeof window !== 'undefined' && typeof window.speechSynthesis !== 'undefined') {
       window.speechSynthesis.cancel();
     }
+    finishWaitingSpeech?.();
   }
 
   const sfxTap = () => playTone(560, 0.06, 'sine', 0, 0.07, 820);
@@ -432,6 +465,7 @@ export function createAudioController(getProgress: () => SaveDataV7): AudioContr
 
   return {
     speak,
+    speakAndWait,
     speakQueued,
     cancelSpeech,
     sfxTap,
@@ -453,7 +487,18 @@ export function createAudioController(getProgress: () => SaveDataV7): AudioContr
     syncBgm,
     onVoicesChanged,
     unlock: () => {
-      getAudio(false);
+      const ctx = getAudio(false);
+      if (!ctx || ctx.state === 'running') return;
+      try {
+        ctx.resume().catch(() => {});
+        const buf = ctx.createBuffer(1, 1, 22050);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+        src.start(0);
+      } catch {
+        // ignore unlock errors on restricted webviews
+      }
     },
   };
 }

@@ -350,6 +350,30 @@
   animation: arcadeSpin 0.8s linear infinite;
 }
 
+.arcade-loading.is-intro {
+  padding: 18px;
+  background: rgba(4, 6, 10, 0.96);
+  text-align: center;
+}
+
+.arcade-skip-intro {
+  min-height: 44px;
+  padding: 9px 16px;
+  border: 2px solid #F59E0B;
+  border-radius: 12px;
+  background: #F59E0B;
+  color: #111827;
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.arcade-skip-intro:focus-visible {
+  outline: 3px solid #FDE68A;
+  outline-offset: 3px;
+}
+
 @keyframes arcadeSpin { to { transform: rotate(360deg); } }
 
 .arcade-controls-bar {

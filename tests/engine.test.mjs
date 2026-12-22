@@ -20,6 +20,7 @@ import {
 } from '../src/storage/skins.ts';
 import { generateBattleReportPoster } from '../src/ui/poster.ts';
 import { arcadeFeedbackSpeech, arcadeQuestionSpeech, arcadeResultSpeech } from '../src/games/speech.ts';
+import { createAudioController } from '../src/audio/audio.ts';
 
 test('v4 data bank integrity: every CN unit has >= 10 items, blends, traces, and valid unique options', () => {
   const cnUnits = DATA.UNITS.filter((u) => u.subject === 'cn');
@@ -661,6 +662,51 @@ test('v7 arcade voice guidance reads choices, explains real scoring and reports 
   assert.match(bad, /错选不扣分/);
   assert.match(bad, /正确答案是人/);
   assert.match(arcadeResultSpeech({ correct: 5, score: 640 }), /答对5题，得到640分/);
+});
+
+test('spoken intro waits for speech completion, reports the selected Chinese rate, and resolves on cancel', async () => {
+  const priorWindow = globalThis.window;
+  const priorUtterance = globalThis.SpeechSynthesisUtterance;
+  const spoken = [];
+  globalThis.SpeechSynthesisUtterance = class {
+    constructor(text) { this.text = text; }
+  };
+  globalThis.window = {
+    speechSynthesis: {
+      getVoices: () => [],
+      cancel() {},
+      speak: (utterance) => spoken.push(utterance),
+    },
+    setTimeout,
+    clearTimeout,
+  };
+  try {
+    const audio = createAudioController(() => ({
+      speechOn: true,
+      soundOn: true,
+      audioSettings: { speechOn: true, speed: 'normal' },
+    }));
+    let finished = false;
+    const first = audio.speakAndWait('欢迎来到雷达拦截阵。先听题，再点正确答案。', 'zh-CN').then(() => {
+      finished = true;
+    });
+    assert.equal(finished, false, 'game start must wait while the browser is speaking');
+    assert.equal(spoken[0].lang, 'zh-CN');
+    assert.equal(spoken[0].rate, 1.06);
+    spoken[0].onend();
+    await first;
+    assert.equal(finished, true);
+
+    const cancelled = audio.speakAndWait('跳过提示，开始游戏。', 'zh-CN');
+    audio.cancelSpeech();
+    await cancelled;
+    assert.equal(spoken.length, 2);
+  } finally {
+    if (priorWindow === undefined) delete globalThis.window;
+    else globalThis.window = priorWindow;
+    if (priorUtterance === undefined) delete globalThis.SpeechSynthesisUtterance;
+    else globalThis.SpeechSynthesisUtterance = priorUtterance;
+  }
 });
 
 test('v7 skins storage & aspect-ratio clamping: <=256px and localStorage CRUD', () => {

@@ -779,6 +779,15 @@ export function bootApp() {
     if (audioModalOpen) render();
   });
 
+  // Unlock Web Audio on first user gesture (and after background resume) on mobile browsers.
+  const handleGestureUnlock = () => {
+    audio.unlock();
+    syncBgm();
+  };
+  window.addEventListener('pointerdown', handleGestureUnlock, { passive: true });
+  window.addEventListener('touchstart', handleGestureUnlock, { passive: true });
+  window.addEventListener('keydown', handleGestureUnlock);
+
   // Event delegation
   appEl.addEventListener('change', (e) => {
     const fileInput = (e.target as HTMLElement).closest('[data-skin-upload]') as HTMLInputElement | null;
@@ -871,6 +880,10 @@ export function bootApp() {
     }
     if (action === 'arcade-start' || action === 'arcade-replay') {
       arcade.startPlay();
+      return;
+    }
+    if (action === 'arcade-skip-intro') {
+      arcade.skipIntro();
       return;
     }
     if (action === 'arcade-brief') {
@@ -1497,7 +1510,12 @@ export function bootApp() {
     if (action === 'test-zh-voice') { speak('大脑CPU直接拉满！这波操作666，准备拿下对面！', 'zh-CN', true); return; }
     if (action === 'test-en-voice') { speak('Hello! Super star! Awesome strike!', 'en-US', true); return; }
     if (action === 'set-speed') { sfxTap(); engine.updateAudioSettings({ speed: t.dataset.speed }); persist(); render(); return; }
-    if (action === 'toggle-sound') { engine.toggleSound(); syncBgm(); persist(); render(); return; }
+    if (action === 'toggle-sound') {
+      const on = engine.toggleSound();
+      syncBgm();
+      if (on) { audio.unlock(); sfxTap(); }
+      persist(); render(); return;
+    }
     if (action === 'toggle-speech') { const on = engine.toggleSpeech(); if (!on) audio.cancelSpeech(); persist(); render(); return; }
     if (action === 'toggle-sound-quick') {
       const on = engine.toggleSound();
