@@ -6,7 +6,7 @@ import type {
   ArcadeHudSnapshot,
   ArcadeResult,
 } from '../games/types.ts';
-import { renderBriefingCardHtml, renderNpcBarHtml } from '../npc/npc.ts';
+import { mapQuestionToHintKey, pickLine, renderBriefingCardHtml, renderNpcBarHtml } from '../npc/npc.ts';
 import { recordArcadeResult } from '../storage/storage.ts';
 import type { AudioController } from '../audio/audio.ts';
 import type { BattleTheme, NpcExpression, SaveDataV7, Subject } from '../types/index.ts';
@@ -145,6 +145,10 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
     state.errorMsg = '';
     state.hud = null;
     state.result = null;
+    const initHint = pickLine('hint', state.subject === 'cn' ? 'cn_general' : state.subject === 'en' ? 'en_general' : 'math_general', state.shuffleIdx);
+    state.npcExpr = initHint.expr;
+    state.npcBadge = '突击任务';
+    state.npcLine = initHint.text;
     pendingStart = true;
     deps.onRender();
   }
@@ -238,7 +242,15 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
         },
         callbacks: {
           onHudUpdate(snap) {
+            const prevIndex = state.hud?.index;
             state.hud = snap;
+            if (snap.question && snap.index !== prevIndex && snap.statusTone === 'neutral') {
+              const h = pickLine('hint', mapQuestionToHintKey({ subject: snap.question.subject }), snap.index + state.shuffleIdx);
+              state.npcExpr = h.expr;
+              state.npcBadge = `波次 ${snap.index} 任务`;
+              state.npcLine = h.text;
+              patchLiveNpcDom();
+            }
             patchLiveHudDom();
           },
           onNpcReact(expr, line, badge) {
