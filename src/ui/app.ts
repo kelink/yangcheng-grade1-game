@@ -27,6 +27,7 @@ import { renderSquadPortraitHtml } from '../characters/squad.ts';
 import {
   WEAPON_TIERS,
   applyOperatorSelection,
+  applyStarterPack,
   buildActiveMissionForBoss,
   buildActiveMissionForExam,
   buildActiveMissionForSide,
@@ -39,9 +40,10 @@ import {
   type ChapterId,
   type OperatorId,
   type SideMissionId,
+  type StarterPackKind,
   type SupplyKind,
 } from '../campaign/campaign.ts';
-import { renderOperatorPickerModal } from './campaign.ts';
+import { renderOperatorPickerModal, renderStarterPackModal } from './campaign.ts';
 import { icon } from './icons.ts';
 import { generateBattleReportPoster, type BattleReportData } from './poster.ts';
 import {
@@ -121,6 +123,8 @@ export function bootApp() {
   const initialCampaign = engine.getState().progress.campaign;
   let operatorPickerOpen = Boolean(initialCampaign && !initialCampaign.setupDone);
   let draftOperator: OperatorId = (initialCampaign && initialCampaign.selectedOperator) || 'hero';
+  // 编队确认后紧跟「出发补给三选一」；老档 normalizeCampaign 已把 starterChoice 补为 'none'，不会再弹
+  let starterPickerOpen = false;
   let eliminatedIndices: number[] = [];
   let flareHint = '';
   let arenaFxOverlayTimer: number | null = null;
@@ -746,6 +750,9 @@ export function bootApp() {
     if (operatorPickerOpen && state.progress.campaign) {
       body += renderOperatorPickerModal(state.progress.campaign, draftOperator);
     }
+    if (starterPickerOpen && state.progress.campaign) {
+      body += renderStarterPackModal();
+    }
     if (posterDataUrl) body += modalViews.renderPosterModal();
     if (toastText) body += `<div class="toast-msg" role="status">${esc(toastText)}</div>`;
 
@@ -793,6 +800,9 @@ export function bootApp() {
       if (a.praiseVoiceOn !== false) {
         const isEn = /^[A-Za-z!\s'.]+$/.test(fb.praise);
         speak(fb.praise, isEn ? 'en-US' : 'zh-CN');
+        // 答错讲解跟读一遍（一年级识字量有限，讲解必须有声音）
+        const explainText = fb.explain || fb.hint;
+        if (explainText) audio.speakQueued(explainText, 'zh-CN');
       }
     }
     const q = st.run && st.run.currentQuestion;
@@ -1206,13 +1216,32 @@ render();
       const stNow = engine.getState();
       const nextOp = (t.dataset.op || draftOperator) as OperatorId;
       if (stNow.progress.campaign) {
+        // normalizeCampaign 会把未选过的新档补成 'none'，必须在覆盖前判断是否首次编队
+        const needsStarter = !stNow.progress.campaign.starterChoice;
         const updated = applyOperatorSelection(stNow.progress.campaign, nextOp, true);
         engine.setCampaign(updated);
         persist();
+        if (needsStarter) starterPickerOpen = true;
       }
       operatorPickerOpen = false;
       const opMeta = getOperatorPerk(nextOp);
       showToast(`编队确认：${opMeta.name}（${opMeta.perkTag}）已就位`);
+      render();
+      return;
+    }
+    if (action === 'pick-starter-pack') {
+      const kind = t.dataset.kind as StarterPackKind;
+      if (kind !== 'ration' && kind !== 'water' && kind !== 'medkit') return;
+      const stNow = engine.getState();
+      if (!stNow.progress.campaign) return;
+      const next = applyStarterPack(stNow.progress.campaign, kind);
+      engine.setCampaign(next);
+      starterPickerOpen = false;
+      persist();
+      const starterNames = { ration: '战术干粮 ×2', water: '净化水壶 ×2', medkit: '急救医药箱 ×1' };
+      sfxCorrect(2);
+      showToast(`出发补给已入库：${starterNames[kind]}`);
+      render();
       return;
     }
     if (action === 'use-supply') {
@@ -1282,7 +1311,7 @@ render();
       pendingResumeSnapshot = null; overlayPage = null; lessonView = null;
       eliminatedIndices = []; flareHint = '';
       const mission = buildActiveMissionForSide(sideId);
-      const s = engine.startRun({ mode: mission.subject, semester: 'all', mission });
+      const s = engine.startRun({ mode: mission.subject, semester: '1A', mission });
       persist(); render(); window.scrollTo(0, 0);
       if (s.run && s.run.missionPerkNote) showToast(s.run.missionPerkNote);
       return;
@@ -1303,7 +1332,7 @@ render();
       clearTimers(); cleanupSpeechRec(); destroyActiveTracer();
       eliminatedIndices = []; flareHint = '';
       const mission = buildActiveMissionForSide('side_medical');
-      engine.startRun({ mode: mission.subject, semester: 'all', mission });
+      engine.startRun({ mode: mission.subject, semester: '1A', mission });
       persist(); render();
       return;
     }
@@ -1322,7 +1351,7 @@ render();
         engine.startRun({ mode: ch.subject, semester: ch.semester, mission });
       } else {
         const mission = buildActiveMissionForSide((mId || 'side_food_water') as SideMissionId);
-        engine.startRun({ mode: mission.subject, semester: 'all', mission });
+        engine.startRun({ mode: mission.subject, semester: '1A', mission });
       }
       persist(); render();
       return;

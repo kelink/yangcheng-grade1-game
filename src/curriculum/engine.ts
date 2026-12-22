@@ -188,12 +188,20 @@ function createGameEngine(data, options) {
   }
 
   // ==================== 语文按单元强化出题（识字 + 拼音 + 拼读 + 田字格） ====================
-  function makeCnUnitChoice(unitId, usedKeys) {
+  function makeCnUnitChoice(unitId, usedKeys, tagFilter = null, excludeKey = null) {
     const unitMeta = unitById(data, unitId);
-    const bank = data.CN_BANK.filter((x) => x.unit === unitId);
-    const fresh = bank.filter((x) => !usedKeys.has(`cn_${x.unit}_${x.prompt}_${x.big}`));
-    const item = pick(fresh.length ? fresh : bank, rng);
-    usedKeys.add(`cn_${item.unit}_${item.prompt}_${item.big}`);
+    const bankAll = data.CN_BANK.filter((x) => x.unit === unitId);
+    const keyOf = (x) => `cn_${x.unit}_${x.prompt}_${x.big}`;
+    const usable = (x) => keyOf(x) !== excludeKey && !usedKeys.has(keyOf(x));
+    const freshTag = tagFilter ? bankAll.filter((x) => x.tag === tagFilter && usable(x)) : [];
+    const freshAny = bankAll.filter(usable);
+    const pool = freshTag.length
+      ? freshTag
+      : freshAny.length
+        ? freshAny
+        : bankAll.filter((x) => keyOf(x) !== excludeKey);
+    const item = pick(pool.length ? pool : bankAll, rng);
+    usedKeys.add(keyOf(item));
     const isPoem = item.big && item.big.length >= 7;
     return {
       id: nextId('cn'),
@@ -202,6 +210,8 @@ function createGameEngine(data, options) {
       unitId,
       unitCode: unitMeta ? unitMeta.code : '',
       kind: 'cn_unit',
+      bankTag: item.tag,
+      bankKey: keyOf(item),
       tag: `${unitMeta ? unitMeta.code + ' · ' : ''}${item.tag}`,
       prompt: item.prompt,
       bigDisplay: item.big,
@@ -1174,12 +1184,78 @@ function createGameEngine(data, options) {
     });
   }
 
-  function buildDeck(mode, semester, unitId, length, allowCustomLength = false) {
+  function makeQuestionForUnit(unitId, usedKeys, idx, fallbackSubject) {
+    const meta = unitById(data, unitId);
+    const subj = meta ? meta.subject : fallbackSubject;
+    if (subj === 'cn') return makeCnUnitChoice(unitId, usedKeys);
+    if (subj === 'math') return makeMathForUnit(unitId, usedKeys);
+    return makeEnForUnit(unitId, usedKeys, idx);
+  }
+
+  // 主线/支线考核答错后：同知识点（同单元、语文优先同 tag）换一道新题，紧跟着重考
+  function makeMissionRetryQuestion(q) {
+    const usedKeys = activeRun.usedKeys instanceof Set ? activeRun.usedKeys : (activeRun.usedKeys = new Set());
+    const mission = activeRun.mission;
+    let unitId = q.unitId || null;
+    if (!unitId && mission && Array.isArray(mission.scopeUnitIds) && mission.scopeUnitIds.length) {
+      unitId = pick(mission.scopeUnitIds, rng);
+    }
+    if (!unitId) return null;
+    const meta = unitById(data, unitId);
+    const subj = meta ? meta.subject : q.subject;
+    let variant = null;
+    if (subj === 'cn') variant = makeCnUnitChoice(unitId, usedKeys, q.bankTag || null, q.bankKey || null);
+    else if (subj === 'math') variant = makeMathForUnit(unitId, usedKeys);
+    else {
+      // 重考题保持可点选：英语用气球选择题，避免插入口语跟读打断考核
+      const enPack = data.EN_UNIT_DATA && data.EN_UNIT_DATA[unitId];
+      variant = enPack
+        ? makeEnWordBalloon(unitId, enPack, meta, usedKeys, rng() < 0.5 ? 'zh' : 'en')
+        : makeEnForUnit(unitId, usedKeys, activeRun.index);
+    }
+    if (!variant || !Array.isArray(variant.options)) return null;
+    const retryQ = Object.assign({}, clone(variant), {
+      id: nextId('mretry'),
+      isRetry: true,
+      beatId: q.beatId,
+      slotId: q.slotId,
+      options: shuffle(variant.options, rng),
+    });
+    activeRun.deck.splice(activeRun.index + 1, 0, retryQ);
+    return retryQ;
+  }
+
+  function buildDeck(mode, semester, unitId, length, allowCustomLength = false, mission = null, usedKeysArg = null) {
     const numLen = Number(length);
     const total = allowCustomLength && numLen >= 1 && numLen <= 20
       ? Math.round(numLen)
       : ([8, 12, 16].includes(numLen) ? numLen : (progress.practiceLength || 12));
-    const usedKeys = new Set();
+    const usedKeys = usedKeysArg || new Set();
+
+    // 节拍章考：题目只从每个节拍的绑定单元里出，每槽位一个 slotId（答错重考直到答对）
+    if (mission && Array.isArray(mission.beats) && mission.beats.length) {
+      const deck = [];
+      for (const beat of mission.beats) {
+        for (let i = 0; i < beat.questions; i++) {
+          const beatUnit = beat.unitIds[i % beat.unitIds.length];
+          const q = makeQuestionForUnit(beatUnit, usedKeys, deck.length, mode);
+          if (!q) continue;
+          q.beatId = beat.id;
+          q.slotId = `${beat.id}-${i}`;
+          deck.push(q);
+        }
+      }
+      if (deck.length) return deck;
+    }
+
+    // 有单元白名单的任务（如第一章 Boss）：题目只从本章节拍单元里出；考核类带重考槽位，Boss 不带
+    if (mission && Array.isArray(mission.scopeUnitIds) && mission.scopeUnitIds.length) {
+      return Array.from({ length: total }, (_, idx) => {
+        const q = makeQuestionForUnit(pick(mission.scopeUnitIds, rng), usedKeys, idx, mode);
+        if (q && mission.type !== 'chapter_boss') q.slotId = `s${idx}`;
+        return q;
+      });
+    }
 
     if (unitId) {
       const meta = unitById(data, unitId);
@@ -1212,6 +1288,8 @@ function createGameEngine(data, options) {
           if (enPack) q = makeEnWordBalloon(chosen.id, enPack, unitById(data, chosen.id), usedKeys, rng() < 0.5 ? 'zh' : 'en');
         }
       }
+      // 主线章考/支线考：每题一个重考槽位，答错换同知识点新题直到答对
+      if (mission && q && mission.type !== 'chapter_boss') q.slotId = `s${idx}`;
       return q;
     });
   }
@@ -1382,6 +1460,8 @@ function createGameEngine(data, options) {
     }
     if (!['mix', 'cn', 'math', 'en'].includes(mode)) mode = 'mix';
     if (!['1A', '1B', 'all'].includes(semester)) semester = '1A';
+    // 任务自带学期/科目：主线与支线考核一律按任务定义抽题（一期全部锁一年级上册）
+    if (mission && ['1A', '1B', 'all'].includes(mission.semester)) semester = mission.semester;
     if (!data.BALANCE.difficulties[difficulty]) difficulty = 'normal';
 
     let missionPerkNote = '';
@@ -1396,7 +1476,8 @@ function createGameEngine(data, options) {
       progress.campaign.activeMission = clone(mission);
     }
 
-    const deck = buildDeck(mode, semester, unitId, length, Boolean(mission));
+    const usedKeys = new Set();
+    const deck = buildDeck(mode, semester, unitId, length, Boolean(mission), mission, usedKeys);
     activeRun = {
       id: nextId('run'),
       mode,
@@ -1407,6 +1488,9 @@ function createGameEngine(data, options) {
       mission,
       missionPerkNote,
       bossDefeated: false,
+      usedKeys,
+      slotResults: {},
+      slotAttempts: {},
       deck,
       index: 0,
       answered: 0,
@@ -1451,6 +1535,7 @@ function createGameEngine(data, options) {
       progress.today.correct += 1;
       progress.bySubject[q.subject].correct += 1;
       activeRun.correct += 1;
+      if (q.slotId) activeRun.slotResults[q.slotId] = true;
       activeRun.streak += 1;
       if (activeRun.streak > activeRun.maxStreak) activeRun.maxStreak = activeRun.streak;
       if (activeRun.streak > progress.bestStreak) progress.bestStreak = activeRun.streak;
@@ -1507,6 +1592,8 @@ function createGameEngine(data, options) {
     } else {
       activeRun.streak = 0;
       recordWeakSpot(q.topicLabel, 1);
+      if (q.slotId) activeRun.slotAttempts[q.slotId] = (activeRun.slotAttempts[q.slotId] || 0) + 1;
+      let retryQueued = false;
       if (!isRetry && !activeRun.mission) {
         const retryQ = Object.assign({}, clone(q), {
           id: nextId('retry'),
@@ -1515,16 +1602,29 @@ function createGameEngine(data, options) {
         });
         const insertAt = Math.min(activeRun.deck.length, activeRun.index + 1 + data.BALANCE.retryDelayQuestions);
         activeRun.deck.splice(insertAt, 0, retryQ);
+        retryQueued = true;
+      } else if (activeRun.mission && activeRun.mission.type !== 'chapter_boss') {
+        // 主线章考/支线考：答错零惩罚，同知识点换一道新题紧跟重考，直到答对
+        retryQueued = Boolean(makeMissionRetryQuestion(q));
       }
-      // Enemy / Boss counter-hit (shield absorbs first)
+      // 只有 Boss 战（或普通练习）答错会挨打；章考/支线答错不掉血不扣资源
       const isBoss = Boolean(activeRun.mission && activeRun.mission.type === 'chapter_boss');
-      const incoming = computeIncomingDamage(progress.campaign, isBoss);
-      progress.campaign = incoming.campaign;
+      let incoming = { campaign: progress.campaign, hpLost: 0, shieldBlocked: false };
+      if (!activeRun.mission || isBoss) {
+        incoming = computeIncomingDamage(progress.campaign, isBoss);
+        progress.campaign = incoming.campaign;
+      }
 
       checkBadges(newlyUnlocked);
       const encPool = (data.ENCOURAGE_WORDS && data.ENCOURAGE_WORDS.length)
         ? data.ENCOURAGE_WORDS
         : ['护盾稳稳挡住了！'];
+      const attemptCount = (q.slotId && activeRun.slotAttempts[q.slotId]) || 1;
+      const baseExplain = q.explain || q.hint || '';
+      // shortcut: 题库暂无分级讲解素材，第二错起用「答案+口诀复述」兜底加强；接入 explain 字段后可删
+      const explain = attemptCount >= 2
+        ? `${baseExplain} 再记一遍：答案是「${q.answer}」，碰到同类暗号就选它！`
+        : baseExplain;
       activeRun.lastFeedback = {
         correct: false,
         chosen: String(value),
@@ -1535,6 +1635,8 @@ function createGameEngine(data, options) {
         praise: pick(encPool, rng),
         reward: null,
         hint: q.hint,
+        explain,
+        retryQueued,
         isRetry,
         newBadges: newlyUnlocked,
         hpLost: incoming.hpLost,
@@ -1577,12 +1679,32 @@ function createGameEngine(data, options) {
 
       if (activeRun.mission) {
         // HARD RULE: Campaign missions award loot/coins/unlocks strictly via resolveMissionOutcome (fail = ZERO loot!).
+        // 章考/支线通过标准：每个重考槽位（知识点）最终答对过；老档恢复的无槽位局回退到题数及格线。
+        const slotIds = Array.from(new Set(activeRun.deck.map((q) => q && q.slotId).filter(Boolean)));
+        let allSlotsOk = null;
+        let beatCleared = null;
+        if (slotIds.length) {
+          allSlotsOk = slotIds.every((sid) => activeRun.slotResults[sid] === true);
+          const beats = activeRun.mission.beats;
+          if (activeRun.mission.type === 'chapter_exam' && Array.isArray(beats) && beats.length) {
+            beatCleared = {};
+            for (const b of beats) {
+              let ok = true;
+              for (let i = 0; i < b.questions; i++) {
+                if (activeRun.slotResults[`${b.id}-${i}`] !== true) ok = false;
+              }
+              beatCleared[b.id] = ok;
+            }
+          }
+        }
         missionResolution = resolveMissionOutcome(
           progress.campaign,
           activeRun.mission,
           activeRun.correct,
           activeRun.answered,
-          Boolean(activeRun.bossDefeated)
+          Boolean(activeRun.bossDefeated),
+          beatCleared,
+          allSlotsOk
         );
         progress.campaign = missionResolution.campaign;
         coinsEarned = missionResolution.coinsEarned;
@@ -1716,6 +1838,7 @@ function createGameEngine(data, options) {
             newBadges: clone(activeRun.newBadges),
             awaitingNext: activeRun.awaitingNext,
             lastFeedback: clone(activeRun.lastFeedback),
+            slotResults: Object.assign({}, activeRun.slotResults),
             summary: clone(activeRun.summary || null),
             currentQuestion: clone(getCurrentQuestion()),
           }

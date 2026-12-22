@@ -100,6 +100,9 @@ export function createQuizViews(ctx) {
     const fb = r.lastFeedback;
     const meta = r.unitId ? unitById(r.unitId) : null;
     const headerLabel = r.mission ? r.mission.title : (meta ? `${meta.code} ${meta.title}` : `${MODE_META[r.mode].name}`);
+    const beatsArr = r.mission && Array.isArray(r.mission.beats) && r.mission.beats.length ? r.mission.beats : null;
+    const beatIdx = beatsArr && q.beatId ? beatsArr.findIndex((b) => b.id === q.beatId) : -1;
+    const beatLabel = beatIdx >= 0 ? ` · 知识点 ${beatIdx + 1}/${beatsArr.length} ${beatsArr[beatIdx].label}` : '';
     const eliminated = getEliminatedIndices ? getEliminatedIndices() : [];
     const flareHint = getFlareHint ? getFlareHint() : '';
     const campaign = state.progress.campaign;
@@ -181,7 +184,7 @@ export function createQuizViews(ctx) {
             ${fb.correct && fb.shotDamage ? `<span class="pill tabular">${esc(fb.weaponName || '脉冲枪')} -${fb.shotDamage}</span>` : ''}
             ${!fb.correct && fb.shieldBlocked ? `<span class="pill tabular">护盾格挡</span>` : (!fb.correct && fb.hpLost ? `<span class="pill tabular" style="color:#FCA5A5;">HP -${fb.hpLost}</span>` : '')}
           </div>
-          <div class="feedback-hint">${fb.correct ? (fb.reward ? `补给「${esc(fb.reward.name)}」 ` : '') : (q.interactive ? '' : `正确答案是「${esc(fb.answer)}」，待会再战一次！ `)}${esc(fb.hint)}</div>
+          <div class="feedback-hint">${fb.correct ? (fb.reward ? `补给「${esc(fb.reward.name)}」 ` : '') : (q.interactive ? '' : `云雀讲解：正确答案是「${esc(fb.answer)}」。`)}${esc(fb.correct ? (fb.hint || '') : (fb.explain || fb.hint || ''))}${!fb.correct && fb.retryQueued ? ' 同类暗号马上再来一发，这次一定行！' : ''}</div>
           ${fbMathAnim}
           ${fb.newBadges && fb.newBadges.length ? `<div class="new-badge-note">解锁徽章：${fb.newBadges.map((id) => { const b = badgeById(id); return b ? esc(b.name) : id; }).join('、')}</div>` : ''}
           ${fb.correct
@@ -206,7 +209,7 @@ export function createQuizViews(ctx) {
         ${r.unitId ? renderLessonStepper('practice') : ''}
         <div class="progress-wrap">
           <div class="progress-meta tabular">
-            <span class="progress-title">${esc(headerLabel)} · ${r.index + 1}/${r.total}</span>
+            <span class="progress-title">${esc(headerLabel)}${beatLabel} · ${r.index + 1}/${r.total}</span>
             <span>本局 ${r.starsEarned} 星</span>
           </div>
           <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>

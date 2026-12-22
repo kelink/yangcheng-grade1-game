@@ -9,6 +9,15 @@ export type SupplyKind = 'ration' | 'water' | 'medkit' | 'flare';
 export type ChapterId = 'ch1' | 'ch2' | 'ch3';
 export type SideMissionId = 'side_food_water' | 'side_medical' | 'side_armory' | 'side_beacon';
 export type MissionType = 'chapter_exam' | 'chapter_boss' | 'side';
+export type StarterPackKind = 'ration' | 'water' | 'medkit';
+
+/** 知识节拍：主线考核的最小教学单元，绑定 1A 的具体单元，题目只从绑定范围内出。 */
+export interface ChapterBeat {
+  id: string;
+  label: string;
+  unitIds: string[];
+  questions: number;
+}
 
 export interface ActiveMission {
   type: MissionType;
@@ -17,6 +26,10 @@ export interface ActiveMission {
   title: string;
   subtitle: string;
   subject: 'cn' | 'math' | 'en' | 'mix';
+  // 出题范围由任务定义携带（学期 + 可选单元白名单 + 节拍），引擎优先按此抽题
+  semester?: '1A' | '1B' | 'all';
+  beats?: ChapterBeat[];
+  scopeUnitIds?: string[];
   questionCount: number;
   requiredCorrect: number;
   bossName?: string;
@@ -43,6 +56,8 @@ export interface MissionLoot {
 export interface CampaignState {
   selectedOperator: OperatorId;
   setupDone: boolean;
+  // 开局补给三选一（口粮/水壶/医药箱）；老档已 setupDone 的按 'none' 视为已选过
+  starterChoice?: StarterPackKind | 'none';
   hp: number;
   maxHp: number;
   hunger: number;
@@ -86,6 +101,8 @@ export interface ChapterDef {
   gradeTone: 'dusk' | 'radar' | 'night';
   subject: 'cn' | 'math' | 'en' | 'mix';
   semester: '1A' | '1B' | 'all';
+  // 有节拍 = 章考按「每个知识点最终答对过」判定；无节拍的章本次仍按题数及格线
+  beats?: ChapterBeat[];
   brief: string;
   examTitle: string;
   examQuestions: number;
@@ -192,6 +209,12 @@ export const CHAPTERS: ChapterDef[] = [
     gradeTone: 'dusk',
     subject: 'cn',
     semester: '1A',
+    // 三个知识节拍：每节拍绑定 1A 的一个单元，题目只从本节拍单元里出，全部最终答对才解锁 Boss
+    beats: [
+      { id: 'b1', label: '识字暗号', unitIds: ['cn_1a_u1'], questions: 2 },
+      { id: 'b2', label: '韵母频率', unitIds: ['cn_1a_u2'], questions: 2 },
+      { id: 'b3', label: '声母关卡', unitIds: ['cn_1a_u3'], questions: 2 },
+    ],
     brief: '破译加密电台口令，穿越黄昏前哨。先通过拼音识字考核，再拦截铁隼指挥机！',
     examTitle: '电台口令考核',
     examQuestions: 6,
@@ -211,7 +234,7 @@ export const CHAPTERS: ChapterDef[] = [
     title: '补给站与雷达阵列',
     gradeTone: 'radar',
     subject: 'math',
-    semester: 'all',
+    semester: '1A',
     brief: '风暴中校准补给重量与防空坐标。拿下数学考核后，摧毁重装堡垒塔！',
     examTitle: '坐标校准考核',
     examQuestions: 6,
@@ -231,7 +254,7 @@ export const CHAPTERS: ChapterDef[] = [
     title: '暗夜空投撤离',
     gradeTone: 'night',
     subject: 'en',
-    semester: 'all',
+    semester: '1A',
     brief: '回应国际空投救援频道，迎战赤穹母舰指挥机，完成全线撤离！',
     examTitle: '国际频道考核',
     examQuestions: 6,
@@ -253,7 +276,7 @@ export const SIDE_MISSIONS: SideMissionDef[] = [
     code: 'SUP-01',
     iconImg: ITEM_ASSETS.ration,
     subject: 'cn',
-    semester: 'all',
+    semester: '1A',
     questions: 3,
     required: 2,
     desc: '语文小考 3 题答对 2 题，解锁野战口粮与净化水壶。',
@@ -266,7 +289,7 @@ export const SIDE_MISSIONS: SideMissionDef[] = [
     code: 'SUP-02',
     iconImg: ITEM_ASSETS.medkit,
     subject: 'math',
-    semester: 'all',
+    semester: '1A',
     questions: 3,
     required: 2,
     desc: '数学速算 3 题答对 2 题，领取前线急救医药箱。',
@@ -279,7 +302,7 @@ export const SIDE_MISSIONS: SideMissionDef[] = [
     code: 'SUP-03',
     iconImg: 'ammo',
     subject: 'mix',
-    semester: 'all',
+    semester: '1A',
     questions: 4,
     required: 3,
     desc: '综合挑战 4 题答对 3 题，补充弹匣并升级武器！',
@@ -292,7 +315,7 @@ export const SIDE_MISSIONS: SideMissionDef[] = [
     code: 'SUP-04',
     iconImg: ITEM_ASSETS.flare,
     subject: 'en',
-    semester: 'all',
+    semester: '1A',
     questions: 3,
     required: 2,
     desc: '英语听读 3 题答对 2 题，获取空投救援信号弹。',
@@ -355,9 +378,17 @@ export function normalizeCampaign(raw: unknown): CampaignState {
   const unlockedRaw = Number(r.unlockedChapter);
   const unlockedChapter: 1 | 2 | 3 | 4 =
     unlockedRaw >= 4 ? 4 : unlockedRaw === 3 ? 3 : unlockedRaw === 2 ? 2 : 1;
+  const starterRaw = r.starterChoice;
+  const starterChoice: CampaignState['starterChoice'] =
+    starterRaw === 'ration' || starterRaw === 'water' || starterRaw === 'medkit'
+      ? starterRaw
+      : Boolean(r.setupDone)
+        ? 'none' // 老档（无三选一时代完成编队）视为已选过，直接续玩不弹窗
+        : undefined;
   return {
     selectedOperator: op,
     setupDone: Boolean(r.setupDone),
+    starterChoice,
     hp: typeof r.hp === 'number' && Number.isFinite(r.hp) ? clamp(r.hp, 0, maxHp) : maxHp,
     maxHp,
     hunger: typeof r.hunger === 'number' && Number.isFinite(r.hunger) ? clamp(r.hunger, 0, 100) : 85,
@@ -404,6 +435,7 @@ export function applyOperatorSelection(state: CampaignState, op: OperatorId, mar
 
 export function buildActiveMissionForExam(chapterId: ChapterId): ActiveMission {
   const ch = getChapterDef(chapterId)!;
+  const beats = ch.beats && ch.beats.length ? ch.beats.map((b) => ({ ...b, unitIds: b.unitIds.slice() })) : undefined;
   return {
     type: 'chapter_exam',
     id: ch.id,
@@ -411,7 +443,10 @@ export function buildActiveMissionForExam(chapterId: ChapterId): ActiveMission {
     title: `${ch.code} · ${ch.examTitle}`,
     subtitle: ch.title,
     subject: ch.subject,
-    questionCount: ch.examQuestions,
+    semester: ch.semester,
+    beats,
+    scopeUnitIds: beats ? Array.from(new Set(beats.flatMap((b) => b.unitIds))) : undefined,
+    questionCount: beats ? beats.reduce((n, b) => n + b.questions, 0) : ch.examQuestions,
     requiredCorrect: ch.examRequired,
     loot: { coins: 15 },
   };
@@ -426,6 +461,9 @@ export function buildActiveMissionForBoss(chapterId: ChapterId): ActiveMission {
     title: `${ch.code} · 拦截 ${ch.bossName}`,
     subtitle: ch.title,
     subject: ch.subject === 'en' ? 'mix' : ch.subject,
+    semester: ch.semester,
+    // 有节拍的章：Boss 题源同样锁进本章知识点单元
+    scopeUnitIds: ch.beats && ch.beats.length ? Array.from(new Set(ch.beats.flatMap((b) => b.unitIds))) : undefined,
     questionCount: ch.bossQuestions,
     requiredCorrect: Math.ceil(ch.bossQuestions * 0.5),
     bossName: ch.bossName,
@@ -446,6 +484,7 @@ export function buildActiveMissionForSide(sideId: SideMissionId): ActiveMission 
     title: `${sm.code} · ${sm.title}`,
     subtitle: sm.lootLabel,
     subject: sm.subject,
+    semester: sm.semester,
     questionCount: sm.questions,
     requiredCorrect: sm.required,
     loot: { ...sm.loot },
@@ -561,6 +600,8 @@ export interface MissionResolution {
   unlockedBossChapterId?: ChapterId;
   unlockedNextChapter?: number;
   summaryText: string;
+  // 节拍章考用：每个知识点是否最终答对过（无节拍任务为 null）
+  beatStatus?: Array<{ label: string; cleared: boolean }> | null;
 }
 
 export function resolveMissionOutcome(
@@ -568,12 +609,23 @@ export function resolveMissionOutcome(
   mission: ActiveMission,
   correct: number,
   total: number,
-  bossDefeated = false
+  bossDefeated = false,
+  // 引擎按节拍/槽位算好的「每个知识点最终答对过」结果；null = 老式按题数及格线
+  beatCleared: Record<string, boolean> | null = null,
+  allSlotsOk: boolean | null = null
 ): MissionResolution {
+  const isBeatExam = mission.type === 'chapter_exam' && Boolean(mission.beats && mission.beats.length);
   const passed =
     mission.type === 'chapter_boss'
       ? Boolean(bossDefeated)
-      : correct >= mission.requiredCorrect;
+      : isBeatExam && beatCleared
+        ? mission.beats!.every((b) => beatCleared[b.id] === true)
+        : allSlotsOk !== null
+          ? allSlotsOk
+          : correct >= mission.requiredCorrect;
+  const beatStatus = isBeatExam && beatCleared
+    ? mission.beats!.map((b) => ({ label: b.label, cleared: beatCleared[b.id] === true }))
+    : null;
 
   // Gentle survival pressure on mission completion (never harsh, floored at 0)
   const next: CampaignState = {
@@ -586,10 +638,13 @@ export function resolveMissionOutcome(
   };
 
   if (!passed) {
+    const pendingBeats = beatStatus ? beatStatus.filter((b) => !b.cleared).map((b) => `「${b.label}」`).join('') : '';
     const summaryText =
       mission.type === 'chapter_boss'
         ? `Boss 还剩 ${mission.bossHp ?? 0} HP！去军械库补充弹药或升级武器再来挑战！`
-        : `本次答对 ${correct}/${total} 题（需 ${mission.requiredCorrect} 题通过），未获得物资，复习一下再考一次吧！`;
+        : isBeatExam
+          ? `知识点${pendingBeats || '还没'}全部答对，未获得物资，听完讲解再战同类暗号！`
+          : `本次答对 ${correct}/${total} 题（需 ${mission.requiredCorrect} 题通过），未获得物资，复习一下再考一次吧！`;
     return {
       passed: false,
       campaign: next,
@@ -597,6 +652,7 @@ export function resolveMissionOutcome(
       lootGranted: {},
       upgradedWeapon: false,
       summaryText,
+      beatStatus,
     };
   }
 
@@ -622,7 +678,9 @@ export function resolveMissionOutcome(
     next.chapterStagePassed[mission.chapterId] = true;
     unlockedBossChapterId = mission.chapterId;
     const ch = getChapterDef(mission.chapterId);
-    summaryText = `考核通过（${correct}/${total}）！已解锁 ${ch ? ch.bossName : '章节 Boss'} 拦截战！`;
+    summaryText = beatStatus
+      ? `全部知识点考过（${beatStatus.length}/${beatStatus.length}）！已解锁 ${ch ? ch.bossName : '章节 Boss'} 拦截战！`
+      : `考核通过（${correct}/${total}）！已解锁 ${ch ? ch.bossName : '章节 Boss'} 拦截战！`;
   } else if (mission.type === 'chapter_boss' && mission.chapterId) {
     if (!next.chaptersCleared.includes(mission.chapterId)) {
       next.chaptersCleared.push(mission.chapterId);
@@ -652,7 +710,19 @@ export function resolveMissionOutcome(
     unlockedBossChapterId,
     unlockedNextChapter,
     summaryText,
+    beatStatus,
   };
+}
+
+/** 开局补给三选一：只在首次编队确认后发放一次，重复调用不叠加（'none'=老档占位，可被真实选择覆盖一次）。 */
+export function applyStarterPack(state: CampaignState, kind: StarterPackKind): CampaignState {
+  if (state.starterChoice && state.starterChoice !== 'none') return state;
+  const next = { ...state };
+  if (kind === 'ration') next.rations = state.rations + 2;
+  else if (kind === 'water') next.waters = state.waters + 2;
+  else next.medkits = state.medkits + 1;
+  next.starterChoice = kind;
+  return next;
 }
 
 /**

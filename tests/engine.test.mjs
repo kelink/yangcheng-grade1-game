@@ -26,6 +26,7 @@ import { createArcadeManager } from '../src/ui/arcade.ts';
 import {
   applyMissionStartPerk,
   applyOperatorSelection,
+  applyStarterPack,
   buildActiveMissionForBoss,
   buildActiveMissionForExam,
   buildActiveMissionForSide,
@@ -37,6 +38,7 @@ import {
   normalizeCampaign,
   pickEliminationIndex,
   renderAmmoIconSvg,
+  resolveMissionOutcome,
   reviveFromZero,
   useSupply,
 } from '../src/campaign/campaign.ts';
@@ -1090,35 +1092,55 @@ test('campaign operator perks & ammo damage scaling with safe backup pistol fall
   assert.equal(getBossPhase(0, 120), 1);
 });
 
-test('campaign exam gating: fail gives zero loot & no unlock; pass unlocks Boss, clears chapter & caps weaponLv at 3', () => {
+test('campaign exam gating: each beat must end correct (explanation + retest, zero penalty), then Boss unlocks', () => {
   const eng = createGameEngine(DATA, { seed: 2026 });
   const c0 = eng.getState().progress.campaign;
   const coins0 = eng.getState().progress.coins;
 
-  // Failing Ch1 Exam awards ZERO coins/loot and does NOT unlock Boss
+  // Ch1 知识点考核：首题连错两次 → 每次都插同节拍变体重考题（讲解递进、不重复同题、零惩罚），最终答对才通过
   eng.startRun({ mode: 'cn', semester: '1A', mission: buildActiveMissionForExam('ch1') });
+  let firstQ = null;
+  let wrongPhase = 0;
   while (eng.getState().phase === 'playing') {
-    const q = eng.getState().run.currentQuestion;
-    const wrong = q.options.find((o) => String(o.value) !== String(q.answer)).value;
-    eng.submitAnswer(wrong);
-    eng.nextQuestion();
-  }
-  const failRes = eng.getState().run.summary.missionResolution;
-  assert.equal(failRes.passed, false);
-  assert.equal(failRes.coinsEarned, 0);
-  assert.equal(eng.getState().progress.coins, coins0);
-  assert.equal(Boolean(eng.getState().progress.campaign.chapterStagePassed.ch1), false);
-  assert.equal(eng.getState().progress.campaign.rations, c0.rations);
-
-  // Passing Ch1 Exam unlocks Ch1 Boss
-  eng.startRun({ mode: 'cn', semester: '1A', mission: buildActiveMissionForExam('ch1') });
-  while (eng.getState().phase === 'playing') {
-    const q = eng.getState().run.currentQuestion;
+    const st = eng.getState();
+    const q = st.run.currentQuestion;
+    assert.ok(['cn_1a_u1', 'cn_1a_u2', 'cn_1a_u3'].includes(q.unitId), `ch1 exam leaked unit ${q.unitId}`);
+    if (wrongPhase === 0) {
+      firstQ = q;
+      const wrong = q.options.find((o) => String(o.value) !== String(q.answer)).value;
+      eng.submitAnswer(wrong);
+      const fb1 = eng.getState().run.lastFeedback;
+      assert.equal(fb1.hpLost, 0, '章考答错不得扣血');
+      assert.equal(fb1.retryQueued, true);
+      assert.ok(fb1.explain && fb1.explain.length > 0, '答错必须带讲解');
+      assert.equal(eng.getState().progress.coins, coins0);
+      eng.nextQuestion();
+      const retry = eng.getState().run.currentQuestion;
+      assert.equal(retry.isRetry, true);
+      assert.equal(retry.slotId, firstQ.slotId);
+      assert.equal(retry.beatId, firstQ.beatId);
+      assert.equal(retry.unitId, firstQ.unitId);
+      assert.notEqual(retry.prompt, firstQ.prompt, '重考必须是同知识点的另一道题');
+      assert.equal(eng.getState().run.total, 7, 'deck grows by the inserted retest');
+      const wrong2 = retry.options.find((o) => String(o.value) !== String(retry.answer)).value;
+      eng.submitAnswer(wrong2);
+      const fb2 = eng.getState().run.lastFeedback;
+      assert.ok(fb2.explain.includes('再记一遍'), '第二次答错讲解要更细');
+      assert.ok(fb2.explain.includes(String(retry.answer)));
+      eng.nextQuestion();
+      const retry2 = eng.getState().run.currentQuestion;
+      assert.equal(retry2.isRetry, true);
+      assert.notEqual(retry2.prompt, retry.prompt, '连续重考不得重复同一道题');
+      assert.equal(eng.getState().run.total, 8);
+      wrongPhase = 1;
+      continue;
+    }
     eng.submitAnswer(q.answer);
     eng.nextQuestion();
   }
-  assert.equal(eng.getState().run.summary.missionResolution.passed, true);
-  assert.equal(eng.getState().progress.campaign.chapterStagePassed.ch1, true);
+  assert.equal(eng.getState().run.summary.missionResolution.passed, true, '每个知识点最终答对才算通过');
+  assert.equal(Boolean(eng.getState().progress.campaign.chapterStagePassed.ch1), true);
+  assert.equal(eng.getState().progress.campaign.rations, c0.rations);
 
   // Clearing Ch1 Boss drops exact loot and unlocks Chapter 2
   const preBoss = eng.getState().progress.campaign;
@@ -1150,6 +1172,133 @@ test('campaign exam gating: fail gives zero loot & no unlock; pass unlocks Boss,
     }
     assert.equal(eng.getState().progress.campaign.weaponLv, expectedLv);
   }
+});
+
+test('ch1 beat deck: 6 slots b1..b3 only from bound 1A units; unfinished beat never unlocks Boss', () => {
+  for (const seed of [11, 22, 33, 44]) {
+    const eng = createGameEngine(DATA, { seed });
+    eng.startRun({ mode: 'cn', mission: buildActiveMissionForExam('ch1') });
+    assert.equal(eng.getState().run.total, 6);
+    const seenSlots = [];
+    while (eng.getState().phase === 'playing') {
+      const q = eng.getState().run.currentQuestion;
+      assert.ok(['cn_1a_u1', 'cn_1a_u2', 'cn_1a_u3'].includes(q.unitId), `seed ${seed} leaked ${q.unitId}`);
+      assert.ok(q.beatId && q.slotId);
+      seenSlots.push(q.slotId);
+      eng.submitAnswer(q.answer);
+      eng.nextQuestion();
+    }
+    assert.deepEqual(seenSlots, ['b1-0', 'b1-1', 'b2-0', 'b2-1', 'b3-0', 'b3-1']);
+  }
+
+  // 引擎硬规则：只要有知识点没最终答对，章考不通过、Boss 不解锁、零发放
+  const base = createDefaultCampaign('hero');
+  const exam = buildActiveMissionForExam('ch1');
+  const failRes = resolveMissionOutcome(base, exam, 5, 6, false, { b1: true, b2: true, b3: false }, null);
+  assert.equal(failRes.passed, false);
+  assert.equal(failRes.coinsEarned, 0);
+  assert.equal(Boolean(failRes.campaign.chapterStagePassed.ch1), false);
+  assert.equal(failRes.unlockedBossChapterId, undefined);
+  assert.ok(failRes.beatStatus && failRes.beatStatus.some((b) => !b.cleared));
+  const okRes = resolveMissionOutcome(base, exam, 4, 6, false, { b1: true, b2: true, b3: true }, null);
+  assert.equal(okRes.passed, true);
+  assert.equal(okRes.unlockedBossChapterId, 'ch1');
+
+  // 中途退出（没考完）→ 不结算、Boss 保持锁定
+  const eng = createGameEngine(DATA, { seed: 99 });
+  eng.startRun({ mode: 'cn', mission: buildActiveMissionForExam('ch1') });
+  const q1 = eng.getState().run.currentQuestion;
+  eng.submitAnswer(q1.answer);
+  eng.nextQuestion();
+  eng.goHome();
+  assert.equal(Boolean(eng.getState().progress.campaign.chapterStagePassed.ch1), false);
+});
+
+test('chapter 2/3 and all side missions draw only 1A units, ignoring caller semester', () => {
+  const unitSem = (id) => (DATA.UNITS.find((u) => u.id === id) || {}).semester;
+  const missions = [
+    buildActiveMissionForExam('ch2'),
+    buildActiveMissionForBoss('ch2'),
+    buildActiveMissionForExam('ch3'),
+    buildActiveMissionForBoss('ch3'),
+    buildActiveMissionForSide('side_food_water'),
+    buildActiveMissionForSide('side_medical'),
+    buildActiveMissionForSide('side_armory'),
+    buildActiveMissionForSide('side_beacon'),
+  ];
+  for (const mission of missions) {
+    for (const seed of [7, 17, 27, 37, 47]) {
+      const eng = createGameEngine(DATA, { seed });
+      // 故意传 'all'：任务自带的 1A 学期必须覆盖调用方参数
+      eng.startRun({ mode: mission.subject, semester: 'all', mission: { ...mission } });
+      let guard = 0;
+      while (eng.getState().phase === 'playing' && guard++ < 80) {
+        const q = eng.getState().run.currentQuestion;
+        if (!q) break;
+        if (q.unitId) assert.equal(unitSem(q.unitId), '1A', `${mission.id} (seed ${seed}) leaked 1B unit ${q.unitId}`);
+        if (Array.isArray(q.options) && q.options.length) eng.submitAnswer(q.answer);
+        eng.nextQuestion();
+      }
+    }
+  }
+});
+
+test('starter pack three-choice applies once; legacy saves continue without the new modal', () => {
+  const c = createDefaultCampaign('hero');
+  assert.equal(c.starterChoice, undefined);
+  const picked = applyStarterPack(c, 'ration');
+  assert.equal(picked.starterChoice, 'ration');
+  assert.equal(picked.rations, c.rations + 2);
+  const again = applyStarterPack(picked, 'water');
+  assert.equal(again.waters, picked.waters, '只能选一次');
+  // 'none'（老档占位）可被真实选择覆盖一次，用于刚编队完的新档
+  const fromNone = applyStarterPack({ ...c, setupDone: true, starterChoice: 'none' }, 'water');
+  assert.equal(fromNone.starterChoice, 'water');
+  assert.equal(fromNone.waters, c.waters + 2);
+  assert.equal(applyStarterPack(c, 'medkit').medkits, c.medkits + 1);
+  assert.equal(applyStarterPack(c, 'water').waters, c.waters + 2);
+
+  const legacy = normalizeCampaign({ setupDone: true, unlockedChapter: 3, chaptersCleared: ['ch1', 'ch2'] });
+  assert.equal(legacy.starterChoice, 'none', '老档视为已选过，不再弹窗');
+  assert.equal(legacy.unlockedChapter, 3);
+  assert.deepEqual(legacy.chaptersCleared, ['ch1', 'ch2']);
+  assert.equal(normalizeCampaign({ setupDone: true, starterChoice: 'medkit' }).starterChoice, 'medkit');
+});
+
+test('boss fight still punishes wrong answers while exam/side wrongs stay free', () => {
+  const eng = createGameEngine(DATA, { seed: 4242 });
+  // 先过 ch1 章考解锁 Boss
+  eng.startRun({ mode: 'cn', mission: buildActiveMissionForExam('ch1') });
+  while (eng.getState().phase === 'playing') {
+    eng.submitAnswer(eng.getState().run.currentQuestion.answer);
+    eng.nextQuestion();
+  }
+  const before = eng.getState().progress.campaign;
+  assert.ok(before.unlockedChapter >= 1 && before.chapterStagePassed.ch1);
+  eng.setCampaign({ ...before, hp: before.maxHp, shield: 0 });
+  eng.startRun({ mode: 'cn', mission: buildActiveMissionForBoss('ch1') });
+  const qb = eng.getState().run.currentQuestion;
+  const wrongB = qb.options.find((o) => String(o.value) !== String(qb.answer)).value;
+  eng.submitAnswer(wrongB);
+  const fbB = eng.getState().run.lastFeedback;
+  assert.ok(fbB.hpLost > 0 || fbB.shieldBlocked, 'Boss 战答错仍要挨打');
+  assert.notEqual(fbB.retryQueued, true, 'Boss 战答错只讲解，不插重考');
+  assert.equal(eng.getState().run.total, 7, 'Boss 卡组不因答错变长');
+  // 支线答错：不扣血、但会重考到对
+  eng.goHome();
+  const sideBefore = eng.getState().progress.campaign;
+  eng.setCampaign({ ...sideBefore, hp: sideBefore.maxHp, shield: 0 });
+  eng.startRun({ mode: 'mix', mission: buildActiveMissionForSide('side_armory') });
+  const qs = eng.getState().run.currentQuestion;
+  const wrongS = qs.options.find((o) => String(o.value) !== String(qs.answer)).value;
+  eng.submitAnswer(wrongS);
+  const fbS = eng.getState().run.lastFeedback;
+  assert.equal(fbS.hpLost, 0, '支线答错不掉血');
+  assert.equal(fbS.retryQueued, true);
+  assert.ok(fbS.explain && fbS.explain.length > 0);
+  eng.nextQuestion();
+  assert.equal(eng.getState().run.currentQuestion.isRetry, true);
+  assert.equal(eng.getState().run.currentQuestion.unitId, qs.unitId);
 });
 
 test('turntable 3D actor pose index maps lean to a valid baked frame', async () => {

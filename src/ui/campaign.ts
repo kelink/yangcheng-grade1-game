@@ -11,6 +11,7 @@ import {
   type MissionResolution,
   type OperatorId,
   type ActiveMission,
+  type StarterPackKind,
 } from '../campaign/campaign.ts';
 import { esc } from './dom.ts';
 import { icon } from './icons.ts';
@@ -76,9 +77,12 @@ export function renderCampaignHomeSection(campaign: CampaignState): string {
     } else if (unlocked) {
       statusCls = 'is-active';
       statusLabel = '① 待考核';
+      const examLabel = ch.beats && ch.beats.length
+        ? `知识点考核 ${ch.beats.reduce((n, b) => n + b.questions, 0)} 题（每点答对才过）`
+        : `考核 ${ch.examQuestions} 题（每点答对才过）`;
       actionHtml = `
         <button type="button" class="btn-ch-action is-primary" data-action="start-chapter-exam" data-chapter="${ch.id}">
-          ${icon('play', 13)} 考核 ${ch.examQuestions} 题（需 ${ch.examRequired}/${ch.examQuestions}）
+          ${icon('play', 13)} ${examLabel}
         </button>`;
     }
 
@@ -372,16 +376,57 @@ export function renderMissionResultCard(
       </div>`;
   }
 
+  const beatsHtml = res.beatStatus && res.beatStatus.length
+    ? `<div class="mrc-loot-grid">${res.beatStatus.map((b) => `<span class="loot-chip ${b.cleared ? 'is-coin' : 'is-fail-beat'}">${b.cleared ? '✓ 已考过' : '✗ 未答对'} · ${esc(b.label)}</span>`).join('')}</div>`
+    : '';
   return `
     <div class="mission-result-card is-fail">
       <div class="mrc-badge is-fail">未通过 · 未发放物资</div>
-      <div class="mrc-score tabular">本次成绩：<strong>${correct}/${total}</strong>（需 ${mission.requiredCorrect} 题通过）</div>
+      <div class="mrc-score tabular">本次成绩：<strong>${correct}/${total}</strong>${res.beatStatus ? '（每个知识点都要最终答对）' : `（需 ${mission.requiredCorrect} 题通过）`}</div>
+      ${beatsHtml}
       <p class="mrc-text">${esc(res.summaryText)}</p>
       <div class="mrc-hint">云雀提示：别灰心！可以先去刷支线补充医药箱和弹药，或者再考一次直接拿下！</div>
       <div class="mrc-actions">
         <button type="button" class="btn-primary" data-action="campaign-retry-mission" data-mtype="${esc(mission.type)}" data-mid="${esc(mission.chapterId || mission.id)}">${icon('refresh', 15)} 再考一次</button>
         <button type="button" class="btn-secondary" data-action="mission-jump-medical">先刷支线补血/补弹</button>
         <button type="button" class="btn-ghost btn-sm" data-action="go-home">返回首页</button>
+      </div>
+    </div>`;
+}
+
+/**
+ * 开局编队确认后的「出发补给三选一」弹窗（只做最小版：口粮 / 水壶 / 医药箱 各一个礼包）
+ */
+export function renderStarterPackModal(): string {
+  const packs: Array<{ kind: StarterPackKind; name: string; desc: string; img: string; accent: string }> = [
+    { kind: 'ration', name: '口粮包', desc: '战术干粮 ×2（饱食 +35/次）', img: ITEM_ASSETS.ration, accent: '#F59E0B' },
+    { kind: 'water', name: '净水包', desc: '净化水壶 ×2（水分 +35/次）', img: ITEM_ASSETS.water, accent: '#38BDF8' },
+    { kind: 'medkit', name: '医疗包', desc: '急救医药箱 ×1（HP+40 · 护盾+1）', img: ITEM_ASSETS.medkit, accent: '#10B981' },
+  ];
+  const cards = packs
+    .map(
+      (p) => `
+      <button type="button" class="op-pick-card is-starter" data-action="pick-starter-pack" data-kind="${p.kind}" style="--op-accent:${p.accent};">
+        <img class="op-pick-img" src="${esc(p.img)}" alt="${esc(p.name)}" />
+        <span class="op-pick-trim"></span>
+        <span class="op-pick-scrim">
+          <span class="op-pick-name">${esc(p.name)}</span>
+          <span class="op-pick-perk-desc">${esc(p.desc)}</span>
+        </span>
+      </button>`
+    )
+    .join('');
+  return `
+    <div class="overlay-backdrop">
+      <div class="modal-box op-picker-modal" role="dialog" aria-modal="true" aria-label="选择出发补给">
+        <div class="drill-head">
+          <div>
+            <span class="step-badge">LOADOUT // SUPPLY</span>
+            <h2>选择你的出发补给</h2>
+          </div>
+        </div>
+        <p class="op-picker-sub">小队只带得动一样多出来的补给，选一个装进背包！（之后通过主线与支线考核可持续补充全部物资）</p>
+        <div class="op-picker-grid">${cards}</div>
       </div>
     </div>`;
 }
