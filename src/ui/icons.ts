@@ -11,6 +11,7 @@ export type IconName =
   | 'pause'
   | 'play'
   | 'volume'
+  | 'volumeOff'
   | 'gamepad'
   | 'rocket'
   | 'book'
@@ -28,7 +29,8 @@ export type IconName =
   | 'upload'
   | 'trash'
   | 'package'
-  | 'mic';
+  | 'mic'
+  | 'micOff';
 
 const PATHS: Record<IconName, string> = {
   crosshair:
@@ -55,6 +57,8 @@ const PATHS: Record<IconName, string> = {
     '<polygon points="6 4 20 12 6 20 6 4"/>',
   volume:
     '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.5a9.5 9.5 0 0 1 0 13"/>',
+  volumeOff:
+    '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/>',
   gamepad:
     '<rect x="2.5" y="6.5" width="19" height="11" rx="3.5"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="6" y1="12" x2="10" y2="12"/><circle cx="15.5" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="17.5" cy="13" r="1" fill="currentColor" stroke="none"/>',
   rocket:
@@ -91,6 +95,8 @@ const PATHS: Record<IconName, string> = {
     '<polygon points="12 2.5 20.5 7 20.5 17 12 21.5 3.5 17 3.5 7 12 2.5"/><polyline points="3.5 7 12 12 20.5 7"/><line x1="12" y1="12" x2="12" y2="21.5"/>',
   mic:
     '<rect x="9" y="3" width="6" height="10" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/>',
+  micOff:
+    '<rect x="9" y="3" width="6" height="10" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="4" y1="4" x2="20" y2="20"/>',
 };
 
 export function icon(name: IconName, size = 16, className = ''): string {

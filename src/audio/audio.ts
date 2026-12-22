@@ -77,6 +77,8 @@ function getSpeedRate(speed: string, isZh: boolean, forceSlow?: boolean): number
 
 export interface AudioController {
   speak: (text: string, lang?: string, force?: boolean, forceSlow?: boolean) => void;
+  speakQueued: (text: string, lang?: string) => void;
+  cancelSpeech: () => void;
   sfxTap: () => void;
   sfxLaserCharge: () => void;
   sfxSpeedWhoosh: () => void;
@@ -198,14 +200,11 @@ export function createAudioController(getProgress: () => SaveDataV7): AudioContr
     src.stop(t0 + duration + 0.02);
   }
 
-  function speak(text: string, lang?: string, force?: boolean, forceSlow?: boolean) {
+  function makeUtterance(text: string, lang?: string, forceSlow?: boolean): SpeechSynthesisUtterance | null {
     const p = getProgress();
     const a = p.audioSettings || ({} as AudioSettings);
-    if (!text) return;
-    if (!force && (!p.speechOn || a.speechOn === false)) return;
-    if (typeof window === 'undefined' || typeof window.speechSynthesis === 'undefined') return;
+    if (!text || typeof window === 'undefined' || typeof window.speechSynthesis === 'undefined') return null;
     try {
-      window.speechSynthesis.cancel();
       const isZh = (lang || 'zh-CN').toLowerCase().startsWith('zh');
       const u = new SpeechSynthesisUtterance(text);
       const voice = pickVoice(lang || 'zh-CN', a);
@@ -217,9 +216,34 @@ export function createAudioController(getProgress: () => SaveDataV7): AudioContr
       }
       u.rate = getSpeedRate(a.speed || 'normal', isZh, forceSlow);
       u.pitch = isZh ? 1.08 : 1.05;
-      window.speechSynthesis.speak(u);
+      return u;
     } catch {
-      // ignore speech errors
+      return null;
+    }
+  }
+
+  function speechEnabled() {
+    const p = getProgress();
+    return Boolean(p.speechOn && p.audioSettings?.speechOn !== false);
+  }
+
+  function speak(text: string, lang?: string, force?: boolean, forceSlow?: boolean) {
+    if (!force && !speechEnabled()) return;
+    const utterance = makeUtterance(text, lang, forceSlow);
+    if (!utterance) return;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function speakQueued(text: string, lang?: string) {
+    if (!speechEnabled()) return;
+    const utterance = makeUtterance(text, lang);
+    if (utterance) window.speechSynthesis.speak(utterance);
+  }
+
+  function cancelSpeech() {
+    if (typeof window !== 'undefined' && typeof window.speechSynthesis !== 'undefined') {
+      window.speechSynthesis.cancel();
     }
   }
 
@@ -408,6 +432,8 @@ export function createAudioController(getProgress: () => SaveDataV7): AudioContr
 
   return {
     speak,
+    speakQueued,
+    cancelSpeech,
     sfxTap,
     sfxLaserCharge,
     sfxSpeedWhoosh,

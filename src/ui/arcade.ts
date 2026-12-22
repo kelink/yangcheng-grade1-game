@@ -8,6 +8,7 @@ import type {
 } from '../games/types.ts';
 import { mapQuestionToHintKey, pickLine, renderBriefingCardHtml, renderNpcBarHtml } from '../npc/npc.ts';
 import { recordArcadeResult } from '../storage/storage.ts';
+import { arcadeFeedbackSpeech, arcadeQuestionSpeech, arcadeResultSpeech } from '../games/speech.ts';
 import type { AudioController } from '../audio/audio.ts';
 import type { BattleTheme, NpcExpression, SaveDataV7, Subject } from '../types/index.ts';
 import { esc } from './dom.ts';
@@ -140,6 +141,13 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
   async function startPlay() {
     destroyController();
     deps.audio.unlock();
+    deps.audio.cancelSpeech();
+    const intro = state.gameId === 'plant_blaster'
+      ? '欢迎来到雷达拦截阵。先听题，再点写着答案的那张卡片。答对加分，答错不扣分，护盾会帮你挡一下。'
+      : state.gameId === 'eggy_runner'
+        ? '欢迎来到战术突防。先听题，再切到写着答案的车道。答对加分，答错不扣分，护盾会帮你挡一下。'
+        : '欢迎来到星门冲刺。先听题，再切到写着答案的星门。答对加分，答错不扣分，护盾会帮你挡一下。';
+    deps.audio.speak(intro, 'zh-CN');
     deps.audio.sfxLaserCharge();
     state.phase = 'loading';
     state.errorMsg = '';
@@ -242,9 +250,15 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
         },
         callbacks: {
           onHudUpdate(snap) {
-            const prevIndex = state.hud?.index;
+            const previous = state.hud;
+            const prevIndex = previous?.index;
             state.hud = snap;
+            if (snap.statusTone === 'good' || snap.statusTone === 'bad') {
+              const feedback = arcadeFeedbackSpeech(snap, previous?.score || 0);
+              if (feedback) deps.audio.speakQueued(feedback, 'zh-CN');
+            }
             if (snap.question && snap.index !== prevIndex && snap.statusTone === 'neutral') {
+              deps.audio.speakQueued(arcadeQuestionSpeech(snap.question, false), 'zh-CN');
               const h = pickLine('hint', mapQuestionToHintKey({ subject: snap.question.subject }), snap.index + state.shuffleIdx);
               state.npcExpr = h.expr;
               state.npcBadge = `波次 ${snap.index} 任务`;
@@ -267,6 +281,7 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
           },
           onComplete(result) {
             destroyController();
+            deps.audio.speakQueued(arcadeResultSpeech(result), 'zh-CN');
             recordArcadeResult(deps.getProgress(), result);
             deps.persist();
             state.result = result;
@@ -338,7 +353,7 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
   function speakCurrent() {
     const q = state.hud?.question;
     if (!q) return;
-    deps.audio.speak(q.speakText || q.prompt, q.speakLang || 'zh-CN', true);
+    deps.audio.speak(arcadeQuestionSpeech(q, false), 'zh-CN');
   }
 
   function renderHub(themeId: BattleTheme): string {
@@ -457,7 +472,7 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
             <div class="arcade-q-tag" id="arcade-q-tag">${esc(state.unitLabel)}</div>
             <div class="arcade-q-text" id="arcade-q-text">${esc(h?.question?.prompt || '正在准备题目…')}</div>
           </div>
-          <button class="arcade-q-speak" data-action="arcade-speak" aria-label="朗读题目">${icon('volume', 17)}</button>
+          <button class="arcade-q-speak" data-action="arcade-speak" aria-label="重听题目和选项" title="重听题目和选项">${icon('volume', 17)}</button>
         </div>
 
         <div class="arcade-canvas-frame" id="arcade-canvas-frame">

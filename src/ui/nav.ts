@@ -49,6 +49,8 @@ export function createNavViews(ctx) {
           ${streak >= 2 ? `<span class="pill streak">${icon('flame', 14)}<span class="tabular">${streak}</span></span>` : ''}
           <button class="icon-btn" data-action="open-skins" title="自定义皮肤挂载槽" aria-label="自定义皮肤挂载">${icon('layers', 16)}</button>
           <button class="icon-btn" data-action="open-audio" title="配音与音效设置" aria-label="配音与音效设置">${icon('headphones', 16)}</button>
+          <button class="icon-btn audio-quick-toggle" data-action="toggle-sound-quick" title="音效${p.soundOn ? '已开启' : '已关闭'}" aria-label="音效${p.soundOn ? '已开启' : '已关闭'}" aria-pressed="${p.soundOn}">${icon(p.soundOn ? 'volume' : 'volumeOff', 16)}</button>
+          <button class="icon-btn audio-quick-toggle" data-action="toggle-speech-quick" title="语音提示${p.speechOn ? '已开启' : '已关闭'}" aria-label="语音提示${p.speechOn ? '已开启' : '已关闭'}" aria-pressed="${p.speechOn}">${icon(p.speechOn ? 'mic' : 'micOff', 16)}</button>
           <button class="icon-btn" data-action="open-parent" title="家长统计看板" aria-label="家长统计看板">${icon('chart', 16)}</button>
           ${state.phase === 'playing' && !getLessonView() ? `<button class="icon-btn" data-action="pause" aria-label="暂停">${icon('pause', 16)}</button>` : ''}
         </div>

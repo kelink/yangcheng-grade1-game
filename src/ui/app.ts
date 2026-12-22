@@ -1498,7 +1498,19 @@ export function bootApp() {
     if (action === 'test-en-voice') { speak('Hello! Super star! Awesome strike!', 'en-US', true); return; }
     if (action === 'set-speed') { sfxTap(); engine.updateAudioSettings({ speed: t.dataset.speed }); persist(); render(); return; }
     if (action === 'toggle-sound') { engine.toggleSound(); syncBgm(); persist(); render(); return; }
-    if (action === 'toggle-speech') { engine.toggleSpeech(); persist(); render(); return; }
+    if (action === 'toggle-speech') { const on = engine.toggleSpeech(); if (!on) audio.cancelSpeech(); persist(); render(); return; }
+    if (action === 'toggle-sound-quick') {
+      const on = engine.toggleSound();
+      syncBgm();
+      if (on) { audio.unlock(); sfxTap(); }
+      persist(); render(); return;
+    }
+    if (action === 'toggle-speech-quick') {
+      const on = engine.toggleSpeech();
+      if (on) { audio.unlock(); speak('中文提示已开启。', 'zh-CN'); }
+      else audio.cancelSpeech();
+      persist(); render(); return;
+    }
     if (action === 'toggle-praise') { engine.updateAudioSettings({ praiseVoiceOn: !(engine.getState().progress.audioSettings.praiseVoiceOn !== false) }); persist(); render(); return; }
     if (action === 'toggle-npc') { engine.updateAudioSettings({ npcEnabled: !(engine.getState().progress.audioSettings.npcEnabled !== false) }); persist(); render(); return; }
     if (action === 'toggle-bgm') { engine.updateAudioSettings({ bgmOn: !engine.getState().progress.audioSettings.bgmOn }); syncBgm(); persist(); render(); return; }

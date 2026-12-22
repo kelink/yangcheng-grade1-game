@@ -19,6 +19,7 @@ import {
   setSkin,
 } from '../src/storage/skins.ts';
 import { generateBattleReportPoster } from '../src/ui/poster.ts';
+import { arcadeFeedbackSpeech, arcadeQuestionSpeech, arcadeResultSpeech } from '../src/games/speech.ts';
 
 test('v4 data bank integrity: every CN unit has >= 10 items, blends, traces, and valid unique options', () => {
   const cnUnits = DATA.UNITS.filter((u) => u.subject === 'cn');
@@ -629,7 +630,7 @@ test('v7 juice helper: trauma decays, hit-stop never traps time, WCAG flash cap,
 test('v7 icons module: renders single-color vector SVGs with zero emojis', () => {
   const names = [
     'crosshair', 'orbit', 'coin', 'cards', 'star', 'flame', 'headphones',
-    'chart', 'layers', 'pause', 'play', 'volume', 'gamepad', 'rocket',
+    'chart', 'layers', 'pause', 'play', 'volume', 'volumeOff', 'mic', 'micOff', 'gamepad', 'rocket',
     'book', 'radar', 'gauge', 'shield', 'trophy', 'download', 'refresh',
     'close', 'chevronRight', 'chevronLeft', 'check', 'lock', 'upload', 'trash',
   ];
@@ -639,6 +640,27 @@ test('v7 icons module: renders single-color vector SVGs with zero emojis', () =>
     assert.ok(svg.includes('stroke="currentColor"'), `icon ${name} must use currentColor`);
     assert.equal(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(svg), false, `emoji found in icon ${name}`);
   }
+});
+
+test('v7 arcade voice guidance reads choices, explains real scoring and reports score changes', () => {
+  const q = {
+    id: 'voice-test', subject: 'cn', unitId: 'cn_1a_u1', unitLabel: '天地人', kind: 'mcq',
+    prompt: '选出「人」字', display: '', hint: '', explain: '', choices: ['天', '人', '地'],
+    correctIndex: 1, answer: '人',
+  };
+  const prompt = arcadeQuestionSpeech(q, true);
+  assert.match(prompt, /选出「人」字/);
+  assert.match(prompt, /第一张卡片，天/);
+  assert.match(prompt, /第二张卡片，人/);
+  assert.match(prompt, /轻点正确答案的卡片/);
+  assert.match(prompt, /答错不扣分/);
+  assert.doesNotMatch(prompt, /正确答案是/);
+  const good = arcadeFeedbackSpeech({ question: q, statusTone: 'good', score: 180 }, 0);
+  assert.match(good, /加180分/);
+  const bad = arcadeFeedbackSpeech({ question: q, statusTone: 'bad', score: 180 }, 180);
+  assert.match(bad, /错选不扣分/);
+  assert.match(bad, /正确答案是人/);
+  assert.match(arcadeResultSpeech({ correct: 5, score: 640 }), /答对5题，得到640分/);
 });
 
 test('v7 skins storage & aspect-ratio clamping: <=256px and localStorage CRUD', () => {

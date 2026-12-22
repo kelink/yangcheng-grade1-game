@@ -226,8 +226,8 @@ export function createModalViews(ctx) {
       <div class="audio-field"><label>英语朗读音色（${enVoices.length} 个）</label><div class="voice-row"><select id="sel-en-voice" data-change="en-voice">${enOptions}</select><button class="icon-btn" data-action="test-en-voice">${icon('play', 13)} 试听</button></div></div>
       <div class="audio-field"><label>朗读语速</label><div class="speed-group">${speedBtns}</div></div>
       <div class="toggle-list">
-        <button class="toggle-row" data-action="toggle-sound"><span>战术打击 / 护盾音效</span><span class="switch ${p.soundOn ? 'on' : ''}">${p.soundOn ? '开' : '关'}</span></button>
-        <button class="toggle-row" data-action="toggle-speech"><span>自动朗读题目与单词</span><span class="switch ${p.speechOn ? 'on' : ''}">${p.speechOn ? '开' : '关'}</span></button>
+        <button class="toggle-row" data-action="toggle-sound" aria-pressed="${p.soundOn}"><span>游戏音效（命中、护盾和结算）</span><span class="switch ${p.soundOn ? 'on' : ''}">${p.soundOn ? '开' : '关'}</span></button>
+        <button class="toggle-row" data-action="toggle-speech" aria-pressed="${p.speechOn}"><span>中文语音提示（题目、选项和得分）</span><span class="switch ${p.speechOn ? 'on' : ''}">${p.speechOn ? '开' : '关'}</span></button>
         <button class="toggle-row" data-action="toggle-praise"><span>答对语音夸奖与鼓励</span><span class="switch ${a.praiseVoiceOn !== false ? 'on' : ''}">${a.praiseVoiceOn !== false ? '开' : '关'}</span></button>
         <button class="toggle-row" data-action="toggle-npc"><span>NPC 战术通信提示</span><span class="switch ${a.npcEnabled !== false ? 'on' : ''}">${a.npcEnabled !== false ? '开' : '关'}</span></button>
         <button class="toggle-row" data-action="toggle-bgm"><span>轻快背景节奏</span><span class="switch ${a.bgmOn ? 'on' : ''}">${a.bgmOn ? '开' : '关'}</span></button>
