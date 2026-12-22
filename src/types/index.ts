@@ -1,3 +1,5 @@
+import type { CampaignState } from '../campaign/campaign.ts';
+
 export type Semester = '1A' | '1B';
 export type Subject = 'cn' | 'math' | 'en';
 export type BattleTheme = 'delta' | 'titan' | 'eggy' | 'pvz';
@@ -82,6 +84,7 @@ export interface SaveDataV7 {
   coins: number;
   cards: Record<string, number>;
   arcadeStats: Record<string, ArcadeStats>;
+  campaign?: CampaignState;
   soundOn: boolean;
   speechOn: boolean;
   audioSettings: AudioSettings;

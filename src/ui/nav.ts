@@ -3,6 +3,7 @@
  * 四级课程导航、顶部硬表面战术栏、三阶教学剧场 & 2D/3D 街机双入口
  */
 import { SQUAD_LIST, getCharacterCardUrl } from '../characters/squad.ts';
+import { renderCampaignHomeSection } from './campaign.ts';
 import { icon } from './icons.ts';
 
 export function createNavViews(ctx) {
@@ -157,6 +158,7 @@ export function createNavViews(ctx) {
       </section>
       ${quickResume}
       ${renderResumeBanner()}
+      ${p.campaign ? renderCampaignHomeSection(p.campaign) : ''}
       ${squadStripHtml}
       ${renderNpcForView(state, 'bar', 'home')}
       <section class="promo-strip" data-action="open-gacha" role="button" tabindex="0">

@@ -23,6 +23,23 @@ import { generateBattleReportPoster } from '../src/ui/poster.ts';
 import { arcadeFeedbackSpeech, arcadeQuestionSpeech, arcadeResultSpeech } from '../src/games/speech.ts';
 import { createAudioController } from '../src/audio/audio.ts';
 import { createArcadeManager } from '../src/ui/arcade.ts';
+import {
+  applyMissionStartPerk,
+  applyOperatorSelection,
+  buildActiveMissionForBoss,
+  buildActiveMissionForExam,
+  buildActiveMissionForSide,
+  computeIncomingDamage,
+  computeShotDamage,
+  createDefaultCampaign,
+  getBossPhase,
+  getBurstBonusSec,
+  normalizeCampaign,
+  pickEliminationIndex,
+  renderAmmoIconSvg,
+  reviveFromZero,
+  useSupply,
+} from '../src/campaign/campaign.ts';
 
 test('v4 data bank integrity: every CN unit has >= 10 items, blends, traces, and valid unique options', () => {
   const cnUnits = DATA.UNITS.filter((u) => u.subject === 'cn');
@@ -973,5 +990,164 @@ test('v7 poster generator & arcade registry: builds 900x1200 report PNG cleanly'
     assert.equal(fakeCanvas.width, 900);
     assert.equal(fakeCanvas.height, 1200);
     assert.equal(out, 'data:image/png;base64,MOCKPNG');
+  }
+});
+
+test('campaign defaults & legacy migration preserve coins/stars/cards/arcadeStats safely', () => {
+  const legacy = {
+    totalStars: 99,
+    coins: 310,
+    cards: { egg_ur1: 1, hero_ssr1: 2 },
+    arcadeStats: { eggy_runner: { runs: 3, bestScore: 950, bestCombo: 5, bestTier: 'S', totalCoins: 45 } },
+    semester: '1B',
+    subject: 'math',
+    practiceLength: 16,
+  };
+  const eng = createGameEngine(DATA, { progress: legacy, seed: 77 });
+  const p = eng.getState().progress;
+  assert.equal(p.totalStars, 99);
+  assert.equal(p.coins, 310);
+  assert.deepEqual(p.cards, legacy.cards);
+  assert.deepEqual(p.arcadeStats, legacy.arcadeStats);
+  assert.equal(p.campaign.selectedOperator, 'hero');
+  assert.equal(p.campaign.setupDone, false);
+  assert.equal(p.campaign.rations, 1);
+  assert.equal(p.campaign.waters, 1);
+  assert.equal(p.campaign.medkits, 1);
+  assert.equal(p.campaign.ammo, 4);
+  assert.equal(p.campaign.flares, 1);
+  assert.equal(p.campaign.weaponLv, 1);
+  assert.equal(p.campaign.unlockedChapter, 1);
+  assert.equal(normalizeCampaign({ hp: 999, hunger: -5, rations: -3, weaponLv: 9 }).hp, 100);
+  assert.equal(normalizeCampaign({ hp: 999, hunger: -5, rations: -3, weaponLv: 9 }).hunger, 0);
+  assert.equal(normalizeCampaign({ hp: 999, hunger: -5, rations: -3, weaponLv: 9 }).rations, 0);
+  assert.equal(normalizeCampaign({ hp: 999, hunger: -5, rations: -3, weaponLv: 9 }).weaponLv, 1);
+});
+
+test('campaign supply actions, caps, zero negative inventory, flare elimination & ammo SVG', () => {
+  let c = { ...createDefaultCampaign('hero'), hp: 30, hunger: 50, water: 50, shield: 0 };
+  const r1 = useSupply(c, 'ration');
+  assert.equal(r1.ok, true);
+  assert.equal(r1.campaign.hunger, 85);
+  assert.equal(r1.campaign.rations, 0);
+  assert.equal(useSupply(r1.campaign, 'ration').ok, false);
+  assert.equal(useSupply(r1.campaign, 'ration').campaign.rations, 0);
+
+  const w1 = useSupply(r1.campaign, 'water');
+  assert.equal(w1.ok, true);
+  assert.equal(w1.campaign.water, 85);
+  assert.equal(w1.campaign.waters, 0);
+
+  const m1 = useSupply(w1.campaign, 'medkit');
+  assert.equal(m1.ok, true);
+  assert.equal(m1.campaign.hp, 70);
+  assert.equal(m1.campaign.shield, 1);
+  assert.equal(m1.campaign.medkits, 0);
+
+  const f1 = useSupply(m1.campaign, 'flare');
+  assert.equal(f1.ok, true);
+  assert.equal(f1.triggersRescue, true);
+  assert.equal(f1.campaign.hp, 100); // capped at maxHp
+  assert.equal(f1.campaign.hunger, 100);
+  assert.equal(f1.campaign.water, 100);
+  assert.equal(f1.campaign.flares, 0);
+  assert.equal(useSupply(f1.campaign, 'flare').ok, false);
+
+  const elim = pickEliminationIndex([{ value: 'A' }, { value: 'B' }, { value: 'C' }], 'B');
+  assert.equal(elim, 0);
+  assert.equal(reviveFromZero({ ...c, hp: 0 }).hp, 40);
+
+  const ammoSvg = renderAmmoIconSvg(28);
+  assert.ok(ammoSvg.includes('<svg') && ammoSvg.includes('</svg>'));
+  assert.equal(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(ammoSvg), false);
+});
+
+test('campaign operator perks & ammo damage scaling with safe backup pistol fallback', () => {
+  const hero = applyOperatorSelection(createDefaultCampaign('hero'), 'hero', true);
+  assert.equal(hero.shield, 1);
+  assert.equal(getBurstBonusSec(hero), 0);
+  const heroNoShield = { ...hero, shield: 0, hp: 100 };
+  assert.equal(computeIncomingDamage(heroNoShield, true).hpLost, 15); // 20 - 5 perk
+
+  const runner = applyOperatorSelection(createDefaultCampaign('hero'), 'runner', true);
+  assert.equal(getBurstBonusSec(runner), 2);
+  const runnerShot = computeShotDamage(runner, 3);
+  const heroShot = computeShotDamage(hero, 3);
+  assert.equal(runnerShot.damage - heroShot.damage, 6);
+  const backup = computeShotDamage({ ...hero, ammo: 0 }, 1);
+  assert.equal(backup.usedAmmo, false);
+  assert.equal(backup.weaponName, '备用脉冲手枪');
+  assert.ok(backup.damage > 0 && backup.damage < heroShot.damage);
+
+  const lark = applyOperatorSelection(createDefaultCampaign('hero'), 'npc', true);
+  assert.equal(lark.medkits, 2);
+  const larkTopUp = applyMissionStartPerk({ ...lark, medkits: 0 });
+  assert.equal(larkTopUp.campaign.medkits, 1);
+  assert.ok(larkTopUp.note.includes('云雀'));
+
+  assert.equal(getBossPhase(120, 120), 1);
+  assert.equal(getBossPhase(60, 120), 2);
+  assert.equal(getBossPhase(0, 120), 1);
+});
+
+test('campaign exam gating: fail gives zero loot & no unlock; pass unlocks Boss, clears chapter & caps weaponLv at 3', () => {
+  const eng = createGameEngine(DATA, { seed: 2026 });
+  const c0 = eng.getState().progress.campaign;
+  const coins0 = eng.getState().progress.coins;
+
+  // Failing Ch1 Exam awards ZERO coins/loot and does NOT unlock Boss
+  eng.startRun({ mode: 'cn', semester: '1A', mission: buildActiveMissionForExam('ch1') });
+  while (eng.getState().phase === 'playing') {
+    const q = eng.getState().run.currentQuestion;
+    const wrong = q.options.find((o) => String(o.value) !== String(q.answer)).value;
+    eng.submitAnswer(wrong);
+    eng.nextQuestion();
+  }
+  const failRes = eng.getState().run.summary.missionResolution;
+  assert.equal(failRes.passed, false);
+  assert.equal(failRes.coinsEarned, 0);
+  assert.equal(eng.getState().progress.coins, coins0);
+  assert.equal(Boolean(eng.getState().progress.campaign.chapterStagePassed.ch1), false);
+  assert.equal(eng.getState().progress.campaign.rations, c0.rations);
+
+  // Passing Ch1 Exam unlocks Ch1 Boss
+  eng.startRun({ mode: 'cn', semester: '1A', mission: buildActiveMissionForExam('ch1') });
+  while (eng.getState().phase === 'playing') {
+    const q = eng.getState().run.currentQuestion;
+    eng.submitAnswer(q.answer);
+    eng.nextQuestion();
+  }
+  assert.equal(eng.getState().run.summary.missionResolution.passed, true);
+  assert.equal(eng.getState().progress.campaign.chapterStagePassed.ch1, true);
+
+  // Clearing Ch1 Boss drops exact loot and unlocks Chapter 2
+  const preBoss = eng.getState().progress.campaign;
+  const preBossCoins = eng.getState().progress.coins;
+  eng.startRun({ mode: 'cn', semester: '1A', mission: buildActiveMissionForBoss('ch1') });
+  let sawPhase2 = false;
+  while (eng.getState().phase === 'playing') {
+    const q = eng.getState().run.currentQuestion;
+    const fb = eng.submitAnswer(q.answer).feedback;
+    if (fb.bossPhaseTriggered) sawPhase2 = true;
+    eng.nextQuestion();
+  }
+  const bossRes = eng.getState().run.summary.missionResolution;
+  assert.equal(bossRes.passed, true);
+  assert.equal(sawPhase2, true);
+  assert.equal(eng.getState().progress.campaign.unlockedChapter, 2);
+  assert.ok(eng.getState().progress.campaign.chaptersCleared.includes('ch1'));
+  assert.equal(eng.getState().progress.campaign.rations, preBoss.rations + 1);
+  assert.equal(eng.getState().progress.campaign.waters, preBoss.waters + 1);
+  assert.equal(eng.getState().progress.campaign.medkits, preBoss.medkits + 1);
+  assert.equal(eng.getState().progress.coins, preBossCoins + 30);
+
+  // Side mission armory upgrades weapon Lv1 -> Lv2 -> Lv3 and caps at 3
+  for (const expectedLv of [2, 3, 3]) {
+    eng.startRun({ mode: 'mix', semester: 'all', mission: buildActiveMissionForSide('side_armory') });
+    while (eng.getState().phase === 'playing') {
+      eng.submitAnswer(eng.getState().run.currentQuestion.answer);
+      eng.nextQuestion();
+    }
+    assert.equal(eng.getState().progress.campaign.weaponLv, expectedLv);
   }
 });

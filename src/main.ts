@@ -6,6 +6,7 @@ import './styles/arena.css';
 import './styles/practice.css';
 import './styles/npc.css';
 import './styles/arcade.css';
+import './styles/campaign.css';
 
 import { bootApp } from './ui/app.ts';
 

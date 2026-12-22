@@ -3,6 +3,7 @@
  * 答题舞台、数学/英语互动视觉、手写板容器 & 结算界面
  */
 import { icon } from './icons.ts';
+import { renderCombatSupplyBar, renderMissionResultCard } from './campaign.ts';
 
 export function createQuizViews(ctx) {
   const {
@@ -10,6 +11,7 @@ export function createQuizViews(ctx) {
     svgClock, svgShape3D, svgShape2D, svgCroc, svgMathPosition, svgRoomPrep,
     renderNpcForView, renderLessonStepper, getMathAnimStep, getMathAnimOpen, getMathAnimPlaying,
     getSpeakState, getBlendState, getMake10Moved, getTraceHasInk, getTraceShowGuide,
+    getEliminatedIndices, getFlareHint,
   } = ctx;
 
   function renderMathVisual(q) {
@@ -97,7 +99,10 @@ export function createQuizViews(ctx) {
     const pct = Math.min(100, Math.round((r.index / Math.max(1, r.total)) * 100));
     const fb = r.lastFeedback;
     const meta = r.unitId ? unitById(r.unitId) : null;
-    const headerLabel = meta ? `${meta.code} ${meta.title}` : `${MODE_META[r.mode].name}`;
+    const headerLabel = r.mission ? r.mission.title : (meta ? `${meta.code} ${meta.title}` : `${MODE_META[r.mode].name}`);
+    const eliminated = getEliminatedIndices ? getEliminatedIndices() : [];
+    const flareHint = getFlareHint ? getFlareHint() : '';
+    const campaign = state.progress.campaign;
 
     let stageInner = '';
     if (q.kind === 'cn_blend' && q.blend) {
@@ -141,11 +146,13 @@ export function createQuizViews(ctx) {
         .map((opt, idx) => {
           let cls = 'opt-btn';
           if (q.subject === 'en') cls += ' balloon';
+          const isElim = eliminated.includes(idx) && !fb;
+          if (isElim) cls += ' is-eliminated';
           if (fb) {
             if (String(opt.value) === String(fb.answer)) cls += ' correct';
             else if (String(opt.value) === String(fb.chosen) && !fb.correct) cls += ' wrong';
           }
-          return `<button class="${cls}" data-action="answer" data-idx="${idx}" data-value="${esc(opt.value)}" ${opt.speak ? `data-opt-speak="${esc(opt.speak)}"` : ''} ${fb ? 'disabled' : ''}>
+          return `<button class="${cls}" data-action="answer" data-idx="${idx}" data-value="${esc(opt.value)}" ${opt.speak ? `data-opt-speak="${esc(opt.speak)}"` : ''} ${fb || isElim ? 'disabled' : ''}>
             ${opt.swatch ? `<span class="opt-swatch" style="background:${esc(opt.swatch)};"></span>` : ''}
             <span>${esc(opt.label)}</span>
           </button>`;
@@ -171,6 +178,8 @@ export function createQuizViews(ctx) {
             <span>${icon(fb.correct ? 'check' : 'shield', 18)}</span>
             <span>${esc(fb.praise)}</span>
             ${fb.correct ? `<span class="pill tabular">+${fb.starsGained} 星${fb.comboBonus ? ' · 连击' : ''}</span>` : ''}
+            ${fb.correct && fb.shotDamage ? `<span class="pill tabular">${esc(fb.weaponName || '脉冲枪')} -${fb.shotDamage}</span>` : ''}
+            ${!fb.correct && fb.shieldBlocked ? `<span class="pill tabular">护盾格挡</span>` : (!fb.correct && fb.hpLost ? `<span class="pill tabular" style="color:#FCA5A5;">HP -${fb.hpLost}</span>` : '')}
           </div>
           <div class="feedback-hint">${fb.correct ? (fb.reward ? `补给「${esc(fb.reward.name)}」 ` : '') : (q.interactive ? '' : `正确答案是「${esc(fb.answer)}」，待会再战一次！ `)}${esc(fb.hint)}</div>
           ${fbMathAnim}
@@ -178,11 +187,14 @@ export function createQuizViews(ctx) {
           ${fb.correct
             ? `<div class="feedback-actions-row">
                 <button class="btn-primary btn-burst-launch" data-action="start-burst" data-game="${burstOp.id}">${icon('rocket', 16)} 出击爽玩 10 秒！<span>${burstOp.label} · 赚金币</span></button>
-                <button class="btn-secondary btn-burst-skip" data-action="next">${r.index + 1 >= r.total ? '查看战绩与奖励' : '直接下一题'} ${icon('chevronRight', 14)}</button>
+                <button class="btn-secondary btn-burst-skip" data-action="next">${r.bossDefeated ? '击破 Boss · 领取战利品！' : (r.index + 1 >= r.total ? '查看战绩与奖励' : '直接下一题')} ${icon('chevronRight', 14)}</button>
               </div>`
             : `<button class="btn-primary" data-action="next">${r.index + 1 >= r.total ? '查看战绩与奖励' : '下一回合'} ${icon('chevronRight', 15)}</button>`}
         </div>`
       : '';
+
+    const canElim = !fb && !q.interactive && Array.isArray(q.options) && q.options.length > 2;
+    const supplyBarHtml = campaign ? renderCombatSupplyBar(campaign, r.mission || null, canElim, flareHint) : '';
 
     const trayHtml = r.dimsum.length
       ? r.dimsum.map((d) => `<span class="dimsum-icon" title="${esc(d.name)}">${d.emoji}</span>`).join('')
@@ -209,6 +221,7 @@ export function createQuizViews(ctx) {
         ${mathHintPanel}
         ${actionArea}
         ${feedbackHtml}
+        ${supplyBarHtml}
       </section>
       <div class="dimsum-tray"><span>补给托盘：</span>${trayHtml}</div>
     `;
@@ -238,7 +251,13 @@ export function createQuizViews(ctx) {
 
     const rank = engine.getRankForAccuracy ? engine.getRankForAccuracy(s.accuracy) : { tier: 'S', label: '稳稳拿捏', color: '#10B981' };
     const th = themeById ? themeById(p.battleTheme || 'delta') : DATA.BATTLE_THEMES[0];
-    const victoryLine = s.accuracy >= 90 ? '任务圆满完成 · 教科书级高分' : s.accuracy >= 70 ? '作战胜利 · 战果已录入档案' : '稳住节奏 · 再战一局反超';
+    const missionRes = s.missionResolution || null;
+    const missionCardHtml = r.mission && missionRes && p.campaign
+      ? renderMissionResultCard(r.mission, missionRes, p.campaign, s.correct, s.total)
+      : '';
+    const victoryLine = missionRes
+      ? (missionRes.passed ? '任务完成 · 物资已空投入库' : '考核未通过 · 调整状态再战')
+      : (s.accuracy >= 90 ? '任务圆满完成 · 教科书级高分' : s.accuracy >= 70 ? '作战胜利 · 战果已录入档案' : '稳住节奏 · 再战一局反超');
 
     return `
       <section class="card-panel">
@@ -248,7 +267,8 @@ export function createQuizViews(ctx) {
         </div>
         ${r.unitId ? `<div class="settled-stars tabular">${starsText(unitStars)}</div>` : ''}
         <h2 class="settled-title">${victoryLine}</h2>
-        <div class="settled-sub">目标战区：${th ? esc(th.bossName) : '主线关卡'} 已压制</div>
+        <div class="settled-sub">目标战区：${r.mission ? esc(r.mission.title) : (th ? esc(th.bossName) : '主线关卡')}</div>
+        ${missionCardHtml}
         ${renderNpcForView(state, 'compact', 'victory')}
         <div class="coin-reward-banner">
           <div class="coin-reward-big tabular">${icon('coin', 20)} +${s.coinsEarned || 0} 闯关币</div>
@@ -269,10 +289,13 @@ export function createQuizViews(ctx) {
         <div class="section-label" style="text-align:left;margin-top:12px;">近期战绩记录</div>
         <div class="history-list">${historyHtml || '<div style="font-size:13px;color:var(--gz-sub);">暂无记录</div>'}</div>
         <div class="btn-row">
-          <button class="btn-primary" data-action="replay" data-mode="${r.mode}" data-unit="${r.unitId || ''}">${icon('refresh', 15)} 再来一局</button>
-          <button class="btn-secondary" data-action="open-poster" data-poster-source="quiz">${icon('download', 15)} 生成战报档案 PNG</button>
-          <button class="btn-secondary" data-action="go-units">回单元列表</button>
-          <button class="btn-secondary" data-action="go-home">回终端首页</button>
+          ${missionRes
+            ? `<button class="btn-secondary" data-action="open-poster" data-poster-source="quiz">${icon('download', 15)} 生成战报档案 PNG</button>
+               <button class="btn-secondary" data-action="go-home">回终端首页</button>`
+            : `<button class="btn-primary" data-action="replay" data-mode="${r.mode}" data-unit="${r.unitId || ''}">${icon('refresh', 15)} 再来一局</button>
+               <button class="btn-secondary" data-action="open-poster" data-poster-source="quiz">${icon('download', 15)} 生成战报档案 PNG</button>
+               <button class="btn-secondary" data-action="go-units">回单元列表</button>
+               <button class="btn-secondary" data-action="go-home">回终端首页</button>`}
         </div>
       </section>
     `;

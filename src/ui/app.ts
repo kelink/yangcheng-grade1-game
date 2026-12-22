@@ -24,6 +24,24 @@ import {
   type SkinSlot,
 } from '../storage/skins.ts';
 import { renderSquadPortraitHtml } from '../characters/squad.ts';
+import {
+  WEAPON_TIERS,
+  applyOperatorSelection,
+  buildActiveMissionForBoss,
+  buildActiveMissionForExam,
+  buildActiveMissionForSide,
+  getBurstBonusSec,
+  getChapterDef,
+  getOperatorPerk,
+  pickEliminationIndex,
+  reviveFromZero,
+  useSupply,
+  type ChapterId,
+  type OperatorId,
+  type SideMissionId,
+  type SupplyKind,
+} from '../campaign/campaign.ts';
+import { renderOperatorPickerModal } from './campaign.ts';
 import { icon } from './icons.ts';
 import { generateBattleReportPoster, type BattleReportData } from './poster.ts';
 import {
@@ -100,6 +118,12 @@ export function bootApp() {
   let inspectCardId: string | null = null;
   let inspectOperatorRole: string | null = null;
   let packSession: any = null;
+  const initialCampaign = engine.getState().progress.campaign;
+  let operatorPickerOpen = Boolean(initialCampaign && !initialCampaign.setupDone);
+  let draftOperator: OperatorId = (initialCampaign && initialCampaign.selectedOperator) || 'hero';
+  let eliminatedIndices: number[] = [];
+  let flareHint = '';
+  let arenaFxOverlayTimer: number | null = null;
 
   // Per-question interactive states
   let make10Moved = 0;
@@ -175,6 +199,10 @@ export function bootApp() {
       return { category: 'hint', subKey: hintKey, contextKey: `q:${q ? q.id : r.index}:${hintKey}` };
     }
     if (state.phase === 'settled') {
+      const mRes = state.run && state.run.summary && state.run.summary.missionResolution;
+      if (mRes && !mRes.passed) {
+        return { category: 'wrong', subKey: '', contextKey: `settled_fail:${state.run ? state.run.id : '0'}` };
+      }
       return { category: 'victory', subKey: '', contextKey: `settled:${state.run ? state.run.id : '0'}` };
     }
     return { category: 'nav', subKey: 'grade', contextKey: 'nav:grade' };
@@ -243,9 +271,11 @@ export function bootApp() {
             <span class="arena-unit-corner tl"></span><span class="arena-unit-corner tr"></span>
             <span class="arena-unit-corner bl"></span><span class="arena-unit-corner br"></span>
           </div>
-          <div class="arena-unit-label is-boss">IRONHAWK · 铁隼</div>
+          <div class="arena-unit-label is-boss" id="arena-boss-label">IRONHAWK · 铁隼</div>
         </div>
       </div>
+      <div id="arena-fx-overlay" class="arena-fx-overlay" aria-hidden="true"></div>
+      <div id="arena-boss-phase-tag" class="arena-boss-phase-tag hidden" aria-hidden="true">PHASE II // SHIELD</div>
       <canvas id="battle-canvas" aria-label="三角洲战术雷达视窗"></canvas>
       <div id="danmaku-layer" class="danmaku-layer" aria-hidden="true"></div>
     </div>
@@ -265,26 +295,66 @@ export function bootApp() {
   let battleFX: any = null;
   let lastRenderedThemeBar = '';
 
+  function triggerArenaOverlay(kind: 'flare' | 'heal') {
+    const el = document.getElementById('arena-fx-overlay');
+    if (!el) return;
+    el.classList.remove('is-flare', 'is-heal');
+    void el.offsetWidth;
+    el.classList.add(kind === 'flare' ? 'is-flare' : 'is-heal');
+    if (arenaFxOverlayTimer) window.clearTimeout(arenaFxOverlayTimer);
+    arenaFxOverlayTimer = window.setTimeout(() => {
+      el.classList.remove('is-flare', 'is-heal');
+      arenaFxOverlayTimer = null;
+    }, 1450);
+  }
+
   function syncHeroSkinBadge() {
+    const st = engine.getState();
+    const campaign = st.progress.campaign;
+    const op = getOperatorPerk(campaign ? campaign.selectedOperator : 'hero');
+    const mission = st.run && st.run.mission;
     const heroImg = document.getElementById('arena-hero-img') as HTMLImageElement | null;
     const bossImg = document.getElementById('arena-boss-img') as HTMLImageElement | null;
-    const customHero = getSkin('hero');
+    const bossLbl = document.getElementById('arena-boss-label');
+    const phaseTag = document.getElementById('arena-boss-phase-tag');
+
+    // Chapter color grading
+    if (mission && mission.chapterId) {
+      battleDock.dataset.chapter = mission.chapterId;
+    } else if (battleDock.dataset.chapter) {
+      delete battleDock.dataset.chapter;
+    }
+
+    const customHero = op.id === 'hero' ? getSkin('hero') : '';
     const customBoss = getSkin('target');
     if (heroImg) {
-      const targetSrc = customHero || './characters/hero.webp';
+      const targetSrc = customHero || op.portraitFile;
       if (heroImg.getAttribute('src') !== targetSrc) heroImg.setAttribute('src', targetSrc);
+      heroImg.setAttribute('alt', `${op.name} ${op.callsign}`);
     }
     if (bossImg) {
-      const targetSrc = customBoss || './characters/target.webp';
+      const isBossMission = mission && mission.type === 'chapter_boss' && mission.bossImg;
+      const targetSrc = isBossMission ? mission.bossImg : (customBoss || './characters/target.webp');
       if (bossImg.getAttribute('src') !== targetSrc) bossImg.setAttribute('src', targetSrc);
+      bossImg.setAttribute('alt', isBossMission ? (mission.bossName || 'Boss') : '铁隼 IRONHAWK');
+    }
+    if (bossLbl) {
+      if (mission && mission.type === 'chapter_boss') {
+        bossLbl.textContent = `${mission.bossName} · ${mission.bossHp ?? 0}/${mission.bossMaxHp ?? 100}`;
+      } else if (mission) {
+        bossLbl.textContent = mission.type === 'side' ? '补给考核靶标' : '前哨加密电台';
+      } else {
+        bossLbl.textContent = 'IRONHAWK · 铁隼';
+      }
+    }
+    if (phaseTag) {
+      const showP2 = Boolean(mission && mission.type === 'chapter_boss' && mission.bossPhase === 2 && (mission.bossHp ?? 0) > 0);
+      phaseTag.classList.toggle('hidden', !showP2);
     }
     if (!heroSkinBadgeEl) return;
     heroSkinBadgeEl.classList.remove('hidden');
-    if (customHero) {
-      heroSkinBadgeEl.innerHTML = `<span class="hsb-dot"></span><span>CUSTOM · 苍鹰</span>`;
-    } else {
-      heroSkinBadgeEl.innerHTML = `<span class="hsb-dot"></span><span>KESTREL · 苍鹰</span>`;
-    }
+    const ammoTxt = campaign ? (campaign.ammo > 0 ? ` · ${WEAPON_TIERS[campaign.weaponLv].short}` : ' · 备用枪') : '';
+    heroSkinBadgeEl.innerHTML = `<span class="hsb-dot"></span><span>${esc(op.callsign)} · ${esc(op.name)}${esc(ammoTxt)}</span>`;
   }
 
   function spawnDanmaku(text: string, styleCls?: string) {
@@ -372,14 +442,32 @@ export function bootApp() {
       const fx = ensureBattleFX();
       if (fx) {
         fx.resize();
+        const campaign = state.progress.campaign;
+        const op = getOperatorPerk(campaign ? campaign.selectedOperator : 'hero');
+        const mission = state.run && state.run.mission;
+        const enemyName = mission && mission.type === 'chapter_boss'
+          ? (mission.bossName || 'Boss')
+          : '铁隼靶机';
+        fx.setNames && fx.setNames(op.name, enemyName);
       }
       if (state.phase === 'playing' && state.run) {
-        const remaining = Math.max(0, 100 - Math.round((state.run.correct / Math.max(1, state.run.total)) * 100));
-        fx && fx.setVitals(100, remaining);
+        const campaign = state.progress.campaign;
+        const heroHpPct = campaign ? Math.round((campaign.hp / Math.max(1, campaign.maxHp)) * 100) : 100;
+        const bossHpPct = state.run.mission && state.run.mission.type === 'chapter_boss'
+          ? Math.max(0, Math.round(((state.run.mission.bossHp ?? 0) / Math.max(1, state.run.mission.bossMaxHp ?? 100)) * 100))
+          : Math.max(0, 100 - Math.round((state.run.correct / Math.max(1, state.run.total)) * 100));
+        fx && fx.setVitals(heroHpPct, bossHpPct);
       } else if (state.phase === 'settled') {
-        fx && fx.setVitals(100, 0);
+        const campaign = state.progress.campaign;
+        const heroHpPct = campaign ? Math.round((campaign.hp / Math.max(1, campaign.maxHp)) * 100) : 100;
+        const won = state.run && state.run.summary && state.run.summary.missionResolution
+          ? state.run.summary.missionResolution.passed
+          : true;
+        fx && fx.setVitals(heroHpPct, won ? 0 : 40);
       } else {
-        fx && fx.setVitals(100, 100);
+        const campaign = state.progress.campaign;
+        const heroHpPct = campaign ? Math.round((campaign.hp / Math.max(1, campaign.maxHp)) * 100) : 100;
+        fx && fx.setVitals(heroHpPct, 100);
       }
     }
   }
@@ -498,6 +586,8 @@ export function bootApp() {
     getMake10Moved: () => make10Moved,
     getTraceHasInk: () => traceHasInk,
     getTraceShowGuide: () => traceShowGuide,
+    getEliminatedIndices: () => eliminatedIndices,
+    getFlareHint: () => flareHint,
   });
 
   const albumViews = createAlbumViews({
@@ -623,6 +713,8 @@ export function bootApp() {
       clearTimers();
       traceHasInk = false;
       traceShowGuide = true;
+      eliminatedIndices = [];
+      flareHint = '';
       speakState = { status: 'idle', transcript: '' };
       cleanupSpeechRec();
       if (state.phase === 'playing') speak(curQ.speakText, curQ.speakLang);
@@ -651,6 +743,9 @@ export function bootApp() {
     if (audioModalOpen) body += modalViews.renderAudioModal(state);
     if (parentModalOpen) body += modalViews.renderParentModal(state);
     if (skinModalOpen) body += modalViews.renderSkinsModal();
+    if (operatorPickerOpen && state.progress.campaign) {
+      body += renderOperatorPickerModal(state.progress.campaign, draftOperator);
+    }
     if (posterDataUrl) body += modalViews.renderPosterModal();
     if (toastText) body += `<div class="toast-msg" role="status">${esc(toastText)}</div>`;
 
@@ -676,7 +771,13 @@ export function bootApp() {
       const dmText = fb.streak >= 3 && th && th.hype ? th.hype[fb.streak % th.hype.length] : fb.praise;
       spawnDanmaku(dmText, fb.streak >= 5 ? 'ultimate' : fb.comboBonus ? 'combo' : 'hit');
       if (fx && st.run) {
-        const hpLeft = Math.max(0, 100 - Math.round((st.run.correct / Math.max(1, st.run.total)) * 100));
+        const campaign = st.progress.campaign;
+        const heroHpPct = campaign ? Math.round((campaign.hp / Math.max(1, campaign.maxHp)) * 100) : 100;
+        const hpLeft = st.run.mission && st.run.mission.type === 'chapter_boss'
+          ? Math.max(0, Math.round(((st.run.mission.bossHp ?? 0) / Math.max(1, st.run.mission.bossMaxHp ?? 100)) * 100))
+          : Math.max(0, 100 - Math.round((st.run.correct / Math.max(1, st.run.total)) * 100));
+        fx.setVitals(heroHpPct, hpLeft);
+        if (fb.bossPhaseTriggered) spawnDanmaku('Boss 进入二阶段护盾！继续射击！', 'ultimate');
         if (fb.streak >= 5) fx.trigger('ultimate', { bossHp: hpLeft });
         else if (fb.streak >= 3) fx.trigger('clash', { bossHp: hpLeft });
         else fx.trigger('attack', { bossHp: hpLeft });
@@ -904,16 +1005,21 @@ render();
       clearTimers();
       cleanupSpeechRec();
       destroyActiveTracer();
+      const campaignNow = engine.getState().progress.campaign;
+      const bonusSec = campaignNow ? getBurstBonusSec(campaignNow) : 0;
       arcade.startBurst(gameId, {
-        durationSec: 10,
+        durationSec: 10 + bonusSec,
         onFinish: () => {
           const s = engine.nextQuestion();
           if (s.phase === 'settled') {
-            sfxFanfare();
-            launchConfetti(60);
-            const fx = ensureBattleFX();
-            if (fx) fx.trigger('victory', { bossHp: 0 });
-            spawnDanmaku('全场MVP！快领空投档案！', 'ultimate');
+            const passed = !s.run?.summary?.missionResolution || s.run.summary.missionResolution.passed;
+            if (passed) {
+              sfxFanfare();
+              launchConfetti(60);
+              const fx = ensureBattleFX();
+              if (fx) fx.trigger('victory', { bossHp: 0 });
+              spawnDanmaku('全场MVP！快领空投档案！', 'ultimate');
+            }
           }
           persist();
           render();
@@ -1060,6 +1166,161 @@ render();
     }
     if (action === 'close-operator-bg') {
       if (e.target === t) { inspectOperatorRole = null; render(); }
+      return;
+    }
+
+    // 三角洲求生剧情战役动作
+    if (action === 'open-operator-picker') {
+      sfxTap();
+      const cNow = engine.getState().progress.campaign;
+      draftOperator = (cNow && cNow.selectedOperator) || 'hero';
+      operatorPickerOpen = true;
+      render();
+      return;
+    }
+    if (action === 'close-operator-picker') {
+      sfxTap();
+      operatorPickerOpen = false;
+      render();
+      return;
+    }
+    if (action === 'close-operator-picker-bg') {
+      if (e.target === t) { operatorPickerOpen = false; render(); }
+      return;
+    }
+    if (action === 'pick-operator-draft') {
+      sfxTap();
+      const nextOp = t.dataset.op as OperatorId;
+      if (nextOp === 'hero' || nextOp === 'runner' || nextOp === 'npc') {
+        draftOperator = nextOp;
+        render();
+      }
+      return;
+    }
+    if (action === 'confirm-operator-setup') {
+      sfxLaserCharge();
+      const stNow = engine.getState();
+      const nextOp = (t.dataset.op || draftOperator) as OperatorId;
+      if (stNow.progress.campaign) {
+        const updated = applyOperatorSelection(stNow.progress.campaign, nextOp, true);
+        engine.setCampaign(updated);
+        persist();
+      }
+      operatorPickerOpen = false;
+      const opMeta = getOperatorPerk(nextOp);
+      showToast(`编队确认：${opMeta.name}（${opMeta.perkTag}）已就位`);
+      return;
+    }
+    if (action === 'use-supply') {
+      const kind = t.dataset.supply as SupplyKind;
+      const stNow = engine.getState();
+      if (!stNow.progress.campaign) return;
+      const res = useSupply(stNow.progress.campaign, kind);
+      if (!res.ok) {
+        sfxShieldBlock();
+        showToast(`${res.label} · ${res.effect}`);
+        return;
+      }
+      engine.setCampaign(res.campaign);
+      if (kind === 'flare') {
+        sfxLaserCharge();
+        launchConfetti(28, ['#F59E0B', '#FDE68A', '#10B981']);
+        triggerArenaOverlay('flare');
+        spawnDanmaku('空投救援信号已发射！', 'ultimate');
+        const qNow = stNow.run && stNow.run.currentQuestion;
+        if (qNow && !qNow.interactive && !stNow.run.lastFeedback && Array.isArray(qNow.options)) {
+          const elimIdx = pickEliminationIndex(qNow.options, qNow.answer, eliminatedIndices);
+          if (elimIdx >= 0) eliminatedIndices = [...eliminatedIndices, elimIdx];
+          flareHint = qNow.hint || `留意关键线索，排除 1 个错误选项后更稳！`;
+        }
+      } else {
+        sfxCorrect(kind === 'medkit' ? 3 : 1);
+        triggerArenaOverlay('heal');
+      }
+      persist();
+      showToast(`${res.label}（${res.effect}）`);
+      return;
+    }
+    if (action === 'start-chapter-exam') {
+      const chId = (t.dataset.chapter || 'ch1') as ChapterId;
+      const ch = getChapterDef(chId);
+      if (!ch) return;
+      sfxSpeedWhoosh();
+      pendingResumeSnapshot = null; overlayPage = null; lessonView = null;
+      eliminatedIndices = []; flareHint = '';
+      const mission = buildActiveMissionForExam(chId);
+      const s = engine.startRun({ mode: ch.subject, semester: ch.semester, mission });
+      persist(); render(); window.scrollTo(0, 0);
+      if (s.run && s.run.missionPerkNote) showToast(s.run.missionPerkNote);
+      const fx = ensureBattleFX();
+      if (fx) fx.trigger('charge', { bossHp: 100, callout: `${ch.code} 考核开始!` });
+      return;
+    }
+    if (action === 'start-chapter-boss') {
+      const chId = (t.dataset.chapter || 'ch1') as ChapterId;
+      const ch = getChapterDef(chId);
+      if (!ch) return;
+      sfxLaserCharge();
+      pendingResumeSnapshot = null; overlayPage = null; lessonView = null;
+      eliminatedIndices = []; flareHint = '';
+      const mission = buildActiveMissionForBoss(chId);
+      const s = engine.startRun({ mode: mission.subject, semester: ch.semester, mission });
+      persist(); render(); window.scrollTo(0, 0);
+      if (s.run && s.run.missionPerkNote) showToast(s.run.missionPerkNote);
+      const fx = ensureBattleFX();
+      if (fx) fx.trigger('clash', { bossHp: 100, callout: `${ch.bossName} 降临!` });
+      spawnDanmaku(`警报！${ch.bossName} 进入射程！`, 'ultimate');
+      return;
+    }
+    if (action === 'start-side-mission') {
+      const sideId = (t.dataset.side || 'side_food_water') as SideMissionId;
+      sfxSpeedWhoosh();
+      pendingResumeSnapshot = null; overlayPage = null; lessonView = null;
+      eliminatedIndices = []; flareHint = '';
+      const mission = buildActiveMissionForSide(sideId);
+      const s = engine.startRun({ mode: mission.subject, semester: 'all', mission });
+      persist(); render(); window.scrollTo(0, 0);
+      if (s.run && s.run.missionPerkNote) showToast(s.run.missionPerkNote);
+      return;
+    }
+    if (action === 'mission-revive') {
+      sfxCorrect(2);
+      const cNow = engine.getState().progress.campaign;
+      if (cNow) {
+        engine.setCampaign(reviveFromZero(cNow));
+        triggerArenaOverlay('heal');
+        persist();
+        showToast('战地应急复苏完成：HP 恢复至 40');
+      }
+      return;
+    }
+    if (action === 'mission-jump-medical') {
+      sfxSpeedWhoosh();
+      clearTimers(); cleanupSpeechRec(); destroyActiveTracer();
+      eliminatedIndices = []; flareHint = '';
+      const mission = buildActiveMissionForSide('side_medical');
+      engine.startRun({ mode: mission.subject, semester: 'all', mission });
+      persist(); render();
+      return;
+    }
+    if (action === 'campaign-retry-mission') {
+      const mType = t.dataset.mtype;
+      const mId = t.dataset.mid || '';
+      sfxSpeedWhoosh();
+      eliminatedIndices = []; flareHint = '';
+      if (mType === 'chapter_boss' && (mId === 'ch1' || mId === 'ch2' || mId === 'ch3')) {
+        const ch = getChapterDef(mId)!;
+        const mission = buildActiveMissionForBoss(mId);
+        engine.startRun({ mode: mission.subject, semester: ch.semester, mission });
+      } else if (mType === 'chapter_exam' && (mId === 'ch1' || mId === 'ch2' || mId === 'ch3')) {
+        const ch = getChapterDef(mId)!;
+        const mission = buildActiveMissionForExam(mId);
+        engine.startRun({ mode: ch.subject, semester: ch.semester, mission });
+      } else {
+        const mission = buildActiveMissionForSide((mId || 'side_food_water') as SideMissionId);
+        engine.startRun({ mode: mission.subject, semester: 'all', mission });
+      }
+      persist(); render();
       return;
     }
     if (action === 'close-drill-bg') {
@@ -1398,10 +1659,16 @@ render();
       sfxTap(); clearTimers(); cleanupSpeechRec();
       const s = engine.nextQuestion();
       if (s.phase === 'settled') {
-        sfxFanfare(); launchConfetti(60);
-        const fx = ensureBattleFX();
-        if (fx) fx.trigger('victory', { bossHp: 0 });
-        spawnDanmaku('全场MVP！快领空投盲盒！', 'ultimate');
+        const passed = !s.run?.summary?.missionResolution || s.run.summary.missionResolution.passed;
+        if (passed) {
+          sfxFanfare(); launchConfetti(60);
+          const fx = ensureBattleFX();
+          if (fx) fx.trigger('victory', { bossHp: 0 });
+          spawnDanmaku(s.run?.mission ? '任务完成！战利品已空投！' : '全场MVP！快领空投盲盒！', 'ultimate');
+        } else {
+          sfxWrong();
+          spawnDanmaku('未通过考核，调整状态再战！', 'shield');
+        }
       }
       persist(); render(); return;
     }
@@ -1518,7 +1785,9 @@ render(); return;
         pendingResumeSnapshot = null; packSession = null; inspectCardId = null; inspectOperatorRole = null; overlayPage = null; lessonView = null; drillModal = null; navStep = 'grade';
         clearTimers(); cleanupSpeechRec(); destroyActiveTracer();
         if (arcade.state.open) arcade.closeAll();
-        engine.resetProgress(); syncBgm(); parentModalOpen = false; persist(); render();
+        engine.resetProgress(); syncBgm(); parentModalOpen = false;
+        draftOperator = 'hero'; operatorPickerOpen = true; eliminatedIndices = []; flareHint = '';
+        persist(); render();
       }
     }
   });
@@ -1539,6 +1808,10 @@ render(); return;
     }
     if (skinModalOpen) {
       if (e.key === 'Escape') { skinModalOpen = false; render(); }
+      return;
+    }
+    if (operatorPickerOpen) {
+      if (e.key === 'Escape') { operatorPickerOpen = false; render(); }
       return;
     }
     if (posterDataUrl) {
@@ -1580,10 +1853,16 @@ render(); return;
       e.preventDefault(); clearTimers(); cleanupSpeechRec();
       const s = engine.nextQuestion();
       if (s.phase === 'settled') {
-        sfxFanfare(); launchConfetti(60);
-        const fx = ensureBattleFX();
-        if (fx) fx.trigger('victory', { bossHp: 0 });
-        spawnDanmaku('全场MVP！快领空投盲盒！', 'ultimate');
+        const passed = !s.run?.summary?.missionResolution || s.run.summary.missionResolution.passed;
+        if (passed) {
+          sfxFanfare(); launchConfetti(60);
+          const fx = ensureBattleFX();
+          if (fx) fx.trigger('victory', { bossHp: 0 });
+          spawnDanmaku(s.run?.mission ? '任务完成！战利品已空投！' : '全场MVP！快领空投盲盒！', 'ultimate');
+        } else {
+          sfxWrong();
+          spawnDanmaku('未通过考核，调整状态再战！', 'shield');
+        }
       }
       persist(); render(); return;
     }

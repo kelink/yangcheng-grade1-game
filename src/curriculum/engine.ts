@@ -1,8 +1,18 @@
 // @ts-nocheck
 /**
  * 《羊城超能特训营 · 知识大乱斗》v7 纯确定性游戏引擎
- * 100% 完整迁移自 v6.0.0 + 新增 arcadeStats 存档无损迁移（v7 ← v6 ← v5 ← v4 ← v3 ← v2 ← v1）
+ * 100% 完整迁移自 v6.0.0 + 新增 arcadeStats & campaign 存档无损迁移（v7 ← v6 ← v5 ← v4 ← v3 ← v2 ← v1）
  */
+import {
+  applyMissionStartPerk,
+  computeIncomingDamage,
+  computeShotDamage,
+  createDefaultCampaign,
+  getBossPhase,
+  normalizeCampaign,
+  resolveMissionOutcome,
+} from '../campaign/campaign.ts';
+
 function mulberry32(seed) {
   let a = (seed >>> 0) || 1;
   return function () {
@@ -84,6 +94,7 @@ function createDefaultProgress() {
     coins: 25,
     cards: {}, // { [cardId]: count }
     arcadeStats: {}, // { [gameId]: { runs, bestScore, bestCombo, bestTier, totalCoins } }
+    campaign: createDefaultCampaign(),
     soundOn: true,
     speechOn: true,
     audioSettings: createDefaultAudioSettings(),
@@ -128,6 +139,8 @@ function migrateProgress(raw, data) {
   p.battleTheme = 'delta';
   if (typeof p.coins !== 'number' || Number.isNaN(p.coins) || p.coins < 0) p.coins = startCoins;
   if (!p.cards || typeof p.cards !== 'object' || Array.isArray(p.cards)) p.cards = {};
+  if (!p.arcadeStats || typeof p.arcadeStats !== 'object' || Array.isArray(p.arcadeStats)) p.arcadeStats = {};
+  p.campaign = normalizeCampaign(raw.campaign);
 
   const aDef = createDefaultAudioSettings();
   if (raw.audioSettings && typeof raw.audioSettings === 'object') {
@@ -1161,8 +1174,11 @@ function createGameEngine(data, options) {
     });
   }
 
-  function buildDeck(mode, semester, unitId, length) {
-    const total = [8, 12, 16].includes(Number(length)) ? Number(length) : (progress.practiceLength || 12);
+  function buildDeck(mode, semester, unitId, length, allowCustomLength = false) {
+    const numLen = Number(length);
+    const total = allowCustomLength && numLen >= 1 && numLen <= 20
+      ? Math.round(numLen)
+      : ([8, 12, 16].includes(numLen) ? numLen : (progress.practiceLength || 12));
     const usedKeys = new Set();
 
     if (unitId) {
@@ -1184,9 +1200,19 @@ function createGameEngine(data, options) {
     return subjects.map((subj, idx) => {
       const subUnits = pool.filter((u) => u.subject === subj);
       const chosen = pick(subUnits, rng);
-      if (subj === 'cn') return makeCnForUnit(chosen.id, usedKeys, idx);
-      if (subj === 'math') return makeMathForUnit(chosen.id, usedKeys);
-      return makeEnForUnit(chosen.id, usedKeys, idx);
+      let q;
+      if (subj === 'cn') q = makeCnForUnit(chosen.id, usedKeys, idx);
+      else if (subj === 'math') q = makeMathForUnit(chosen.id, usedKeys);
+      else q = makeEnForUnit(chosen.id, usedKeys, idx);
+      // Avoid writing canvas trace inside quick campaign exams/side missions so flare elimination always applies cleanly
+      if (allowCustomLength && q && q.interactive) {
+        if (subj === 'cn') q = makeCnUnitChoice(chosen.id, usedKeys);
+        else if (subj === 'en') {
+          const enPack = data.EN_UNIT_DATA && data.EN_UNIT_DATA[chosen.id];
+          if (enPack) q = makeEnWordBalloon(chosen.id, enPack, unitById(data, chosen.id), usedKeys, rng() < 0.5 ? 'zh' : 'en');
+        }
+      }
+      return q;
     });
   }
 
@@ -1332,13 +1358,16 @@ function createGameEngine(data, options) {
     let unitId = null;
     let difficulty = progress.difficulty || 'normal';
     let length = progress.practiceLength || 12;
+    let mission = null;
 
     if (arg1 && typeof arg1 === 'object') {
       if (arg1.mode) mode = arg1.mode;
       if (arg1.semester) semester = arg1.semester;
       if (arg1.unitId) unitId = arg1.unitId;
       if (arg1.difficulty) difficulty = arg1.difficulty;
-      if ([8, 12, 16].includes(Number(arg1.length))) length = Number(arg1.length);
+      if (arg1.mission && typeof arg1.mission === 'object') mission = clone(arg1.mission);
+      if (mission && mission.questionCount) length = Number(mission.questionCount);
+      else if ([8, 12, 16].includes(Number(arg1.length))) length = Number(arg1.length);
     } else {
       if (arg1) mode = arg1;
       if (arg2) difficulty = arg2;
@@ -1355,11 +1384,19 @@ function createGameEngine(data, options) {
     if (!['1A', '1B', 'all'].includes(semester)) semester = '1A';
     if (!data.BALANCE.difficulties[difficulty]) difficulty = 'normal';
 
-    progress.difficulty = difficulty;
-    progress.semester = semester;
-    progress.practiceLength = length;
+    let missionPerkNote = '';
+    if (!mission) {
+      progress.difficulty = difficulty;
+      progress.semester = semester;
+      progress.practiceLength = length;
+    } else {
+      const perkRes = applyMissionStartPerk(progress.campaign);
+      progress.campaign = perkRes.campaign;
+      missionPerkNote = perkRes.note;
+      progress.campaign.activeMission = clone(mission);
+    }
 
-    const deck = buildDeck(mode, semester, unitId, length);
+    const deck = buildDeck(mode, semester, unitId, length, Boolean(mission));
     activeRun = {
       id: nextId('run'),
       mode,
@@ -1367,6 +1404,9 @@ function createGameEngine(data, options) {
       unitId,
       difficulty,
       targetLength: length,
+      mission,
+      missionPerkNote,
+      bossDefeated: false,
       deck,
       index: 0,
       answered: 0,
@@ -1429,6 +1469,24 @@ function createGameEngine(data, options) {
         ? data.COMBO_PRAISE_WORDS
         : data.PRAISE_WORDS;
 
+      // Campaign weapon & ammo combat math
+      const shot = computeShotDamage(progress.campaign, activeRun.streak);
+      if (shot.usedAmmo) {
+        progress.campaign.ammo = Math.max(0, progress.campaign.ammo - 1);
+      }
+      let bossPhaseTriggered = false;
+      if (activeRun.mission && activeRun.mission.type === 'chapter_boss') {
+        if (shot.usedAmmo) activeRun.mission.ammoUsed = (activeRun.mission.ammoUsed || 0) + 1;
+        const prevPhase = activeRun.mission.bossPhase || 1;
+        const nextBossHp = Math.max(0, (activeRun.mission.bossHp ?? activeRun.mission.bossMaxHp ?? 100) - shot.damage);
+        activeRun.mission.bossHp = nextBossHp;
+        const nextPhase = getBossPhase(nextBossHp, activeRun.mission.bossMaxHp || 100);
+        activeRun.mission.bossPhase = nextPhase;
+        bossPhaseTriggered = prevPhase === 1 && nextPhase === 2;
+        if (nextBossHp <= 0) activeRun.bossDefeated = true;
+        progress.campaign.activeMission = clone(activeRun.mission);
+      }
+
       activeRun.lastFeedback = {
         correct: true,
         chosen: String(value),
@@ -1441,11 +1499,15 @@ function createGameEngine(data, options) {
         hint: q.hint,
         isRetry,
         newBadges: newlyUnlocked,
+        shotDamage: shot.damage,
+        usedAmmo: shot.usedAmmo,
+        weaponName: shot.weaponName,
+        bossPhaseTriggered,
       };
     } else {
       activeRun.streak = 0;
       recordWeakSpot(q.topicLabel, 1);
-      if (!isRetry) {
+      if (!isRetry && !activeRun.mission) {
         const retryQ = Object.assign({}, clone(q), {
           id: nextId('retry'),
           isRetry: true,
@@ -1454,6 +1516,11 @@ function createGameEngine(data, options) {
         const insertAt = Math.min(activeRun.deck.length, activeRun.index + 1 + data.BALANCE.retryDelayQuestions);
         activeRun.deck.splice(insertAt, 0, retryQ);
       }
+      // Enemy / Boss counter-hit (shield absorbs first)
+      const isBoss = Boolean(activeRun.mission && activeRun.mission.type === 'chapter_boss');
+      const incoming = computeIncomingDamage(progress.campaign, isBoss);
+      progress.campaign = incoming.campaign;
+
       checkBadges(newlyUnlocked);
       const encPool = (data.ENCOURAGE_WORDS && data.ENCOURAGE_WORDS.length)
         ? data.ENCOURAGE_WORDS
@@ -1470,6 +1537,8 @@ function createGameEngine(data, options) {
         hint: q.hint,
         isRetry,
         newBadges: newlyUnlocked,
+        hpLost: incoming.hpLost,
+        shieldBlocked: incoming.shieldBlocked,
       };
     }
 
@@ -1487,30 +1556,60 @@ function createGameEngine(data, options) {
     activeRun.lastFeedback = null;
     activeRun.index += 1;
 
-    if (activeRun.index >= activeRun.deck.length) {
+    const shouldSettle = activeRun.index >= activeRun.deck.length || Boolean(activeRun.bossDefeated);
+    if (shouldSettle) {
       const newly = [];
       const accuracy = activeRun.answered > 0 ? Math.round((activeRun.correct / activeRun.answered) * 100) : 0;
-      unlockBadge('first_run', newly);
-      if (accuracy >= 85 && activeRun.correct >= 6) unlockBadge('all_round', newly);
+      const shouldAwardRunBadges = !activeRun.mission || (activeRun.mission.type === 'chapter_boss' ? Boolean(activeRun.bossDefeated) : activeRun.correct >= activeRun.mission.requiredCorrect);
+      if (shouldAwardRunBadges) {
+        unlockBadge('first_run', newly);
+        if (accuracy >= 85 && activeRun.correct >= 6) unlockBadge('all_round', newly);
+      }
       for (const b of newly) {
         if (!activeRun.newBadges.includes(b)) activeRun.newBadges.push(b);
       }
       const eco = data.BALANCE.economy || { starCoins: { 0: 10, 1: 20, 2: 35, 3: 60 }, comboCoinStep: 3, comboCoinReward: 10, comboCoinCap: 45, lengthBonus: { 8: 0, 12: 15, 16: 35 }, firstClearBonus: 40 };
       const runStars = accuracy >= 100 ? 3 : accuracy >= 80 ? 2 : accuracy >= 60 ? 1 : 0;
       let isFirstClear = false;
-      if (activeRun.unitId) {
-        const upd = updateUnitStat(activeRun.unitId, accuracy);
-        isFirstClear = upd.isFirstClear;
+      let coinsEarned = 0;
+      let coinBreakdown = { base: 0, combo: 0, lengthBonus: 0, firstClear: 0 };
+      let missionResolution = null;
+
+      if (activeRun.mission) {
+        // HARD RULE: Campaign missions award loot/coins/unlocks strictly via resolveMissionOutcome (fail = ZERO loot!).
+        missionResolution = resolveMissionOutcome(
+          progress.campaign,
+          activeRun.mission,
+          activeRun.correct,
+          activeRun.answered,
+          Boolean(activeRun.bossDefeated)
+        );
+        progress.campaign = missionResolution.campaign;
+        coinsEarned = missionResolution.coinsEarned;
+        progress.coins += coinsEarned;
+        coinBreakdown = { base: coinsEarned, combo: 0, lengthBonus: 0, firstClear: 0 };
+        if (missionResolution.lootGranted.clearBadge) {
+          unlockBadge(missionResolution.lootGranted.clearBadge, newly);
+          if (!activeRun.newBadges.includes(missionResolution.lootGranted.clearBadge)) {
+            activeRun.newBadges.push(missionResolution.lootGranted.clearBadge);
+          }
+        }
+      } else {
+        if (activeRun.unitId) {
+          const upd = updateUnitStat(activeRun.unitId, accuracy);
+          isFirstClear = upd.isFirstClear;
+        }
+        const baseCoins = eco.starCoins[runStars] != null ? eco.starCoins[runStars] : 10;
+        const cap = eco.comboCoinCap || 45;
+        const comboCoins = activeRun.maxStreak >= eco.comboCoinStep
+          ? Math.min(cap, Math.floor(activeRun.maxStreak / eco.comboCoinStep) * eco.comboCoinReward)
+          : 0;
+        const lengthBonus = (eco.lengthBonus && eco.lengthBonus[activeRun.targetLength]) || 0;
+        const firstClearCoins = isFirstClear ? eco.firstClearBonus : 0;
+        coinsEarned = baseCoins + comboCoins + lengthBonus + firstClearCoins;
+        progress.coins += coinsEarned;
+        coinBreakdown = { base: baseCoins, combo: comboCoins, lengthBonus, firstClear: firstClearCoins };
       }
-      const baseCoins = eco.starCoins[runStars] != null ? eco.starCoins[runStars] : 10;
-      const cap = eco.comboCoinCap || 45;
-      const comboCoins = activeRun.maxStreak >= eco.comboCoinStep
-        ? Math.min(cap, Math.floor(activeRun.maxStreak / eco.comboCoinStep) * eco.comboCoinReward)
-        : 0;
-      const lengthBonus = (eco.lengthBonus && eco.lengthBonus[activeRun.targetLength]) || 0;
-      const firstClearCoins = isFirstClear ? eco.firstClearBonus : 0;
-      const coinsEarned = baseCoins + comboCoins + lengthBonus + firstClearCoins;
-      progress.coins += coinsEarned;
 
       const meta = activeRun.unitId ? unitById(data, activeRun.unitId) : null;
       const summary = {
@@ -1518,7 +1617,7 @@ function createGameEngine(data, options) {
         mode: activeRun.mode,
         semester: activeRun.semester,
         unitId: activeRun.unitId,
-        unitLabel: meta ? `${meta.code} ${meta.title}` : null,
+        unitLabel: activeRun.mission ? activeRun.mission.title : (meta ? `${meta.code} ${meta.title}` : null),
         difficulty: activeRun.difficulty,
         targetLength: activeRun.targetLength,
         correct: activeRun.correct,
@@ -1527,10 +1626,11 @@ function createGameEngine(data, options) {
         unitStars: runStars,
         starsEarned: activeRun.starsEarned,
         coinsEarned,
-        coinBreakdown: { base: baseCoins, combo: comboCoins, lengthBonus, firstClear: firstClearCoins },
+        coinBreakdown,
         isFirstClear,
         maxStreak: activeRun.maxStreak,
         dimsumCount: activeRun.dimsum.length,
+        missionResolution: missionResolution ? clone(missionResolution) : null,
         finishedAt: nowFn(),
       };
       progress.history.unshift(summary);
@@ -1543,7 +1643,16 @@ function createGameEngine(data, options) {
 
   function pause() { if (phase === 'playing') phase = 'paused'; return getState(); }
   function resume() { if (phase === 'paused') phase = 'playing'; return getState(); }
-  function goHome() { phase = 'ready'; activeRun = null; return getState(); }
+  function goHome() {
+    phase = 'ready';
+    activeRun = null;
+    if (progress.campaign) progress.campaign.activeMission = null;
+    return getState();
+  }
+  function setCampaign(nextCampaign) {
+    progress.campaign = normalizeCampaign(nextCampaign);
+    return clone(progress.campaign);
+  }
   function setDifficulty(diff) { if (data.BALANCE.difficulties[diff]) progress.difficulty = diff; return getState(); }
   function setPracticeLength(len) {
     const n = Number(len);
@@ -1593,6 +1702,9 @@ function createGameEngine(data, options) {
             unitId: activeRun.unitId,
             difficulty: activeRun.difficulty,
             targetLength: activeRun.targetLength,
+            mission: clone(activeRun.mission || null),
+            missionPerkNote: activeRun.missionPerkNote || '',
+            bossDefeated: Boolean(activeRun.bossDefeated),
             index: activeRun.index,
             total: activeRun.deck.length,
             answered: activeRun.answered,
@@ -1655,6 +1767,7 @@ function createGameEngine(data, options) {
     setDifficulty,
     setPracticeLength,
     setBattleTheme,
+    setCampaign,
     getRankForAccuracy,
     setGrade,
     setSemester,

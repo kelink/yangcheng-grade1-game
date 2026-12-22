@@ -517,6 +517,10 @@ function createBattleFX(canvas, options) {
   return {
     resize,
     setTheme,
+    setNames(hName, bName) {
+      if (hName) heroName = hName;
+      if (bName) bossName = bName;
+    },
     trigger,
     setVitals(hHp, bHp) {
       heroHp = clamp(hHp, 0, 100);
