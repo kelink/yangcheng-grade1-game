@@ -254,12 +254,12 @@ export function bootApp() {
   battleDock.className = 'battle-dock hidden';
   battleDock.innerHTML = `
     <div class="arena-canvas-wrap" data-fx="idle" data-boss-defeated="0">
-      <img class="arena-bg-img" src="./characters/outpost-bg.webp" alt="" aria-hidden="true" loading="eager" decoding="async" />
+      <img class="arena-bg-img" src="./characters/outpost-bg.webp" alt="" aria-hidden="true" loading="eager" decoding="sync" />
       <div class="arena-scrim" aria-hidden="true"></div>
       <div class="arena-units-layer">
         <div class="arena-unit is-hero" id="arena-unit-hero">
           <div class="arena-unit-frame">
-            <img class="arena-unit-img" id="arena-hero-img" src="./characters/hero.webp" alt="苍鹰 KESTREL" loading="eager" decoding="async" />
+            <img class="arena-unit-img" id="arena-hero-img" src="./characters/hero.webp" alt="苍鹰 KESTREL" loading="eager" decoding="sync" />
             <span class="arena-unit-corner tl"></span><span class="arena-unit-corner tr"></span>
             <span class="arena-unit-corner bl"></span><span class="arena-unit-corner br"></span>
           </div>
@@ -267,7 +267,7 @@ export function bootApp() {
         </div>
         <div class="arena-unit is-boss" id="arena-unit-boss">
           <div class="arena-unit-frame">
-            <img class="arena-unit-img" id="arena-boss-img" src="./characters/target.webp" alt="铁隼 IRONHAWK" loading="eager" decoding="async" />
+            <img class="arena-unit-img" id="arena-boss-img" src="./characters/target.webp" alt="铁隼 IRONHAWK" loading="eager" decoding="sync" />
             <span class="arena-unit-corner tl"></span><span class="arena-unit-corner tr"></span>
             <span class="arena-unit-corner bl"></span><span class="arena-unit-corner br"></span>
           </div>

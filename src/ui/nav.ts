@@ -124,7 +124,7 @@ export function createNavViews(ctx) {
         <div class="home-squad-grid">
           ${SQUAD_LIST.map((m) => `
             <button type="button" class="squad-poster-card role-${m.role}" data-action="inspect-operator" data-role="${m.role}" style="--sq-accent:${m.accent};" aria-label="查看干员 ${esc(m.name)} ${esc(m.callsign)} 档案">
-              <img class="sq-poster-img" src="${esc(getCharacterCardUrl(m.role))}" alt="${esc(m.name)} ${esc(m.callsign)}" loading="eager" decoding="async" />
+              <img class="sq-poster-img" src="${esc(getCharacterCardUrl(m.role))}" alt="${esc(m.name)} ${esc(m.callsign)}" loading="eager" decoding="sync" />
               <span class="sq-poster-trim"></span>
               <span class="sq-poster-sheen" aria-hidden="true"></span>
               <span class="sq-poster-code">${esc(m.code)}</span>

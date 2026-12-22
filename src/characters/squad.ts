@@ -346,6 +346,6 @@ export function renderSquadPortraitHtml(
 
   return `<span class="${cls}" style="width:${size}px;height:${size}px;--sq-accent:${member.accent};" data-squad-role="${role}">
     ${svg}
-    <img class="squad-portrait-img" src="${escAttr(src)}" alt="${alt}" width="${size}" height="${size}" loading="eager" decoding="async" onerror="this.remove()" />
+    <img class="squad-portrait-img" src="${escAttr(src)}" alt="${alt}" width="${size}" height="${size}" loading="eager" decoding="sync" onerror="this.remove()" />
   </span>`;
 }

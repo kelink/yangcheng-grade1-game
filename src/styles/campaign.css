@@ -750,42 +750,51 @@
   gap: 8px;
 }
 
-/* ==================== 战斗物资操作栏 ==================== */
+/* ==================== 战斗物资操作栏（紧贴 #battle-dock 下方） ==================== */
 .combat-supply-dock {
   background: var(--surface-1);
   border: 1px solid rgba(148, 163, 184, 0.28);
+  border-left: 3px solid #10B981;
   border-radius: 6px;
-  padding: 8px 10px;
-  margin-top: 10px;
+  padding: 6px 8px 5px;
+  margin: 0 0 8px;
+  box-shadow: var(--gz-shadow);
+}
+.csd-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 .csd-status {
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-bottom: 6px;
+  gap: 4px;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
 }
 .csd-chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 7px;
+  gap: 3px;
+  padding: 2px 6px;
   border-radius: 3px;
   background: #0B1016;
   border: 1px solid rgba(148, 163, 184, 0.22);
-  font-size: 11px;
+  font-size: 10.5px;
   color: #CBD5E1;
+  white-space: nowrap;
 }
 .csd-chip b { color: #F8FAFC; }
 .csd-chip.is-hp b { color: #34D399; }
 .csd-chip.is-ammo b { color: #FDE68A; }
 
 .csd-hp-bar {
-  height: 5px;
+  height: 3px;
   background: #080B0F;
   border-radius: 2px;
   overflow: hidden;
-  margin-bottom: 7px;
+  margin-top: 5px;
 }
 .csd-hp-bar i {
   display: block;
@@ -797,22 +806,25 @@
 .csd-actions {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
+  gap: 5px;
+  flex: 1;
+  max-width: 390px;
 }
 .csd-btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  min-height: 40px;
-  padding: 4px 6px;
-  border-radius: 5px;
+  gap: 4px;
+  min-height: 32px;
+  padding: 3px 6px;
+  border-radius: 4px;
   border: 1px solid rgba(148, 163, 184, 0.28);
   background: var(--surface-2);
   color: #F1F5F9;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 800;
   cursor: pointer;
+  white-space: nowrap;
 }
 .csd-btn:hover { border-color: #10B981; }
 .csd-btn.is-flare {
@@ -822,11 +834,12 @@
 }
 .csd-btn.is-empty { opacity: 0.45; }
 .csd-btn img {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   border-radius: 3px;
   object-fit: cover;
   flex-shrink: 0;
+  border: 1px solid rgba(148, 163, 184, 0.22);
 }
 .csd-btn b { color: #FDE68A; }
 
@@ -840,8 +853,8 @@
 }
 
 .boss-phase-banner {
-  margin-top: 8px;
-  padding: 7px 10px;
+  margin: 0 0 8px;
+  padding: 6px 10px;
   border-radius: 4px;
   background: rgba(127, 29, 29, 0.45);
   border: 1px solid #F87171;
@@ -853,8 +866,8 @@
 }
 
 .flare-hint-banner {
-  margin-top: 8px;
-  padding: 7px 10px;
+  margin: 0 0 8px;
+  padding: 6px 10px;
   border-radius: 4px;
   background: rgba(120, 53, 15, 0.4);
   border: 1px solid #F59E0B;
@@ -865,15 +878,15 @@
   gap: 8px;
 }
 .flare-hint-banner img {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   border-radius: 4px;
   object-fit: cover;
   flex-shrink: 0;
 }
 
 .emergency-retreat-banner {
-  margin-top: 8px;
+  margin: 0 0 8px;
   padding: 9px 10px;
   border-radius: 5px;
   background: rgba(127, 29, 29, 0.55);
@@ -974,9 +987,33 @@
   .op-picker-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .csd-actions {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .csd-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
   }
+  .csd-status {
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .csd-actions {
+    max-width: none;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .csd-btn {
+    padding: 4px 2px;
+    font-size: 10.5px;
+    gap: 2px;
+    min-height: 36px;
+    flex-direction: column;
+    line-height: 1.05;
+  }
+  .csd-btn img {
+    width: 20px;
+    height: 20px;
+  }
+  .csd-btn .csd-lbl { font-size: 10px; }
   .loadout-items-strip {
     gap: 4px;
   }

@@ -92,7 +92,7 @@ export function renderCampaignHomeSection(campaign: CampaignState): string {
         </div>
         <div class="ccc-body">
           <div class="ccc-thumb">
-            <img src="${esc(ch.bossImg)}" alt="${esc(ch.bossName)}" loading="eager" decoding="async" />
+            <img src="${esc(ch.bossImg)}" alt="${esc(ch.bossName)}" loading="eager" decoding="sync" />
           </div>
           <div class="ccc-info">
             <h3 class="ccc-title">${esc(ch.title)}</h3>
@@ -111,7 +111,7 @@ export function renderCampaignHomeSection(campaign: CampaignState): string {
   const sideHtml = SIDE_MISSIONS.map((sm) => {
     const thumb = sm.iconImg === 'ammo'
       ? `<span class="smc-ammo-wrap">${renderAmmoIconSvg(40)}</span>`
-      : `<img src="${esc(sm.iconImg)}" alt="${esc(sm.title)}" loading="eager" decoding="async" />`;
+      : `<img src="${esc(sm.iconImg)}" alt="${esc(sm.title)}" loading="eager" decoding="sync" />`;
     return `
       <article class="side-mission-card">
         <div class="smc-top">
@@ -288,8 +288,42 @@ export function renderCombatSupplyBar(campaign: CampaignState, mission: ActiveMi
   const isP2 = isBoss && mission?.bossPhase === 2 && (mission.bossHp ?? 0) > 0;
 
   return `
+    <div class="combat-supply-dock" role="region" aria-label="实时战术补给栏">
+      <div class="csd-row">
+        <div class="csd-status tabular">
+          <span class="csd-chip is-hp">HP <b>${campaign.hp}</b></span>
+          <span class="csd-chip">盾 <b>${campaign.shield}</b></span>
+          <span class="csd-chip">饱 <b>${campaign.hunger}</b></span>
+          <span class="csd-chip">水 <b>${campaign.water}</b></span>
+          <span class="csd-chip is-ammo">${renderAmmoIconSvg(14)}<b>${ammoLabel}</b></span>
+        </div>
+        <div class="csd-actions">
+          <button type="button" class="csd-btn ${campaign.rations <= 0 ? 'is-empty' : ''}" data-action="use-supply" data-supply="ration" title="吃干粮（饱食+35）">
+            <img src="${ITEM_ASSETS.ration}" alt="干粮" loading="eager" decoding="sync" />
+            <span class="csd-lbl">干粮</span>
+            <b class="tabular">×${campaign.rations}</b>
+          </button>
+          <button type="button" class="csd-btn ${campaign.waters <= 0 ? 'is-empty' : ''}" data-action="use-supply" data-supply="water" title="喝水（水分+35）">
+            <img src="${ITEM_ASSETS.water}" alt="水壶" loading="eager" decoding="sync" />
+            <span class="csd-lbl">喝水</span>
+            <b class="tabular">×${campaign.waters}</b>
+          </button>
+          <button type="button" class="csd-btn ${campaign.medkits <= 0 ? 'is-empty' : ''}" data-action="use-supply" data-supply="medkit" title="医药箱（HP+40, 盾+1）">
+            <img src="${ITEM_ASSETS.medkit}" alt="医药箱" loading="eager" decoding="sync" />
+            <span class="csd-lbl">医药</span>
+            <b class="tabular">×${campaign.medkits}</b>
+          </button>
+          <button type="button" class="csd-btn is-flare ${campaign.flares <= 0 ? 'is-empty' : ''}" data-action="use-supply" data-supply="flare" title="呼唤救援（HP+45, 排除1错项）" ${campaign.flares <= 0 ? '' : `data-can-elim="${canEliminate ? '1' : '0'}"`}>
+            <img src="${ITEM_ASSETS.flare}" alt="信号弹" loading="eager" decoding="sync" />
+            <span class="csd-lbl">救援</span>
+            <b class="tabular">×${campaign.flares}</b>
+          </button>
+        </div>
+      </div>
+      <div class="csd-hp-bar" aria-hidden="true"><i style="width:${hpPct}%"></i></div>
+    </div>
     ${isP2 ? `<div class="boss-phase-banner" role="alert">${icon('shield', 14)} <strong>阶段 II 警报：</strong>${esc(mission.bossName)} 启动应急护盾，继续精准打击！</div>` : ''}
-    ${flareHint ? `<div class="flare-hint-banner" role="status"><img src="${ITEM_ASSETS.flare}" alt="救援" /><span><strong>云雀空投提示：</strong>${esc(flareHint)}</span></div>` : ''}
+    ${flareHint ? `<div class="flare-hint-banner" role="status"><img src="${ITEM_ASSETS.flare}" alt="救援" loading="eager" decoding="sync" /><span><strong>云雀空投提示：</strong>${esc(flareHint)}</span></div>` : ''}
     ${campaign.hp <= 0 ? `
       <div class="emergency-retreat-banner" role="alert">
         <div>
@@ -301,38 +335,6 @@ export function renderCombatSupplyBar(campaign: CampaignState, mission: ActiveMi
           <button type="button" class="btn-secondary btn-sm" data-action="mission-jump-medical">去战地医疗站</button>
         </div>
       </div>` : ''}
-    <div class="combat-supply-dock" role="region" aria-label="实时战术补给栏">
-      <div class="csd-status tabular">
-        <span class="csd-chip is-hp">HP <b>${campaign.hp}</b></span>
-        <span class="csd-chip">盾 <b>${campaign.shield}</b></span>
-        <span class="csd-chip">饱 <b>${campaign.hunger}</b></span>
-        <span class="csd-chip">水 <b>${campaign.water}</b></span>
-        <span class="csd-chip is-ammo">${renderAmmoIconSvg(16)}<b>${ammoLabel}</b></span>
-      </div>
-      <div class="csd-hp-bar" aria-hidden="true"><i style="width:${hpPct}%"></i></div>
-      <div class="csd-actions">
-        <button type="button" class="csd-btn ${campaign.rations <= 0 ? 'is-empty' : ''}" data-action="use-supply" data-supply="ration">
-          <img src="${ITEM_ASSETS.ration}" alt="干粮" />
-          <span>吃干粮</span>
-          <b class="tabular">×${campaign.rations}</b>
-        </button>
-        <button type="button" class="csd-btn ${campaign.waters <= 0 ? 'is-empty' : ''}" data-action="use-supply" data-supply="water">
-          <img src="${ITEM_ASSETS.water}" alt="水壶" />
-          <span>喝水</span>
-          <b class="tabular">×${campaign.waters}</b>
-        </button>
-        <button type="button" class="csd-btn ${campaign.medkits <= 0 ? 'is-empty' : ''}" data-action="use-supply" data-supply="medkit">
-          <img src="${ITEM_ASSETS.medkit}" alt="医药箱" />
-          <span>医药箱</span>
-          <b class="tabular">×${campaign.medkits}</b>
-        </button>
-        <button type="button" class="csd-btn is-flare ${campaign.flares <= 0 ? 'is-empty' : ''}" data-action="use-supply" data-supply="flare" ${campaign.flares <= 0 ? '' : `data-can-elim="${canEliminate ? '1' : '0'}"`}>
-          <img src="${ITEM_ASSETS.flare}" alt="信号弹" />
-          <span>呼唤救援</span>
-          <b class="tabular">×${campaign.flares}</b>
-        </button>
-      </div>
-    </div>
   `;
 }
 

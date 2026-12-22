@@ -201,6 +201,7 @@ export function createQuizViews(ctx) {
       : `<span style="font-weight:600;opacity:0.75;">答对触发战术命中反馈与补给记录</span>`;
 
     return `
+      ${supplyBarHtml}
       <section class="game-card subj-${q.subject}">
         ${r.unitId ? renderLessonStepper('practice') : ''}
         <div class="progress-wrap">
@@ -221,7 +222,6 @@ export function createQuizViews(ctx) {
         ${mathHintPanel}
         ${actionArea}
         ${feedbackHtml}
-        ${supplyBarHtml}
       </section>
       <div class="dimsum-tray"><span>补给托盘：</span>${trayHtml}</div>
     `;
