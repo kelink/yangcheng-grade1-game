@@ -8,6 +8,7 @@ import type {
 } from '../games/types.ts';
 import { getCharacterPortraitUrl } from '../characters/squad.ts';
 import { getSkin } from '../storage/skins.ts';
+import { getActorFrames, pickPoseIndex, POSE_COUNT } from '../games3d/turntableActors.ts';
 
 const FONT_STACK =
   '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif';
@@ -105,6 +106,9 @@ interface TargetPod {
   kind: BurstPodKind | 'quiz';
   rotorGlowL?: Phaser.GameObjects.Ellipse;
   rotorGlowR?: Phaser.GameObjects.Ellipse;
+  actorSprite?: Phaser.GameObjects.Image;
+  actorKeys?: string[];
+  actorPose?: number;
 }
 
 interface DustMote {
@@ -158,6 +162,11 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
     private customSkinKey = 'blaster_custom_target';
     private targetTexReady = false;
     private bossTexReady = false;
+    private actorKeys: Record<'drone' | 'boss' | 'airdrop', string[] | null> = {
+      drone: null,
+      boss: null,
+      airdrop: null,
+    };
 
     private burstElapsed = 0;
     private burstLastHudAt = -1;
@@ -237,13 +246,43 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
       this.input.keyboard?.on('keydown-RIGHT', () => this.aimLane(Math.min(2, this.activeLane + 1) as 0 | 1 | 2));
       this.input.keyboard?.on('keydown-SPACE', () => this.fireAtLane(this.activeLane));
 
-      if (isBurst) {
-        this.emitHud('防空拦截开始！点射铁隼与赤穹精英母舰', 'hype');
-        this.spawnBurstWave();
-      } else {
-        this.emitHud('点击正确靶标下方的答案板，双管炮台开火拦截', 'neutral');
-        this.spawnWave();
+      const firstSpawn = () => {
+        if (destroyed || this.finishing) return;
+        if (isBurst) {
+          this.emitHud('防空拦截开始！点射铁隼与赤穹精英母舰', 'hype');
+          this.spawnBurstWave();
+        } else {
+          this.emitHud('点击正确靶标下方的答案板，双管炮台开火拦截', 'neutral');
+          this.spawnWave();
+        }
+      };
+      const customTarget = getSkin('target');
+      if (customTarget && customTarget.startsWith('data:image/')) {
+        firstSpawn();
+        return;
       }
+      // Hold the first wave until the baked 3D actors are ready so targets never flash as flat cards
+      const waitTimeout = new Promise<null>((r) => this.time.delayedCall(1500, () => r(null)));
+      Promise.race([
+        Promise.all([getActorFrames('drone'), getActorFrames('boss'), getActorFrames('airdrop')]),
+        waitTimeout,
+      ]).then((vals) => {
+        if (Array.isArray(vals)) {
+          this.registerActorFrames('drone', vals[0]);
+          this.registerActorFrames('boss', vals[1]);
+          this.registerActorFrames('airdrop', vals[2]);
+        }
+        firstSpawn();
+      });
+    }
+
+    private registerActorFrames(kind: 'drone' | 'boss' | 'airdrop', frames: HTMLCanvasElement[] | null) {
+      if (!frames || destroyed) return;
+      this.actorKeys[kind] = frames.map((c, i) => {
+        const k = `blaster3d_${kind}_${i}`;
+        if (!this.textures.exists(k)) this.textures.addCanvas(k, c);
+        return k;
+      });
     }
 
     private initDustMotes() {
@@ -353,10 +392,22 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
       group: Phaser.GameObjects.Container;
       rotorL?: Phaser.GameObjects.Ellipse;
       rotorR?: Phaser.GameObjects.Ellipse;
+      actorSprite?: Phaser.GameObjects.Image;
+      actorKeys?: string[];
     } {
       const g = this.add.container(0, 0);
       const shadow = this.add.ellipse(0, size * 0.62, size * 0.9, 14, 0x000000, 0.44);
       g.add(shadow);
+
+      const frameKind = kind === 'quiz' ? 'drone' : kind;
+      const actorKeys = this.actorKeys[frameKind];
+      if (actorKeys) {
+        const actorSprite = this.add
+          .image(0, 0, actorKeys[Math.floor(POSE_COUNT / 2)])
+          .setDisplaySize(size, size);
+        g.add(actorSprite);
+        return { group: g, actorSprite, actorKeys };
+      }
 
       if (kind === 'airdrop') {
         const lootDef = AIRDROP_ITEMS[Math.floor(Math.random() * AIRDROP_ITEMS.length)];
@@ -412,15 +463,16 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
 
     private spawnBurstPod(lane: 0 | 1 | 2) {
       const bx = this.laneX(lane);
-      const by = 92 + Math.random() * 88;
+      const by = 132 + Math.random() * 80;
       const roll = Math.random();
       const kind: BurstPodKind = roll < 0.22 ? 'boss' : roll < 0.42 ? 'airdrop' : 'drone';
+      const has3D = Boolean(this.actorKeys[kind]);
       const droneSize = kind === 'boss'
-        ? Math.min(88, Math.max(74, Math.round(this.scale.width * 0.19)))
-        : Math.min(76, Math.max(66, Math.round(this.scale.width * 0.165)));
+        ? Math.min(136, Math.max(104, Math.round(this.scale.width * (has3D ? 0.3 : 0.19))))
+        : Math.min(104, Math.max(84, Math.round(this.scale.width * (has3D ? 0.22 : 0.165))));
 
       const c = this.add.container(bx, by).setDepth(14);
-      const { group, rotorL, rotorR } = this.buildDroneActor(kind, droneSize, lane);
+      const { group, rotorL, rotorR, actorSprite, actorKeys } = this.buildDroneActor(kind, droneSize, lane);
       c.add(group);
 
       const tagText = kind === 'boss' ? '赤穹精英 +3' : kind === 'airdrop' ? '补给空投 +2' : '铁隼 +1';
@@ -436,7 +488,7 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
       }).setOrigin(0.5);
       c.add(badge);
 
-      c.setSize(droneSize + 24, droneSize + 36);
+      c.setSize(droneSize + 30, droneSize + 44);
       c.setInteractive({ useHandCursor: true });
       c.on('pointerdown', () => this.fireAtLane(lane));
       c.setScale(0.32);
@@ -452,6 +504,8 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
         kind,
         rotorGlowL: rotorL,
         rotorGlowR: rotorR,
+        actorSprite,
+        actorKeys,
       };
       const idx = this.pods.findIndex((p) => p.lane === lane);
       if (idx >= 0) {
@@ -480,18 +534,21 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
       this.pods = [];
       this.waveLock = false;
 
-      const droneSize = Math.min(72, Math.max(58, Math.round(this.scale.width * 0.145)));
+      const has3D = Boolean(this.actorKeys.drone);
+      const droneSize = has3D
+        ? Math.min(112, Math.max(88, Math.round(this.scale.width * 0.24)))
+        : Math.min(72, Math.max(58, Math.round(this.scale.width * 0.145)));
       const plateW = Math.min(130, Math.floor(this.scale.width * 0.28));
       const plateH = 56;
 
       for (let i = 0; i < 3; i++) {
         const lane = i as 0 | 1 | 2;
         const bx = this.laneX(i);
-        const by = 104 + (i === 1 ? -12 : 12);
+        const by = (has3D ? 152 : 104) + (i === 1 ? -16 : 16);
 
         const c = this.add.container(bx, by).setDepth(14);
-        const { group, rotorL, rotorR } = this.buildDroneActor('quiz', droneSize, i);
-        group.y = -24;
+        const { group, rotorL, rotorR, actorSprite, actorKeys } = this.buildDroneActor('quiz', droneSize, i);
+        group.y = has3D ? -30 : -24;
 
         const plate = this.add.container(0, droneSize * 0.5 + 14);
         const col = POD_COLORS[i];
@@ -545,6 +602,8 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
           kind: 'quiz',
           rotorGlowL: rotorL,
           rotorGlowR: rotorR,
+          actorSprite,
+          actorKeys,
         });
       }
 
@@ -959,6 +1018,14 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
           const pulse = 0.72 + Math.sin(this.elapsed * 34 + pod.phase) * 0.28;
           pod.rotorGlowL.setScale(pulse, 1);
           pod.rotorGlowR.setScale(pulse, 1);
+        }
+        // Bank the 3D drone body with its sway
+        if (pod.actorSprite && pod.actorKeys) {
+          const idx = pickPoseIndex(Math.cos(this.elapsed * 2.1 + pod.phase) * 0.45);
+          if (idx !== pod.actorPose) {
+            pod.actorPose = idx;
+            pod.actorSprite.setTexture(pod.actorKeys[idx]);
+          }
         }
       }
     }

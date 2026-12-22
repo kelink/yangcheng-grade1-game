@@ -1151,3 +1151,21 @@ test('campaign exam gating: fail gives zero loot & no unlock; pass unlocks Boss,
     assert.equal(eng.getState().progress.campaign.weaponLv, expectedLv);
   }
 });
+
+test('turntable 3D actor pose index maps lean to a valid baked frame', async () => {
+  const { pickPoseIndex, POSE_COUNT } = await import('../src/games3d/turntableActors.ts');
+  assert.ok(POSE_COUNT >= 3);
+  // Hard left lean -> first frame, hard right lean -> last frame
+  assert.equal(pickPoseIndex(-0.5), 0);
+  assert.equal(pickPoseIndex(0.5), POSE_COUNT - 1);
+  // Straight ahead -> middle frame
+  assert.equal(pickPoseIndex(0), Math.round(((0 + 1) / 2) * (POSE_COUNT - 1)));
+  // Out-of-range clamps into the strip
+  assert.equal(pickPoseIndex(-9), 0);
+  assert.equal(pickPoseIndex(9), POSE_COUNT - 1);
+  // Every game-relevant tilt stays in bounds
+  for (let t = -0.6; t <= 0.6; t += 0.05) {
+    const i = pickPoseIndex(t);
+    assert.ok(Number.isInteger(i) && i >= 0 && i < POSE_COUNT, `bad index ${i} for tilt ${t}`);
+  }
+});

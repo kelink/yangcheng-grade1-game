@@ -280,9 +280,11 @@ function makeHorizonGlowTexture(): THREE.CanvasTexture {
   c.height = 256;
   const ctx = c.getContext('2d')!;
   const grad = ctx.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0, '#0D1622');
-  grad.addColorStop(0.55, '#192638');
-  grad.addColorStop(0.84, '#6B4828');
+  // Brighter dusk band: the visible sky must not read as a black letterbox on tall canvases
+  grad.addColorStop(0, '#1C2A42');
+  grad.addColorStop(0.55, '#2C3E57');
+  grad.addColorStop(0.8, '#8A5A30');
+  grad.addColorStop(0.92, '#5C4028');
   grad.addColorStop(1, '#222831');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 512, 256);
@@ -394,10 +396,10 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
 
   // Atmospheric dusk sky gradient backdrop spanning full frustum seamlessly
   const horizonTex = makeHorizonGlowTexture();
-  const skyBackdropGeo = new THREE.PlaneGeometry(460, 120);
+  const skyBackdropGeo = new THREE.PlaneGeometry(460, 200);
   const skyBackdropMat = new THREE.MeshBasicMaterial({ map: horizonTex, fog: false, depthWrite: false });
   const skyBackdrop = new THREE.Mesh(skyBackdropGeo, skyBackdropMat);
-  skyBackdrop.position.set(0, 34, -128);
+  skyBackdrop.position.set(0, 54, -128);
   scene.add(skyBackdrop);
 
   // Starfield dome

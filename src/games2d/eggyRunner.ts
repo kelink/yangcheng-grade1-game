@@ -8,6 +8,7 @@ import type {
 } from '../games/types.ts';
 import { getCharacterPortraitUrl } from '../characters/squad.ts';
 import { getSkin } from '../storage/skins.ts';
+import { getActorFrames, pickPoseIndex } from '../games3d/turntableActors.ts';
 
 const FONT_STACK =
   '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif';
@@ -163,6 +164,9 @@ export function mountEggyRunner(options: ArcadeLaunchOptions): ArcadeController 
     private auraRing!: Phaser.GameObjects.Ellipse;
     private shieldRing!: Phaser.GameObjects.Arc;
     private portraitMounted = false;
+    private riderFrames: string[] | null = null;
+    private riderSprite: Phaser.GameObjects.Image | null = null;
+    private riderPose = 4;
 
     private props: RoadsideProp[] = [];
     private gateContainer: Phaser.GameObjects.Container | null = null;
@@ -265,7 +269,7 @@ export function mountEggyRunner(options: ArcadeLaunchOptions): ArcadeController 
 
       this.initRoadsideProps();
       this.createPlayer();
-      this.mountRunnerPortrait();
+      this.attachRunner();
 
       this.playerX = this.laneXAt(this.lane, 0.85);
       this.playerY = this.roadYAt(0.85);
@@ -308,6 +312,42 @@ export function mountEggyRunner(options: ArcadeLaunchOptions): ArcadeController 
         this.emitHud('前哨公路已开启 · 切道撞破正确数据门', 'neutral');
         this.spawnWave();
       }
+    }
+
+    // Prefer a real shaded 3D rider (baked lean frames) over the flat portrait card.
+    private attachRunner() {
+      const customUrl = getSkin('runner');
+      if (customUrl && customUrl.startsWith('data:image/')) {
+        this.mountRunnerPortrait();
+        return;
+      }
+      getActorFrames('runner').then((frames) => {
+        if (destroyed || !this.playerBody || !this.playerBody.active) return;
+        if (!frames) {
+          this.mountRunnerPortrait();
+          return;
+        }
+        const keys = frames.map((c, i) => {
+          const k = `runner3d_${i}`;
+          if (!this.textures.exists(k)) this.textures.addCanvas(k, c);
+          return k;
+        });
+        this.riderFrames = keys;
+        this.playerBody.removeAll(true);
+        const size = Math.min(140, Math.max(104, Math.round(this.scale.width * 0.3)));
+        this.riderSprite = this.add.image(0, -4, keys[4]).setDisplaySize(size, size);
+        const tag = this.add
+          .text(0, size * 0.5 + 4, '疾风 SWIFT', {
+            fontFamily: FONT_STACK,
+            fontSize: '11px',
+            fontStyle: 'bold',
+            color: '#6EE7B7',
+            backgroundColor: '#071410',
+            padding: { x: 6, y: 1 },
+          })
+          .setOrigin(0.5);
+        this.playerBody.add([this.riderSprite, tag]);
+      });
     }
 
     private mountRunnerPortrait() {
@@ -1060,12 +1100,13 @@ export function mountEggyRunner(options: ArcadeLaunchOptions): ArcadeController 
       for (let i = 0; i < studs; i++) {
         const p = (i / studs + (this.roadProgress % 1) / studs) % 1;
         const y = this.roadYAt(p);
-        const half = Phaser.Math.Linear(hlTop, hlBot, Math.pow(p, 1.15));
+        // Sit studs exactly on the straight edge lines (not the eased lane curve)
+        const t = (y - hy) / (h - hy);
         const r = 1.5 + p * 3.8;
         g.fillStyle(0xfde68a, 0.65 + p * 0.35);
-        g.fillCircle(w * 0.5 - half, y, r);
+        g.fillCircle(Phaser.Math.Linear(tl, bl, t), y, r);
         g.fillStyle(0x6ee7b7, 0.65 + p * 0.35);
-        g.fillCircle(w * 0.5 + half, y, r);
+        g.fillCircle(Phaser.Math.Linear(tr, br, t), y, r);
       }
 
       // Overdrive speed lines along both edges when combo >= 3 or boost active
@@ -1146,6 +1187,15 @@ export function mountEggyRunner(options: ArcadeLaunchOptions): ArcadeController 
       const flameScale = 0.9 + Math.sin(this.roadProgress * 22) * 0.28 + (this.boostTimer > 0 ? 0.95 : 0);
       this.flameLeft.setScale(1, flameScale);
       this.flameRight.setScale(1, flameScale);
+
+      if (this.riderFrames && this.riderSprite) {
+        const idx = pickPoseIndex(this.tilt * 1.8);
+        if (idx !== this.riderPose) {
+          this.riderPose = idx;
+          this.riderSprite.setTexture(this.riderFrames[idx]);
+        }
+        this.riderSprite.y = -4 + Math.sin(this.roadProgress * 3.1) * 2.5;
+      }
 
       const auraAlpha = this.combo >= 3 || this.boostTimer > 0 ? 0.85 : 0.2;
       this.auraRing.setStrokeStyle(3, this.boostTimer > 0 ? 0xfbbf24 : 0x6ee7b7, auraAlpha);

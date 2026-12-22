@@ -950,3 +950,12 @@
     padding: 5px 8px;
   }
 }
+
+/* Short phones (e.g. 360×640): the stage canvas must dominate — collapse the
+   live NPC bar and grow the frame so the playfield is never a small strip. */
+@media (max-width: 639px) and (max-height: 700px) {
+  .arcade-stage-shell .arcade-canvas-frame { min-height: 60dvh; }
+  .arcade-stage-shell #arcade-npc-live { display: none; }
+  .arcade-stage-shell .arcade-question-banner { padding: 4px 10px; }
+  .arcade-q-text { font-size: 13px; line-height: 1.25; }
+}
