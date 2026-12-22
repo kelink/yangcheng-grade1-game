@@ -4,6 +4,7 @@ import type {
   ArcadeController,
   ArcadeGameId,
   ArcadeHudSnapshot,
+  ArcadeQuestion,
   ArcadeResult,
 } from '../games/types.ts';
 import { mapQuestionToHintKey, pickLine, renderBriefingCardHtml, renderNpcBarHtml } from '../npc/npc.ts';
@@ -14,7 +15,7 @@ import type { BattleTheme, NpcExpression, SaveDataV7, Subject } from '../types/i
 import { esc } from './dom.ts';
 import { icon, type IconName } from './icons.ts';
 
-export type ArcadePhase = 'hub' | 'briefing' | 'loading' | 'playing' | 'result';
+export type ArcadePhase = 'hub' | 'briefing' | 'intro' | 'countdown' | 'loading' | 'playing' | 'result';
 
 export interface ArcadeViewState {
   open: boolean;
@@ -31,6 +32,8 @@ export interface ArcadeViewState {
   errorMsg: string;
   shuffleIdx: number;
   introPending: boolean;
+  introStage: 'guide' | 'question';
+  countdown: number;
 }
 
 export interface ArcadeManagerDeps {
@@ -65,6 +68,8 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
   let mountedForSession = false;
   let pendingStart = false;
   let startGeneration = 0;
+  let countdownTimer: ReturnType<typeof setTimeout> | null = null;
+  let pendingDeck: { questions: ArcadeQuestion[]; unitLabel: string } | null = null;
 
   const state: ArcadeViewState = {
     open: false,
@@ -81,12 +86,49 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
     errorMsg: '',
     shuffleIdx: 0,
     introPending: false,
+    introStage: 'guide',
+    countdown: 0,
   };
 
-  function invalidateIntro() {
+  function invalidateIntro(clearDeck = false) {
     startGeneration += 1;
-    if (state.introPending) deps.audio.cancelSpeech();
+    if (countdownTimer !== null) {
+      clearTimeout(countdownTimer);
+      countdownTimer = null;
+    }
+    if (state.introPending || state.phase === 'intro') deps.audio.cancelSpeech();
     state.introPending = false;
+    state.countdown = 0;
+    pendingStart = false;
+    if (clearDeck) pendingDeck = null;
+  }
+
+  function beginCountdown(generation: number) {
+    if (generation !== startGeneration || !state.open) return;
+    state.introPending = false;
+    state.phase = 'countdown';
+    state.countdown = 3;
+    deps.audio.sfxTap();
+    deps.onRender();
+
+    const step = () => {
+      countdownTimer = setTimeout(() => {
+        countdownTimer = null;
+        if (generation !== startGeneration || !state.open || state.phase !== 'countdown') return;
+        state.countdown -= 1;
+        if (state.countdown > 0) {
+          deps.audio.sfxTap();
+          deps.onRender();
+          step();
+          return;
+        }
+        state.phase = 'loading';
+        pendingStart = true;
+        deps.audio.sfxLaserCharge();
+        deps.onRender();
+      }, 1000);
+    };
+    step();
   }
 
   function destroyController() {
@@ -102,7 +144,7 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
   }
 
   function openHub(opts?: { subject?: Subject | 'mix'; unitId?: string | null; unitLabel?: string }) {
-    invalidateIntro();
+    invalidateIntro(true);
     destroyController();
     state.open = true;
     state.phase = 'hub';
@@ -121,7 +163,7 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
     gameId: ArcadeGameId,
     opts?: { subject?: Subject | 'mix'; unitId?: string | null; unitLabel?: string }
   ) {
-    invalidateIntro();
+    invalidateIntro(true);
     destroyController();
     state.open = true;
     state.gameId = gameId;
@@ -152,39 +194,54 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
   }
 
   async function startPlay() {
-    invalidateIntro();
+    invalidateIntro(true);
     const generation = startGeneration;
     destroyController();
     deps.audio.unlock();
     deps.audio.cancelSpeech();
+    const meta = getArcadeGameMeta(state.gameId);
+    const p = deps.getProgress();
+    pendingDeck = buildArcadeDeck({
+      subject: state.subject,
+      semester: p.semester,
+      unitId: state.unitId,
+      count: meta.roundLength,
+      seed: (Date.now() & 0xffffff) || 42,
+    });
+    state.unitLabel = pendingDeck.unitLabel;
+    const firstQuestion = pendingDeck.questions[0] || null;
     const intro = state.gameId === 'plant_blaster'
       ? '欢迎来到雷达拦截阵。先听题，再点写着答案的那张卡片。答对加分，答错不扣分，护盾会帮你挡一下。'
       : state.gameId === 'eggy_runner'
         ? '欢迎来到战术突防。先听题，再切到写着答案的车道。答对加分，答错不扣分，护盾会帮你挡一下。'
         : '欢迎来到星门冲刺。先听题，再切到写着答案的星门。答对加分，答错不扣分，护盾会帮你挡一下。';
-    state.phase = 'loading';
+    state.phase = 'intro';
     state.errorMsg = '';
     state.hud = null;
     state.result = null;
     state.introPending = true;
+    state.introStage = 'guide';
+    state.countdown = 0;
     const initHint = pickLine('hint', state.subject === 'cn' ? 'cn_general' : state.subject === 'en' ? 'en_general' : 'math_general', state.shuffleIdx);
     state.npcExpr = initHint.expr;
     state.npcBadge = '突击任务';
     state.npcLine = initHint.text;
     deps.onRender();
-    deps.audio.sfxLaserCharge();
     await deps.audio.speakAndWait(intro, 'zh-CN');
-    if (generation !== startGeneration || !state.open || !state.introPending) return;
-    state.introPending = false;
-    pendingStart = true;
-    deps.onRender();
+    if (generation !== startGeneration || !state.open || state.phase !== 'intro') return;
+    if (firstQuestion) {
+      state.introStage = 'question';
+      deps.onRender();
+      await deps.audio.speakAndWait(arcadeQuestionSpeech(firstQuestion, false), 'zh-CN');
+      if (generation !== startGeneration || !state.open || state.phase !== 'intro') return;
+    }
+    beginCountdown(generation);
   }
 
   function skipIntro() {
-    if (!state.introPending) return;
-    invalidateIntro();
-    pendingStart = true;
-    deps.onRender();
+    if (state.phase !== 'intro') return;
+    invalidateIntro(false);
+    beginCountdown(startGeneration);
   }
 
   function patchLiveHudDom() {
@@ -238,7 +295,7 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
   }
 
   async function mountStageIfNeeded(_rootEl: HTMLElement) {
-    if (!state.open || state.introPending || (state.phase !== 'loading' && state.phase !== 'playing')) return;
+    if (!state.open || (state.phase !== 'loading' && state.phase !== 'playing')) return;
     if (mountedForSession || !pendingStart) return;
 
     const stage = document.getElementById('arcade-canvas-frame');
@@ -249,13 +306,15 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
 
     const meta = getArcadeGameMeta(state.gameId);
     const p = deps.getProgress();
-    const { questions, unitLabel } = buildArcadeDeck({
+    const deck = pendingDeck || buildArcadeDeck({
       subject: state.subject,
       semester: p.semester,
       unitId: state.unitId,
       count: meta.roundLength,
       seed: (Date.now() & 0xffffff) || 42,
     });
+    pendingDeck = null;
+    const { questions, unitLabel } = deck;
     state.unitLabel = unitLabel;
 
     try {
@@ -284,7 +343,10 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
               if (feedback) deps.audio.speakQueued(feedback, 'zh-CN');
             }
             if (snap.question && snap.index !== prevIndex && snap.statusTone === 'neutral') {
-              deps.audio.speakQueued(arcadeQuestionSpeech(snap.question, false), 'zh-CN');
+              // Wave 1 was already read during the pre-game intro screen before the 3-2-1 countdown.
+              if (prevIndex !== undefined) {
+                deps.audio.speakQueued(arcadeQuestionSpeech(snap.question, false), 'zh-CN');
+              }
               const h = pickLine('hint', mapQuestionToHintKey({ subject: snap.question.subject }), snap.index + state.shuffleIdx);
               state.npcExpr = h.expr;
               state.npcBadge = `波次 ${snap.index} 任务`;
@@ -350,7 +412,7 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
   }
 
   function reopenBriefing() {
-    invalidateIntro();
+    invalidateIntro(true);
     destroyController();
     state.phase = 'briefing';
     state.shuffleIdx += 1;
@@ -359,7 +421,7 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
   }
 
   function exitGame(toHub = true) {
-    invalidateIntro();
+    invalidateIntro(true);
     destroyController();
     if (toHub) {
       state.phase = 'hub';
@@ -373,7 +435,7 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
   }
 
   function closeAll() {
-    invalidateIntro();
+    invalidateIntro(true);
     destroyController();
     state.open = false;
     state.phase = 'hub';
@@ -479,6 +541,67 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
       </section>`;
   }
 
+  function renderIntro(): string {
+    const meta = getArcadeGameMeta(state.gameId);
+    const firstQ = pendingDeck?.questions[0] || null;
+    const speechOn = Boolean(deps.getProgress().speechOn && deps.getProgress().audioSettings?.speechOn !== false);
+    const statusLabel = state.introStage === 'question' ? '正在读第 1 题…' : '正在介绍玩法…';
+    const previewChoices = firstQ
+      ? firstQ.choices
+          .map(
+            (c, i) =>
+              `<div class="arcade-pregame-choice"><span class="arcade-pregame-idx">0${i + 1}</span><span class="arcade-pregame-choice-txt">${esc(c)}</span></div>`
+          )
+          .join('')
+      : '';
+
+    return `
+      <section class="arcade-pregame arcade-pregame-intro" aria-live="polite" data-arcade-pregame="intro">
+        <div class="arcade-pregame-top">
+          <span class="arcade-pregame-badge">${esc(meta.shortTitle)} · 第 1/${meta.roundLength} 题</span>
+          <button type="button" class="arcade-exit-btn" data-action="arcade-exit">撤出</button>
+        </div>
+        <div class="arcade-pregame-status">
+          <span class="arcade-pulse-dot" aria-hidden="true"></span>
+          <span>${esc(statusLabel)}</span>
+        </div>
+        <div class="arcade-pregame-card">
+          ${firstQ ? `<div class="arcade-pregame-prompt">${esc(firstQ.prompt)}</div>` : `<div class="arcade-pregame-prompt">${esc(meta.title)}</div>`}
+          ${previewChoices ? `<div class="arcade-pregame-choices" aria-label="本轮第 1 题选项预览">${previewChoices}</div>` : ''}
+        </div>
+        <div class="arcade-pregame-actions">
+          <button type="button" class="arcade-pregame-mute" data-action="toggle-speech-quick" aria-pressed="${speechOn}">
+            ${icon(speechOn ? 'mic' : 'micOff', 18)}
+            <span>${speechOn ? '静音' : '开语音'}</span>
+          </button>
+          <button type="button" class="arcade-skip-intro" data-action="arcade-skip-intro">跳过语音</button>
+        </div>
+      </section>`;
+  }
+
+  function renderCountdown(): string {
+    const meta = getArcadeGameMeta(state.gameId);
+    const firstQ = pendingDeck?.questions[0] || null;
+    const n = Math.max(1, Math.min(3, state.countdown || 3));
+    const bars = [3, 2, 1]
+      .map((step) => `<span class="arcade-cd-bar ${step >= n ? 'is-active' : ''}"></span>`)
+      .join('');
+
+    return `
+      <section class="arcade-pregame arcade-pregame-countdown" aria-live="assertive" data-arcade-pregame="countdown" data-count="${n}">
+        <div class="arcade-pregame-top">
+          <span class="arcade-pregame-badge">${esc(meta.shortTitle)} · 即将开始</span>
+          <button type="button" class="arcade-exit-btn" data-action="arcade-exit">撤出</button>
+        </div>
+        ${firstQ ? `<div class="arcade-cd-prompt">${esc(firstQ.prompt)}</div>` : ''}
+        <div class="arcade-cd-stage">
+          <div class="arcade-cd-label">准备开始</div>
+          <div class="arcade-cd-num num-${n}" id="arcade-countdown-num" data-count="${n}">${n}</div>
+          <div class="arcade-cd-bars" aria-hidden="true">${bars}</div>
+        </div>
+      </section>`;
+  }
+
   function renderPlaying(themeId: BattleTheme): string {
     const meta = getArcadeGameMeta(state.gameId);
     const h = state.hud;
@@ -512,10 +635,9 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
           </div>
           ${
             state.phase === 'loading'
-              ? `<div class="arcade-loading ${state.introPending ? 'is-intro' : ''}" id="arcade-loading-overlay" aria-live="polite">
+              ? `<div class="arcade-loading" id="arcade-loading-overlay" aria-live="polite">
                   <div class="arcade-spinner"></div>
-                  <div>${state.introPending ? '听完语音提示后就出发…' : `正在懒加载 ${esc(meta.engine)} 引擎…`}</div>
-                  ${state.introPending ? '<button type="button" class="arcade-skip-intro" data-action="arcade-skip-intro">跳过语音，开始游戏</button>' : ''}
+                  <div>正在启动 ${esc(meta.engine)} 引擎…</div>
                 </div>`
               : ''
           }
@@ -590,6 +712,8 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
     mountStageIfNeeded,
     render(themeId) {
       if (state.phase === 'briefing') return renderBriefing(themeId);
+      if (state.phase === 'intro') return renderIntro();
+      if (state.phase === 'countdown') return renderCountdown();
       if (state.phase === 'loading' || state.phase === 'playing') return renderPlaying(themeId);
       if (state.phase === 'result') return renderResult(themeId);
       return renderHub(themeId);

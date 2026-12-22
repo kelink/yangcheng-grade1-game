@@ -21,6 +21,7 @@ import {
 import { generateBattleReportPoster } from '../src/ui/poster.ts';
 import { arcadeFeedbackSpeech, arcadeQuestionSpeech, arcadeResultSpeech } from '../src/games/speech.ts';
 import { createAudioController } from '../src/audio/audio.ts';
+import { createArcadeManager } from '../src/ui/arcade.ts';
 
 test('v4 data bank integrity: every CN unit has >= 10 items, blends, traces, and valid unique options', () => {
   const cnUnits = DATA.UNITS.filter((u) => u.subject === 'cn');
@@ -720,6 +721,97 @@ test('spoken intro waits for speech completion, reports the selected Chinese rat
     if (priorUtterance === undefined) delete globalThis.SpeechSynthesisUtterance;
     else globalThis.SpeechSynthesisUtterance = priorUtterance;
   }
+});
+
+test('arcade hides game stage during speech intro, runs 3-2-1 countdown after speech, and cancels cleanly', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const resolvers = [];
+  let cancelled = 0;
+  const spoken = [];
+  const audio = {
+    unlock() {},
+    cancelSpeech() {
+      cancelled += 1;
+      while (resolvers.length) resolvers.shift()();
+    },
+    speak() {},
+    speakQueued() {},
+    speakAndWait(text) {
+      spoken.push(text);
+      return new Promise((resolve) => resolvers.push(resolve));
+    },
+    sfxTap() {},
+    sfxLaserCharge() {},
+    sfxArcade() {},
+  };
+  const mgr = createArcadeManager({
+    getProgress: () => ({ semester: '1A', battleTheme: 'delta', speechOn: true, audioSettings: { speechOn: true } }),
+    persist() {},
+    audio,
+    onRender() {},
+    onConfetti() {},
+    onToast() {},
+  });
+
+  mgr.selectGame('plant_blaster', { subject: 'mix' });
+  const playPromise = mgr.startPlay();
+
+  // Intro guide stage: game stage & controls MUST NOT be rendered.
+  assert.equal(mgr.state.phase, 'intro');
+  assert.equal(mgr.state.introStage, 'guide');
+  const guideHtml = mgr.render('delta');
+  assert.ok(guideHtml.includes('data-arcade-pregame="intro"'));
+  assert.ok(!guideHtml.includes('arcade-canvas-frame'));
+  assert.ok(!guideHtml.includes('arcade-controls-bar'));
+  assert.ok(!guideHtml.includes('arcade-hud-bar'));
+
+  // Finish guide speech -> moves to reading question 1 while keeping stage hidden.
+  resolvers.shift()();
+  await Promise.resolve();
+  assert.equal(mgr.state.phase, 'intro');
+  assert.equal(mgr.state.introStage, 'question');
+  assert.equal(spoken.length, 2);
+  const qHtml = mgr.render('delta');
+  assert.ok(qHtml.includes('正在读第 1 题…'));
+  assert.ok(!qHtml.includes('arcade-canvas-frame'));
+
+  // Finish question speech -> enters bold 3-2-1 countdown; game stage still hidden.
+  resolvers.shift()();
+  await playPromise;
+  assert.equal(mgr.state.phase, 'countdown');
+  assert.equal(mgr.state.countdown, 3);
+  const cd3 = mgr.render('delta');
+  assert.ok(cd3.includes('data-arcade-pregame="countdown"') && cd3.includes('data-count="3"'));
+  assert.ok(!cd3.includes('arcade-canvas-frame'));
+
+  t.mock.timers.tick(1000);
+  assert.equal(mgr.state.phase, 'countdown');
+  assert.equal(mgr.state.countdown, 2);
+
+  t.mock.timers.tick(1000);
+  assert.equal(mgr.state.phase, 'countdown');
+  assert.equal(mgr.state.countdown, 1);
+
+  t.mock.timers.tick(1000);
+  assert.equal(mgr.state.phase, 'loading');
+  assert.ok(mgr.render('delta').includes('arcade-canvas-frame'));
+
+  // Skip during intro cancels speech and jumps straight to 3s countdown.
+  mgr.selectGame('plant_blaster', { subject: 'mix' });
+  const skipPromise = mgr.startPlay();
+  assert.equal(mgr.state.phase, 'intro');
+  const cancelBefore = cancelled;
+  mgr.skipIntro();
+  await skipPromise;
+  assert.ok(cancelled > cancelBefore);
+  assert.equal(mgr.state.phase, 'countdown');
+  assert.equal(mgr.state.countdown, 3);
+
+  // Exiting during countdown cancels timer so an orphaned game never launches.
+  mgr.exitGame(true);
+  assert.equal(mgr.state.phase, 'hub');
+  t.mock.timers.tick(5000);
+  assert.equal(mgr.state.phase, 'hub');
 });
 
 test('v7 engine.commitProgress persists arcade rewards without clearing active quiz state', () => {

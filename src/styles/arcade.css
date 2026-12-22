@@ -357,21 +357,292 @@
 }
 
 .arcade-skip-intro {
-  min-height: 44px;
-  padding: 9px 16px;
-  border: 2px solid #F59E0B;
+  min-height: 52px;
+  padding: 12px 28px;
+  border: 2px solid #FDE68A;
   border-radius: 12px;
   background: #F59E0B;
-  color: #111827;
+  color: #0B1120;
   font: inherit;
+  font-size: 17px;
   font-weight: 900;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
+}
+
+.arcade-skip-intro:hover { background: #FBBF24; }
+.arcade-skip-intro:active { transform: scale(0.97); }
+.arcade-skip-intro:focus-visible {
+  outline: 3px solid #FDE68A;
+  outline-offset: 3px;
+}
+
+/* Full-stage pre-game intro & bold 3-2-1 countdown (game board is NOT rendered yet) */
+.arcade-pregame {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: clamp(420px, 72vh, 580px);
+  padding: 22px 20px 26px;
+  border-radius: 10px;
+  background: #05080D;
+  border: 2px solid rgba(245, 158, 11, 0.55);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  text-align: center;
+}
+
+.arcade-pregame-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.arcade-pregame-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1.5px solid rgba(245, 158, 11, 0.65);
+  color: #FDE68A;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.arcade-pregame-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  align-self: center;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1.5px solid #10B981;
+  color: #A7F3D0;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.arcade-pulse-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #34D399;
+  box-shadow: 0 0 12px #10B981;
+  animation: arcadePulse 0.9s ease-in-out infinite;
+}
+
+@keyframes arcadePulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.65; }
+}
+
+.arcade-pregame-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  flex: 1;
+  padding: 20px 14px;
+  border-radius: 8px;
+  background: #0C121B;
+  border: 1.5px solid #243244;
+}
+
+.arcade-pregame-prompt {
+  max-width: 680px;
+  font-size: clamp(24px, 4.8vw, 38px);
+  font-weight: 900;
+  line-height: 1.35;
+  color: #FFFFFF;
+  word-break: break-word;
+}
+
+.arcade-pregame-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  max-width: 680px;
+}
+
+.arcade-pregame-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 76px;
+  padding: 12px 10px;
+  border-radius: 8px;
+  background: #141D2B;
+  border: 2px solid #334155;
+  color: #F8FAFC;
+}
+
+.arcade-pregame-idx {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 800;
+  color: #FBBF24;
+}
+
+.arcade-pregame-choice-txt {
+  font-size: clamp(18px, 3vw, 24px);
+  font-weight: 900;
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+.arcade-pregame-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.arcade-pregame-mute {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 10px 20px;
+  border-radius: 12px;
+  border: 2px solid #475569;
+  background: #111827;
+  color: #F8FAFC;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
   cursor: pointer;
   touch-action: manipulation;
 }
 
-.arcade-skip-intro:focus-visible {
+.arcade-pregame-mute:hover { border-color: #94A3B8; }
+.arcade-pregame-mute:focus-visible {
   outline: 3px solid #FDE68A;
   outline-offset: 3px;
+}
+
+/* Bold oversized 3-2-1 countdown */
+.arcade-pregame-countdown[data-count="3"] { border-color: #F59E0B; }
+.arcade-pregame-countdown[data-count="2"] { border-color: #38BDF8; }
+.arcade-pregame-countdown[data-count="1"] { border-color: #10B981; }
+
+.arcade-cd-prompt {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #0C121B;
+  border: 1.5px solid #243244;
+  color: #E2E8F0;
+  font-size: clamp(18px, 3.2vw, 24px);
+  font-weight: 800;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.arcade-cd-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex: 1;
+}
+
+.arcade-cd-label {
+  font-size: clamp(20px, 3.8vw, 28px);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #F8FAFC;
+}
+
+.arcade-cd-num {
+  font-family: "JetBrains Mono", system-ui, sans-serif;
+  font-size: clamp(128px, 28vw, 220px);
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  animation: arcadeCountdownPop 0.9s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+}
+
+.arcade-cd-num.num-3 {
+  color: #FBBF24;
+  text-shadow: 0 0 36px rgba(245, 158, 11, 0.55), 0 6px 0 #78350F;
+}
+
+.arcade-cd-num.num-2 {
+  color: #38BDF8;
+  text-shadow: 0 0 36px rgba(56, 189, 248, 0.55), 0 6px 0 #0C4A6E;
+}
+
+.arcade-cd-num.num-1 {
+  color: #34D399;
+  text-shadow: 0 0 36px rgba(16, 185, 129, 0.6), 0 6px 0 #064E3B;
+}
+
+@keyframes arcadeCountdownPop {
+  0% { transform: scale(1.42); opacity: 0.2; }
+  25% { transform: scale(0.96); opacity: 1; }
+  45% { transform: scale(1.04); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.arcade-cd-bars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: min(320px, 82%);
+  margin-top: 4px;
+}
+
+.arcade-cd-bar {
+  height: 12px;
+  border-radius: 999px;
+  background: #1E293B;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.arcade-pregame-countdown[data-count="3"] .arcade-cd-bar.is-active {
+  background: #FBBF24;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
+}
+
+.arcade-pregame-countdown[data-count="2"] .arcade-cd-bar.is-active {
+  background: #38BDF8;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+}
+
+.arcade-pregame-countdown[data-count="1"] .arcade-cd-bar.is-active {
+  background: #34D399;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.5);
+}
+
+@media (max-width: 520px) {
+  .arcade-pregame {
+    min-height: 460px;
+    padding: 16px 14px 20px;
+  }
+  .arcade-pregame-choices {
+    grid-template-columns: 1fr;
+  }
+  .arcade-pregame-choice {
+    flex-direction: row;
+    justify-content: flex-start;
+    min-height: 54px;
+    padding: 10px 14px;
+    gap: 12px;
+  }
 }
 
 @keyframes arcadeSpin { to { transform: rotate(360deg); } }
