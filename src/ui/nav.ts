@@ -2,7 +2,7 @@
 /**
  * 四级课程导航、顶部硬表面战术栏、三阶教学剧场 & 2D/3D 街机双入口
  */
-import { SQUAD_LIST, renderSquadPortraitHtml } from '../characters/squad.ts';
+import { SQUAD_LIST, getCharacterCardUrl } from '../characters/squad.ts';
 import { icon } from './icons.ts';
 
 export function createNavViews(ctx) {
@@ -33,13 +33,14 @@ export function createNavViews(ctx) {
     const p = state.progress;
     const streak = state.run ? state.run.streak : 0;
     const owned = ownedCardCount(p);
+    const hasPause = state.phase === 'playing' && !getLessonView();
     return `
       <header class="topbar">
         <button class="topbar-brand" data-action="nav-brand" title="回到三角洲特训营首页">
           <span class="brand-mark">${icon('crosshair', 17)}</span>
           <span class="brand-title">三角洲特训营</span>
         </button>
-        <div class="topbar-stats">
+        <div class="topbar-currencies">
           <button class="pill coin-pill" data-action="open-album" title="打开奖品卡册与盲盒">
             ${icon('coin', 14)}<span class="tabular">${p.coins}</span>
             <span class="sep">/</span>
@@ -47,12 +48,14 @@ export function createNavViews(ctx) {
           </button>
           <span class="pill star-pill">${icon('star', 14)}<span class="tabular">${p.totalStars}</span></span>
           ${streak >= 2 ? `<span class="pill streak">${icon('flame', 14)}<span class="tabular">${streak}</span></span>` : ''}
+        </div>
+        <div class="topbar-actions ${hasPause ? 'has-pause' : ''}">
           <button class="icon-btn" data-action="open-skins" title="自定义皮肤挂载槽" aria-label="自定义皮肤挂载">${icon('layers', 16)}</button>
           <button class="icon-btn" data-action="open-audio" title="配音与音效设置" aria-label="配音与音效设置">${icon('headphones', 16)}</button>
           <button class="icon-btn audio-quick-toggle" data-action="toggle-sound-quick" title="音效${p.soundOn ? '已开启' : '已关闭'}" aria-label="音效${p.soundOn ? '已开启' : '已关闭'}" aria-pressed="${p.soundOn}">${icon(p.soundOn ? 'volume' : 'volumeOff', 16)}</button>
           <button class="icon-btn audio-quick-toggle" data-action="toggle-speech-quick" title="语音提示${p.speechOn ? '已开启' : '已关闭'}" aria-label="语音提示${p.speechOn ? '已开启' : '已关闭'}" aria-pressed="${p.speechOn}">${icon(p.speechOn ? 'mic' : 'micOff', 16)}</button>
           <button class="icon-btn" data-action="open-parent" title="家长统计看板" aria-label="家长统计看板">${icon('chart', 16)}</button>
-          ${state.phase === 'playing' && !getLessonView() ? `<button class="icon-btn" data-action="pause" aria-label="暂停">${icon('pause', 16)}</button>` : ''}
+          ${hasPause ? `<button class="icon-btn" data-action="pause" aria-label="暂停">${icon('pause', 16)}</button>` : ''}
         </div>
       </header>
     `;
@@ -115,16 +118,21 @@ export function createNavViews(ctx) {
       <section class="home-squad-card" aria-label="三角洲特训小队">
         <div class="hsc-head">
           <span class="step-badge">DELTA SQUAD</span>
-          <strong>羊城先锋小队 · 答对即可出击爽玩 10 秒</strong>
+          <strong>羊城先锋小队 · 点击查看干员档案</strong>
         </div>
         <div class="home-squad-grid">
           ${SQUAD_LIST.map((m) => `
-            <div class="squad-tile" style="--sq-accent:${m.accent};">
-              ${renderSquadPortraitHtml(m.role, { size: 58, shape: 'chamfer', uid: `home_${m.role}`, alt: `${m.name} ${m.callsign}` })}
-              <div class="sq-name">${esc(m.name)}</div>
-              <div class="sq-call">${esc(m.callsign)}</div>
-              <div class="sq-role">${esc(m.title)}</div>
-            </div>`).join('')}
+            <button type="button" class="squad-poster-card role-${m.role}" data-action="inspect-operator" data-role="${m.role}" style="--sq-accent:${m.accent};" aria-label="查看干员 ${esc(m.name)} ${esc(m.callsign)} 档案">
+              <img class="sq-poster-img" src="${esc(getCharacterCardUrl(m.role))}" alt="${esc(m.name)} ${esc(m.callsign)}" loading="eager" decoding="async" />
+              <span class="sq-poster-trim"></span>
+              <span class="sq-poster-sheen" aria-hidden="true"></span>
+              <span class="sq-poster-code">${esc(m.code)}</span>
+              <span class="sq-poster-scrim">
+                <span class="sq-poster-call">${esc(m.callsign)}</span>
+                <span class="sq-poster-name">${esc(m.name)}</span>
+                <span class="sq-poster-role">${esc(m.title)}</span>
+              </span>
+            </button>`).join('')}
         </div>
       </section>`;
 

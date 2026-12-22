@@ -67,26 +67,44 @@ function createBattleFX(canvas, options) {
   let lastCallout = '';
   let calloutAlpha = 0;
   let crateDropY = -60;
+  let fxTimer = null;
 
-  const stars = Array.from({ length: 64 }, (_, i) => ({
-    x: ((i * 73.1) % 100) / 100,
-    y: ((i * 41.7) % 88) / 100,
-    r: 0.6 + ((i * 19) % 10) / 10,
-    sp: 0.006 + ((i * 29) % 14) / 1000,
-    tw: i * 1.13,
-    hue: i % 6 === 0 ? '#FDE68A' : i % 9 === 0 ? '#F59E0B' : '#CBD5E1',
+  const embers = Array.from({ length: 22 }, (_, i) => ({
+    x: ((i * 61.3) % 100) / 100,
+    y: ((i * 37.9) % 100) / 100,
+    r: 0.9 + ((i * 17) % 12) / 10,
+    vx: 0.008 + ((i * 13) % 10) / 1200,
+    vy: -0.012 - ((i * 23) % 14) / 1100,
+    tw: i * 1.4,
+    hue: i % 3 === 0 ? '#10B981' : '#FDE68A',
   }));
 
   let particles = [];
   let shockwaves = [];
   let shards = [];
   let projectiles = [];
+  let beams = [];
+
+  function syncStageDomFx(nextMode) {
+    const host = canvas.parentElement;
+    if (!host) return;
+    if (nextMode) {
+      host.dataset.fx = nextMode;
+      if (fxTimer) window.clearTimeout(fxTimer);
+      if (nextMode !== 'idle' && nextMode !== 'victory') {
+        fxTimer = window.setTimeout(() => {
+          if (host.dataset.fx === nextMode) host.dataset.fx = 'idle';
+        }, 680);
+      }
+    }
+    host.dataset.bossDefeated = bossHp <= 0 || mode === 'victory' ? '1' : '0';
+  }
 
   function resize() {
     if (destroyed) return;
     const rect = canvas.getBoundingClientRect();
     width = Math.max(280, Math.round(rect.width || 640));
-    height = Math.max(142, Math.round(rect.height || 172));
+    height = Math.max(150, Math.round(rect.height || 210));
     dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
@@ -100,6 +118,11 @@ function createBattleFX(canvas, options) {
     spawnShockwave(width * 0.5, height * 0.54, cfg.accent, width * 0.42, 0.48);
     spawnSparks(width * 0.5, height * 0.54, 14, [cfg.accent, cfg.accent2, '#F1F5F9'], 50, 170);
     return theme;
+  }
+
+  function spawnBeam(x1, y1, x2, y2, color, coreColor, thickness, dur) {
+    beams.push({ x1, y1, x2, y2, color, coreColor, thickness: thickness || 5, t: 0, dur: dur || 0.28 });
+    if (beams.length > 8) beams = beams.slice(-8);
   }
 
   function spawnSparks(cx, cy, count, palette, speedMin, speedMax) {
@@ -168,216 +191,139 @@ function createBattleFX(canvas, options) {
       calloutAlpha = 1.4;
     }
 
-    const bx = width * 0.77;
     const hx = width * 0.22;
+    const bx = width * 0.78;
     const midX = width * 0.5;
     const cy = height * 0.55;
+    syncStageDomFx(mode);
 
     if (mode === 'charge') {
       modeDur = 1.0;
-      spawnShockwave(hx, cy, cfg.accent2, Math.min(width, height) * 0.5, 0.6);
+      spawnShockwave(hx, cy, cfg.accent2, Math.min(width, height) * 0.48, 0.6);
     } else if (mode === 'attack') {
       modeDur = 1.15;
       shake = 5.5;
-      flashAlpha = 0.16;
+      flashAlpha = 0.14;
       flashColor = cfg.accent2;
       hitFlashBoss = 1;
+      spawnBeam(hx + 34, cy - 2, bx - 22, cy - 2, cfg.accent, '#ECFDF5', 4.5, 0.26);
       for (let i = 0; i < 4; i++) {
-        spawnProjectile(hx + 30 + i * 16, cy - 4 + (i % 2) * 4, 560, 0, 3.5, cfg.accent2, cfg.accent);
+        spawnProjectile(hx + 30 + i * 18, cy - 4 + (i % 2) * 5, 600, 0, 3.2, cfg.accent2, cfg.accent);
       }
-      spawnShards(bx, cy, 8, cfg.accent2, '#94A3B8');
-      spawnSparks(bx, cy, 24, [cfg.accent, cfg.accent2, '#F1F5F9'], 80, 250);
+      spawnShards(bx, cy, 9, cfg.accent2, '#94A3B8');
+      spawnSparks(bx, cy, 26, [cfg.accent, cfg.accent2, '#F1F5F9'], 85, 250);
+      spawnShockwave(bx, cy, cfg.accent2, height * 0.38, 0.38);
     } else if (mode === 'clash') {
       modeDur = 1.5;
       shake = 8.5;
-      flashAlpha = 0.22;
+      flashAlpha = 0.2;
       flashColor = cfg.accent2;
       hitFlashBoss = 1;
+      spawnBeam(hx + 34, cy - 4, bx - 20, cy - 4, cfg.accent2, '#FEF3C7', 7, 0.34);
       for (let i = 0; i < 6; i++) {
-        spawnProjectile(hx + 28 + i * 14, cy - 8 + (i % 3) * 5, 610, 0, 4, '#FDE68A', cfg.accent);
+        spawnProjectile(hx + 28 + i * 14, cy - 8 + (i % 3) * 5, 640, 0, 3.8, '#FDE68A', cfg.accent);
       }
       spawnShards(bx, cy, 12, '#F59E0B', '#64748B');
-      spawnSparks(bx, cy, 38, [cfg.accent, cfg.accent2, '#F1F5F9'], 95, 290);
-      spawnShockwave(midX, cy, cfg.accent2, height * 0.85, 0.5);
+      spawnSparks(bx, cy, 40, [cfg.accent, cfg.accent2, '#F1F5F9'], 95, 290);
+      spawnShockwave(midX, cy, cfg.accent2, height * 0.72, 0.5);
     } else if (mode === 'ultimate') {
       modeDur = 1.85;
       shake = 11;
-      flashAlpha = 0.28;
+      flashAlpha = 0.24;
       flashColor = '#FDE68A';
       hitFlashBoss = 1;
-      spawnSparks(bx, cy, 64, [cfg.accent, cfg.accent2, '#F1F5F9'], 100, 360);
+      spawnBeam(hx + 34, cy, bx - 16, cy, '#10B981', '#FFFFFF', 10, 0.44);
+      spawnBeam(hx + 34, cy - 6, bx - 16, cy + 4, '#F59E0B', '#FEF3C7', 5, 0.36);
+      spawnSparks(bx, cy, 68, [cfg.accent, cfg.accent2, '#F1F5F9'], 100, 360);
       spawnShards(bx, cy, 18, cfg.accent, cfg.accent2);
-      spawnShockwave(bx, cy, cfg.accent2, width * 0.65, 0.65);
+      spawnShockwave(bx, cy, cfg.accent2, width * 0.58, 0.65);
     } else if (mode === 'shield') {
       modeDur = 1.15;
       shake = 4;
-      flashAlpha = 0.14;
+      flashAlpha = 0.12;
       flashColor = cfg.accent;
       hitFlashHero = 0.85;
-      spawnSparks(hx + 34, cy, 20, [cfg.accent2, cfg.accent, '#E2E8F0'], 55, 185);
-      spawnShockwave(hx + 34, cy, cfg.accent2, height * 0.48, 0.42);
+      spawnSparks(hx + 44, cy, 22, [cfg.accent2, cfg.accent, '#E2E8F0'], 55, 185);
+      spawnShockwave(hx + 44, cy, cfg.accent, height * 0.44, 0.42);
     } else if (mode === 'victory') {
       modeDur = 999;
       shake = 7.5;
-      flashAlpha = 0.24;
+      flashAlpha = 0.22;
       flashColor = '#FDE68A';
       crateDropY = -50;
       spawnSparks(width * 0.5, cy, 66, [cfg.accent, cfg.accent2, '#F1F5F9'], 85, 330);
       spawnShards(bx, cy, 16, cfg.accent, cfg.accent2);
-      spawnShockwave(width * 0.5, cy, cfg.accent2, width * 0.72, 0.78);
+      spawnShockwave(width * 0.5, cy, cfg.accent2, width * 0.65, 0.78);
     } else {
       modeDur = 999;
     }
   }
 
-  // ==================== 1. DELTA HARD-SURFACE TACTICAL TERMINAL ====================
-  function drawDeltaBackdrop() {
-    ctx.fillStyle = '#080B0F';
-    ctx.fillRect(0, 0, width, height);
-
-    // 1px Tactical coordinate grid
-    ctx.strokeStyle = 'rgba(16, 185, 129, 0.08)';
-    ctx.lineWidth = 1;
-    const step = 28;
-    for (let x = 0; x < width; x += step) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
-    }
-    for (let y = 0; y < height; y += step) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
-    }
-
-    // Topographic contour wireframe rings (centered right-of-center)
+  // ==================== 1. TRANSPARENT CINEMATIC VFX OVERLAY ====================
+  function drawAmbientVfx(dt) {
+    // Low-opacity radar ping arc across the courtyard center
     const cx = width * 0.5;
-    const cy = height * 0.54;
-    const maxR = Math.min(width, height) * 0.46;
+    const cy = height * 0.58;
+    const maxR = Math.min(width, height) * 0.42;
+    const pulse = (clock * 0.42) % 1;
     ctx.save();
-    ctx.strokeStyle = 'rgba(16, 185, 129, 0.22)';
+    ctx.strokeStyle = '#10B981';
+    ctx.lineWidth = 1.1;
+    ctx.globalAlpha = (1 - pulse) * 0.22;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, maxR * (0.28 + pulse * 0.95), maxR * (0.1 + pulse * 0.34), 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Subtle sweeping sightline between left hero and right drone
+    ctx.globalAlpha = 0.22 + Math.sin(clock * 3) * 0.08;
+    ctx.strokeStyle = mode === 'ultimate' ? '#FDE68A' : '#10B981';
     ctx.lineWidth = 1;
-    for (const f of [0.35, 0.65, 0.96]) {
-      ctx.beginPath();
-      ctx.arc(cx, cy, maxR * f, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    // Topographic contour ellipses
-    ctx.strokeStyle = 'rgba(245, 158, 11, 0.14)';
+    ctx.setLineDash([6, 8]);
     ctx.beginPath();
-    ctx.ellipse(cx * 0.95, cy * 1.04, maxR * 1.45, maxR * 0.48, -0.14, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.ellipse(cx * 1.05, cy * 0.96, maxR * 1.15, maxR * 0.34, 0.1, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Crosshair axes + degree ticks
-    ctx.strokeStyle = 'rgba(16, 185, 129, 0.28)';
-    ctx.beginPath();
-    ctx.moveTo(cx - maxR * 1.1, cy); ctx.lineTo(cx + maxR * 1.1, cy);
-    ctx.moveTo(cx, cy - maxR); ctx.lineTo(cx, cy + maxR);
-    ctx.stroke();
-
-    // Sweeping sonar/radar wedge
-    const ang = (clock * 1.25) % (Math.PI * 2);
-    ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.arc(cx, cy, maxR, ang - 0.52, ang);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = '#10B981';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(cx + Math.cos(ang) * maxR, cy + Math.sin(ang) * maxR);
-    ctx.stroke();
-
-    // Corner lock-on reticle brackets inside viewport
-    const pad = 10;
-    const blen = 14;
-    ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(pad, pad + blen); ctx.lineTo(pad, pad); ctx.lineTo(pad + blen, pad);
-    ctx.moveTo(width - pad - blen, pad); ctx.lineTo(width - pad, pad); ctx.lineTo(width - pad, pad + blen);
-    ctx.moveTo(pad, height - pad - blen); ctx.lineTo(pad, height - pad); ctx.lineTo(pad + blen, height - pad);
-    ctx.moveTo(width - pad - blen, height - pad); ctx.lineTo(width - pad, height - pad); ctx.lineTo(width - pad, height - pad - blen);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function drawDeltaUnits(unitScale) {
-    const hx = width * 0.21;
-    const bx = width * 0.78;
-    const cy = height * 0.56;
-    const lunge = mode === 'attack' || mode === 'clash' ? 12 : mode === 'ultimate' ? 22 : 0;
-    const defeated = bossHp <= 0 || mode === 'victory';
-
-    // Hero: Armored Tactical Recon Pod / Operator Silhouette
-    ctx.save();
-    ctx.translate(hx + lunge, cy + Math.sin(clock * 2.4) * 2.5);
-    ctx.scale(unitScale, unitScale);
-    ctx.fillStyle = hitFlashHero > 0.2 ? '#34D399' : '#161D26';
-    ctx.strokeStyle = '#10B981';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-26, -12); ctx.lineTo(14, -18); ctx.lineTo(30, -4); ctx.lineTo(24, 14); ctx.lineTo(-22, 16);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    // Amber visor + laser sight
-    ctx.fillStyle = '#F59E0B';
-    ctx.fillRect(8, -10, 14, 5);
-    ctx.strokeStyle = 'rgba(245, 158, 11, 0.5)';
-    ctx.lineWidth = 1.2;
-    ctx.setLineDash([7, 5]);
-    ctx.beginPath();
-    ctx.moveTo(30, -4);
-    ctx.lineTo((bx - hx - 36) / unitScale, -4);
+    ctx.moveTo(width * 0.27, height * 0.54);
+    ctx.lineTo(width * 0.73, height * 0.54);
     ctx.stroke();
     ctx.setLineDash([]);
-    if (mode === 'shield') {
-      ctx.strokeStyle = '#10B981'; ctx.fillStyle = 'rgba(16, 185, 129, 0.2)'; ctx.lineWidth = 2.5;
-      ctx.fillRect(36, -30, 8, 60); ctx.strokeRect(36, -30, 8, 60);
-    }
-    ctx.restore();
 
-    // Boss: Heavy Chamfered Armor Target Wireframe + Lock Box
-    ctx.save();
-    const stagger = defeated ? 18 : hitFlashBoss > 0.1 ? hitFlashBoss * 12 : 0;
-    ctx.translate(bx + stagger, cy);
-    ctx.scale(unitScale, unitScale);
-    if (defeated) ctx.globalAlpha = 0.4;
-    ctx.fillStyle = hitFlashBoss > 0.25 ? '#FDE68A' : '#10151C';
-    ctx.strokeStyle = '#F59E0B';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-28, -24); ctx.lineTo(22, -24); ctx.lineTo(30, -14); ctx.lineTo(30, 22); ctx.lineTo(-20, 22); ctx.lineTo(-28, 12);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    // Inner radar cross + hit marker
-    ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)'; ctx.lineWidth = 1.2;
-    ctx.strokeRect(-14, -12, 28, 24);
-    if (!defeated) {
-      ctx.fillStyle = '#EF4444';
-      ctx.fillRect(-10, -4, 20, 4);
-    }
-    if (hitFlashBoss > 0.15) {
-      ctx.strokeStyle = '#FDE68A'; ctx.lineWidth = 2.5;
+    // Drifting golden dust & ember motes
+    for (const m of embers) {
+      m.x = (m.x + m.vx * dt) % 1;
+      m.y = m.y + m.vy * dt;
+      if (m.y < -0.05) { m.y = 1.04; m.x = (m.x + 0.37) % 1; }
+      const alpha = 0.2 + 0.25 * (0.5 + 0.5 * Math.sin(clock * 2.2 + m.tw));
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = m.hue;
       ctx.beginPath();
-      ctx.moveTo(-16, -16); ctx.lineTo(-6, -6);
-      ctx.moveTo(16, -16); ctx.lineTo(6, -6);
-      ctx.moveTo(-16, 16); ctx.lineTo(-6, 6);
-      ctx.moveTo(16, 16); ctx.lineTo(6, 6);
-      ctx.stroke();
+      ctx.arc(m.x * width, m.y * height, m.r, 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.restore();
 
-    // Victory airdrop crate
+    // Shield pulse arc beside hero standee on miss/guard
+    if (mode === 'shield') {
+      ctx.save();
+      ctx.strokeStyle = '#10B981';
+      ctx.lineWidth = 3;
+      ctx.globalAlpha = clamp(1 - modeTime / modeDur, 0.15, 0.85);
+      ctx.beginPath();
+      ctx.arc(width * 0.27, height * 0.54, height * 0.26, -Math.PI * 0.42, Math.PI * 0.42);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Victory airdrop crate drop
     if (mode === 'victory') {
       const targetY = height * 0.56;
       crateDropY = lerp(crateDropY, targetY, 0.08);
       ctx.save();
       ctx.translate(width * 0.5, crateDropY);
-      ctx.fillStyle = '#161D26'; ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 2;
-      ctx.fillRect(-16, -14, 32, 28); ctx.strokeRect(-16, -14, 32, 28);
-      ctx.fillStyle = '#10B981'; ctx.fillRect(-16, -3, 32, 6);
+      ctx.fillStyle = '#10151C';
+      ctx.strokeStyle = '#F59E0B';
+      ctx.lineWidth = 2;
+      ctx.fillRect(-16, -13, 32, 26);
+      ctx.strokeRect(-16, -13, 32, 26);
+      ctx.fillStyle = '#10B981';
+      ctx.fillRect(-16, -2, 32, 4);
       ctx.restore();
     }
   }
@@ -387,54 +333,63 @@ function createBattleFX(canvas, options) {
     heroHpDisplay = lerp(heroHpDisplay, heroHp, 0.12);
     bossHpDisplay = lerp(bossHpDisplay, bossHp, 0.1);
 
-    const barW = Math.min(168, width * 0.32);
+    const barW = Math.min(176, Math.max(98, width * 0.31));
     const barH = 7;
-    const topY = 12;
+    const topY = 10;
 
     ctx.save();
-    ctx.font = '700 11px "JetBrains Mono", "PingFang SC", system-ui, sans-serif';
-    ctx.fillStyle = '#F1F5F9';
+    // Crisp high-contrast label backing via subtle dark shadow
+    ctx.shadowColor = 'rgba(4, 6, 10, 0.92)';
+    ctx.shadowBlur = 6;
+    ctx.font = '800 11px "JetBrains Mono", "PingFang SC", system-ui, sans-serif';
+    ctx.fillStyle = '#F8FAFC';
     ctx.textAlign = 'left';
-    ctx.fillText(heroName, 14, topY + 7);
-    ctx.fillStyle = 'rgba(16, 21, 28, 0.88)';
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+    ctx.fillText(heroName, 12, topY + 9);
+    ctx.shadowBlur = 0;
+
+    ctx.fillStyle = 'rgba(8, 11, 15, 0.85)';
+    ctx.strokeStyle = 'rgba(16, 185, 129, 0.55)';
     ctx.lineWidth = 1;
-    ctx.fillRect(14, topY + 12, barW, barH);
-    ctx.strokeRect(14, topY + 12, barW, barH);
-    const hGrad = ctx.createLinearGradient(14, 0, 14 + barW, 0);
+    ctx.fillRect(12, topY + 14, barW, barH);
+    ctx.strokeRect(12, topY + 14, barW, barH);
+    const hGrad = ctx.createLinearGradient(12, 0, 12 + barW, 0);
     hGrad.addColorStop(0, cfg.heroBar[0]); hGrad.addColorStop(1, cfg.heroBar[1]);
     ctx.fillStyle = hGrad;
-    ctx.fillRect(15, topY + 13, Math.max(2, (barW - 2) * (heroHpDisplay / 100)), barH - 2);
+    ctx.fillRect(13, topY + 15, Math.max(2, (barW - 2) * (heroHpDisplay / 100)), barH - 2);
 
+    ctx.shadowColor = 'rgba(4, 6, 10, 0.92)';
+    ctx.shadowBlur = 6;
     ctx.fillStyle = '#FDE68A';
     ctx.textAlign = 'right';
-    ctx.fillText(`${bossName}  ${Math.round(bossHp)}%`, width - 14, topY + 7);
-    ctx.fillStyle = 'rgba(16, 21, 28, 0.88)';
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
-    ctx.fillRect(width - 14 - barW, topY + 12, barW, barH);
-    ctx.strokeRect(width - 14 - barW, topY + 12, barW, barH);
-    const bGrad = ctx.createLinearGradient(width - 14 - barW, 0, width - 14, 0);
+    ctx.fillText(`${bossName}  ${Math.round(bossHp)}%`, width - 12, topY + 9);
+    ctx.shadowBlur = 0;
+
+    ctx.fillStyle = 'rgba(8, 11, 15, 0.85)';
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+    ctx.fillRect(width - 12 - barW, topY + 14, barW, barH);
+    ctx.strokeRect(width - 12 - barW, topY + 14, barW, barH);
+    const bGrad = ctx.createLinearGradient(width - 12 - barW, 0, width - 12, 0);
     bGrad.addColorStop(0, cfg.bossBar[0]); bGrad.addColorStop(1, cfg.bossBar[1]);
     ctx.fillStyle = bGrad;
     const bFill = Math.max(0, (barW - 2) * (bossHpDisplay / 100));
     if (bFill > 0.5) {
-      ctx.fillRect(width - 15 - bFill, topY + 13, bFill, barH - 2);
+      ctx.fillRect(width - 13 - bFill, topY + 15, bFill, barH - 2);
     }
-
-    // Bottom subtle telemetry coordinate readout
-    ctx.textAlign = 'left';
-    ctx.font = '600 10px "JetBrains Mono", monospace';
-    ctx.fillStyle = 'rgba(148, 163, 184, 0.72)';
-    const modeLabel = 'SYS // DELTA-SQUAD RADAR';
-    ctx.fillText(modeLabel, 14, height - 10);
 
     if (calloutAlpha > 0.04 && lastCallout) {
       ctx.save();
       ctx.globalAlpha = clamp(calloutAlpha, 0, 1);
-      ctx.font = '800 14px "PingFang SC", system-ui, sans-serif';
+      ctx.font = '800 13px "PingFang SC", system-ui, sans-serif';
+      const tw = ctx.measureText(lastCallout).width;
+      const pw = tw + 22;
+      ctx.fillStyle = 'rgba(8, 11, 15, 0.86)';
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.65)';
+      ctx.lineWidth = 1;
+      ctx.fillRect(width * 0.5 - pw / 2, topY + 26, pw, 22);
+      ctx.strokeRect(width * 0.5 - pw / 2, topY + 26, pw, 22);
       ctx.textAlign = 'center';
       ctx.fillStyle = cfg.calloutColor;
-      ctx.fillText(lastCallout, width * 0.5, 34);
+      ctx.fillText(lastCallout, width * 0.5, topY + 41.5);
       ctx.restore();
     }
     ctx.restore();
@@ -461,13 +416,30 @@ function createBattleFX(canvas, options) {
 
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
     if (shake > 0.2) {
-      ctx.translate((Math.random() - 0.5) * shake * 1.2, (Math.random() - 0.5) * shake * 0.9);
+      ctx.translate((Math.random() - 0.5) * shake * 1.1, (Math.random() - 0.5) * shake * 0.8);
     }
 
-    const unitScale = clamp(Math.min(width / 600, height / 172), 0.72, 1.15);
-    drawDeltaBackdrop();
-    drawDeltaUnits(unitScale);
+    drawAmbientVfx(dt);
+
+    // Tracer / laser beams
+    beams = beams.filter((b) => b.t < b.dur);
+    for (const b of beams) {
+      b.t += dt;
+      const a = 1 - b.t / b.dur;
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.globalAlpha = a * 0.65;
+      ctx.strokeStyle = b.color;
+      ctx.lineWidth = b.thickness * (0.6 + a * 0.9);
+      ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
+      ctx.globalAlpha = a;
+      ctx.strokeStyle = b.coreColor;
+      ctx.lineWidth = Math.max(1.5, b.thickness * 0.36);
+      ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
+      ctx.restore();
+    }
 
     // Projectiles
     projectiles = projectiles.filter((p) => p.life > 0 && p.x < width + 30);
@@ -549,12 +521,14 @@ function createBattleFX(canvas, options) {
     setVitals(hHp, bHp) {
       heroHp = clamp(hHp, 0, 100);
       bossHp = clamp(bHp, 0, 100);
+      syncStageDomFx();
     },
     getState() {
       return { theme, mode, heroHp, bossHp, titanHp: bossHp, width, height };
     },
     destroy() {
       destroyed = true;
+      if (fxTimer) window.clearTimeout(fxTimer);
       if (rafId) window.cancelAnimationFrame(rafId);
     },
   };

@@ -1,11 +1,12 @@
 {
   "squad": "三角洲行动 · 羊城特训小队",
-  "style": "2D cel-shaded tactical arcade portraits, palette #0B1119 / #10B981 / #F59E0B / #E2E8F0",
-  "provenance": "Original AI-generated assets created via built-in Nano Banana image generator (2026-12-22), resized to 512x512 WebP (q=88) with ffmpeg. No third-party copyrighted IP used.",
+  "style": "Photorealistic Unreal Engine 5 / CS2 tactical operator renders & outpost backdrop (palette #080B0F / #10B981 / #F59E0B / #E2E8F0)",
+  "provenance": "Original AI-generated assets created via built-in Nano Banana image generator (2026-12-22), optimized with ffmpeg to WebP (600x800 cards, 1280x720 backdrop, 384x384 avatars). No third-party copyrighted IP used.",
+  "backdrop": "./characters/outpost-bg.webp",
   "characters": {
-    "hero": { "codename": "KESTREL", "name": "苍鹰", "role": "先锋队长", "file": "./characters/hero.webp" },
-    "runner": { "codename": "SWIFT", "name": "疾风", "role": "突击尖兵", "file": "./characters/runner.webp" },
-    "target": { "codename": "IRONHAWK", "name": "铁隼", "role": "巡逻靶机", "file": "./characters/target.webp" },
-    "npc": { "codename": "LARK", "name": "云雀", "role": "战术情报官", "file": "./characters/npc.webp" }
+    "hero": { "codename": "KESTREL", "name": "苍鹰", "role": "先锋队长", "avatar": "./characters/hero.webp", "card": "./characters/hero-card.webp" },
+    "runner": { "codename": "SWIFT", "name": "疾风", "role": "突击尖兵", "avatar": "./characters/runner.webp", "card": "./characters/runner-card.webp" },
+    "target": { "codename": "IRONHAWK", "name": "铁隼", "role": "巡逻靶机", "avatar": "./characters/target.webp", "card": "./characters/target-card.webp" },
+    "npc": { "codename": "LARK", "name": "云雀", "role": "战术情报官", "avatar": "./characters/npc.webp", "card": "./characters/npc-card.webp" }
   }
 }

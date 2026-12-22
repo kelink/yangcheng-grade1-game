@@ -617,12 +617,14 @@ function renderCardArt(cardId: string): string {
 }
 
 function renderLockedArt(rarity: string): string {
-  const stroke = rarity === 'UR' ? '#c084fc' : rarity === 'SSR' ? '#f59e0b' : rarity === 'SR' ? '#8b5cf6' : '#60a5fa';
-  return `<svg viewBox="0 0 180 200" xmlns="http://www.w3.org/2000/svg" aria-label="未解锁卡片">
-    <rect width="180" height="200" rx="18" fill="#2b2118" opacity="0.9"/>
-    <circle cx="90" cy="96" r="46" fill="none" stroke="${stroke}" stroke-width="3" stroke-dasharray="8,6" opacity="0.55"/>
-    <text x="90" y="114" text-anchor="middle" font-size="56" font-weight="900" fill="${stroke}" opacity="0.8">?</text>
-    <text x="90" y="158" text-anchor="middle" font-size="14" font-weight="800" fill="#cbd5e1">等待解锁</text>
+  const stroke = rarity === 'UR' ? '#FDE68A' : rarity === 'SSR' ? '#F59E0B' : rarity === 'SR' ? '#10B981' : '#64748B';
+  return `<svg viewBox="0 0 180 240" xmlns="http://www.w3.org/2000/svg" aria-label="机密档案">
+    <rect width="180" height="240" rx="8" fill="#0C121B"/>
+    <path d="M0 40 L40 0 M0 80 L80 0 M0 120 L120 0 M60 240 L240 60 M100 240 L240 100" stroke="#1E293B" stroke-width="1"/>
+    <rect x="64" y="96" width="52" height="42" rx="6" fill="none" stroke="${stroke}" stroke-width="3.5"/>
+    <path d="M74 96 V82 A16 16 0 0 1 106 82 V96" fill="none" stroke="${stroke}" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="90" cy="116" r="5" fill="${stroke}"/>
+    <text x="90" y="166" text-anchor="middle" font-size="13" font-weight="800" fill="#94A3B8">机密档案</text>
   </svg>`;
 }
 

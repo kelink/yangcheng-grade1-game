@@ -3,13 +3,15 @@
  * 专项操练弹窗、自定义皮肤挂载弹窗、战报档案 PNG 弹窗、卡片大图、配音抽屉、暂停 & 家长看板
  */
 import { SKIN_SLOTS, getAllSkins } from '../storage/skins.ts';
+import { getSquadMember, getCharacterCardUrl, type SquadRole } from '../characters/squad.ts';
+import { getCardVisualMeta } from './album.ts';
 import { icon } from './icons.ts';
 
 export function createModalViews(ctx) {
   const {
     DATA, CARDS_MOD, PRACTICE_MOD, NPC_MOD, MATH_LAB_PRESETS, RARITY_META, engine, esc,
     cardById, seriesById, ownedCardCount, rankVoices, renderCollectibleCard, renderTraceWidget,
-    getDrillModal, getInspectCardId, getAudioModalOpen, getParentModalOpen,
+    getDrillModal, getInspectCardId, getInspectOperatorRole, getAudioModalOpen, getParentModalOpen,
     getSkinModalOpen, getPosterDataUrl, getPosterTitle,
     getNpcShuffleSeed, getMathAnimStep, getMathAnimPlaying, getSpeakState, getBlendState,
   } = ctx;
@@ -204,7 +206,60 @@ export function createModalViews(ctx) {
     const count = (state.progress.cards && state.progress.cards[card.id]) || 0;
     const ser = seriesById(card.series);
     const rMeta = RARITY_META[card.rarity];
-    return `<div class="overlay-backdrop" data-action="close-inspect-bg"><div class="inspect-modal rarity-${card.rarity}" id="inspect-card-stage"><div class="inspect-glare" id="inspect-glare"></div><div class="inspect-top"><span class="rarity-pill r-${card.rarity}">${rMeta.label} · ${rMeta.name}</span><span class="inspect-series">${ser ? esc(ser.short) : ''}</span></div><div class="inspect-art">${CARDS_MOD.renderCardArt(card.id)}</div><h2 class="inspect-name">${esc(card.name)}</h2><div class="inspect-title">${esc(card.title)}</div><p class="inspect-flavor">${esc(card.flavor)}</p><div class="inspect-foot"><span class="pill tabular">已拥有 ×${count}</span><button class="btn-primary btn-sm" data-action="close-inspect">收好卡牌</button></div></div></div>`;
+    const vis = getCardVisualMeta(DATA, card);
+    return `<div class="overlay-backdrop" data-action="close-inspect-bg">
+      <div class="inspect-modal rarity-${card.rarity}" id="inspect-card-stage" data-tilt-stage>
+        <div class="inspect-glare" id="inspect-glare" data-tilt-glare></div>
+        <div class="inspect-poster-frame">
+          <img class="inspect-poster-img" src="${esc(vis.poster)}" alt="${esc(card.name)}" style="filter:${vis.filter};" />
+          <div class="inspect-top">
+            <span class="rarity-pill r-${card.rarity}">${rMeta.label} · ${rMeta.name}</span>
+            <span class="inspect-series">${vis.num} ${ser ? esc(ser.short) : ''}</span>
+          </div>
+          <div class="inspect-poster-scrim">
+            <h2 class="inspect-name">${esc(card.name)}</h2>
+            <div class="inspect-title">${esc(card.title)}</div>
+          </div>
+        </div>
+        <p class="inspect-flavor">${esc(card.flavor)}</p>
+        <div class="inspect-foot">
+          <span class="pill tabular">已拥有 ×${count}</span>
+          <button class="btn-primary btn-sm" data-action="close-inspect">收好卡牌</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function renderOperatorInspectModal() {
+    const role = getInspectOperatorRole && getInspectOperatorRole();
+    if (!role) return '';
+    const member = getSquadMember(role as SquadRole);
+    const src = getCharacterCardUrl(member.role);
+    return `<div class="overlay-backdrop" data-action="close-operator-bg">
+      <div class="operator-inspect-modal role-${member.role}" id="inspect-operator-stage" data-tilt-stage style="--sq-accent:${member.accent};" role="dialog" aria-modal="true" aria-label="${esc(member.name)} ${esc(member.callsign)} 干员档案">
+        <div class="inspect-glare" id="inspect-operator-glare" data-tilt-glare></div>
+        <div class="op-inspect-poster">
+          <img class="op-inspect-img" src="${esc(src)}" alt="${esc(member.name)} ${esc(member.callsign)}" />
+          <div class="op-inspect-top">
+            <span class="op-code-pill">${esc(member.code)} // DELTA</span>
+            <button type="button" class="op-close-btn" data-action="close-operator" aria-label="关闭档案">${icon('close', 16)}</button>
+          </div>
+          <div class="op-inspect-scrim">
+            <div class="op-inspect-call">${esc(member.callsign)}</div>
+            <h2 class="op-inspect-name">${esc(member.name)}</h2>
+            <div class="op-inspect-role">${esc(member.title)}</div>
+          </div>
+        </div>
+        <div class="op-inspect-body">
+          <div class="op-specialty-pill">${icon('crosshair', 13)} ${esc(member.specialty)}</div>
+          <p class="op-inspect-desc">${esc(member.desc)}</p>
+          <div class="op-inspect-foot">
+            <span class="op-drag-hint">移动鼠标 / 拖动倾斜预览</span>
+            <button type="button" class="btn-primary btn-sm" data-action="close-operator">关闭档案</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
   }
 
   function renderAudioModal(state) {
@@ -271,5 +326,5 @@ export function createModalViews(ctx) {
     </div></div>`;
   }
 
-  return { getDrillItems, renderDrillModal, renderSkinsModal, renderPosterModal, renderInspectModal, renderAudioModal, renderPausedModal, renderParentModal };
+  return { getDrillItems, renderDrillModal, renderSkinsModal, renderPosterModal, renderInspectModal, renderOperatorInspectModal, renderAudioModal, renderPausedModal, renderParentModal };
 }

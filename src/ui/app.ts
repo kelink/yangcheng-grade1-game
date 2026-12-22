@@ -98,6 +98,7 @@ export function bootApp() {
   let posterTitle = '';
   let albumFilter = 'all';
   let inspectCardId: string | null = null;
+  let inspectOperatorRole: string | null = null;
   let packSession: any = null;
 
   // Per-question interactive states
@@ -224,9 +225,28 @@ export function bootApp() {
   battleDock.id = 'battle-dock';
   battleDock.className = 'battle-dock hidden';
   battleDock.innerHTML = `
-    <div class="arena-canvas-wrap">
+    <div class="arena-canvas-wrap" data-fx="idle" data-boss-defeated="0">
+      <img class="arena-bg-img" src="./characters/outpost-bg.webp" alt="" aria-hidden="true" loading="eager" decoding="async" />
+      <div class="arena-scrim" aria-hidden="true"></div>
+      <div class="arena-units-layer">
+        <div class="arena-unit is-hero" id="arena-unit-hero">
+          <div class="arena-unit-frame">
+            <img class="arena-unit-img" id="arena-hero-img" src="./characters/hero.webp" alt="苍鹰 KESTREL" loading="eager" decoding="async" />
+            <span class="arena-unit-corner tl"></span><span class="arena-unit-corner tr"></span>
+            <span class="arena-unit-corner bl"></span><span class="arena-unit-corner br"></span>
+          </div>
+          <div id="hero-skin-badge" class="hero-skin-badge">KESTREL · 苍鹰</div>
+        </div>
+        <div class="arena-unit is-boss" id="arena-unit-boss">
+          <div class="arena-unit-frame">
+            <img class="arena-unit-img" id="arena-boss-img" src="./characters/target.webp" alt="铁隼 IRONHAWK" loading="eager" decoding="async" />
+            <span class="arena-unit-corner tl"></span><span class="arena-unit-corner tr"></span>
+            <span class="arena-unit-corner bl"></span><span class="arena-unit-corner br"></span>
+          </div>
+          <div class="arena-unit-label is-boss">IRONHAWK · 铁隼</div>
+        </div>
+      </div>
       <canvas id="battle-canvas" aria-label="三角洲战术雷达视窗"></canvas>
-      <div id="hero-skin-badge" class="hero-skin-badge hidden"></div>
       <div id="danmaku-layer" class="danmaku-layer" aria-hidden="true"></div>
     </div>
     <div id="battle-theme-bar" class="delta-mission-strip" aria-label="三角洲特训小队状态"></div>
@@ -246,13 +266,24 @@ export function bootApp() {
   let lastRenderedThemeBar = '';
 
   function syncHeroSkinBadge() {
+    const heroImg = document.getElementById('arena-hero-img') as HTMLImageElement | null;
+    const bossImg = document.getElementById('arena-boss-img') as HTMLImageElement | null;
+    const customHero = getSkin('hero');
+    const customBoss = getSkin('target');
+    if (heroImg) {
+      const targetSrc = customHero || './characters/hero.webp';
+      if (heroImg.getAttribute('src') !== targetSrc) heroImg.setAttribute('src', targetSrc);
+    }
+    if (bossImg) {
+      const targetSrc = customBoss || './characters/target.webp';
+      if (bossImg.getAttribute('src') !== targetSrc) bossImg.setAttribute('src', targetSrc);
+    }
     if (!heroSkinBadgeEl) return;
-    const src = getSkin('hero');
     heroSkinBadgeEl.classList.remove('hidden');
-    if (src) {
-      heroSkinBadgeEl.innerHTML = `<img src="${esc(src)}" alt="自定义先锋队长徽章" /><span>CUSTOM // 苍鹰</span>`;
+    if (customHero) {
+      heroSkinBadgeEl.innerHTML = `<span class="hsb-dot"></span><span>CUSTOM · 苍鹰</span>`;
     } else {
-      heroSkinBadgeEl.innerHTML = `${renderSquadPortraitHtml('hero', { size: 30, shape: 'chamfer', uid: 'dock_hero', alt: '苍鹰 KESTREL' })}<span>KESTREL · 苍鹰</span>`;
+      heroSkinBadgeEl.innerHTML = `<span class="hsb-dot"></span><span>KESTREL · 苍鹰</span>`;
     }
   }
 
@@ -500,6 +531,7 @@ export function bootApp() {
     renderTraceWidget: quizViews.renderTraceWidget,
     getDrillModal: () => drillModal,
     getInspectCardId: () => inspectCardId,
+    getInspectOperatorRole: () => inspectOperatorRole,
     getAudioModalOpen: () => audioModalOpen,
     getParentModalOpen: () => parentModalOpen,
     getSkinModalOpen: () => skinModalOpen,
@@ -615,6 +647,7 @@ export function bootApp() {
     if (drillModal) body += modalViews.renderDrillModal();
     if (packSession) body += albumViews.renderPackOpeningStage();
     if (inspectCardId) body += modalViews.renderInspectModal(state);
+    if (inspectOperatorRole) body += modalViews.renderOperatorInspectModal();
     if (audioModalOpen) body += modalViews.renderAudioModal(state);
     if (parentModalOpen) body += modalViews.renderParentModal(state);
     if (skinModalOpen) body += modalViews.renderSkinsModal();
@@ -781,15 +814,27 @@ render();
     }
   });
 
-  appEl.addEventListener('mousemove', (e) => {
-    const card = document.getElementById('inspect-card-stage');
-    const glare = document.getElementById('inspect-glare');
+  function updateTiltStage(clientX: number, clientY: number) {
+    const card = appEl.querySelector('[data-tilt-stage]') as HTMLElement | null;
+    const glare = appEl.querySelector('[data-tilt-glare]') as HTMLElement | null;
     if (!card || !glare) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const rect = card.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width;
-    const y = (e.clientY - rect.top) / rect.height;
-    card.style.transform = `perspective(700px) rotateX(${((0.5 - y) * 14).toFixed(1)}deg) rotateY(${((x - 0.5) * 14).toFixed(1)}deg)`;
-    glare.style.background = `radial-gradient(circle at ${(x * 100).toFixed(0)}% ${(y * 100).toFixed(0)}%, rgba(255,255,255,0.45), transparent 60%)`;
+    if (!rect.width || !rect.height) return;
+    const x = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const y = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+    card.style.transform = `perspective(800px) rotateX(${((0.5 - y) * 14).toFixed(1)}deg) rotateY(${((x - 0.5) * 14).toFixed(1)}deg)`;
+    glare.style.background = `radial-gradient(circle at ${(x * 100).toFixed(0)}% ${(y * 100).toFixed(0)}%, rgba(255,255,255,0.34), transparent 58%)`;
+  }
+
+  appEl.addEventListener('pointermove', (e) => updateTiltStage(e.clientX, e.clientY));
+  appEl.addEventListener('touchmove', (e) => {
+    const touch = e.touches && e.touches[0];
+    if (touch) updateTiltStage(touch.clientX, touch.clientY);
+  }, { passive: true });
+  appEl.addEventListener('pointerleave', () => {
+    const card = appEl.querySelector('[data-tilt-stage]') as HTMLElement | null;
+    if (card) card.style.transform = '';
   });
 
   appEl.addEventListener('click', (e) => {
@@ -999,6 +1044,22 @@ render();
     }
     if (action === 'close-inspect-bg') {
       if (e.target === t) { inspectCardId = null; render(); }
+      return;
+    }
+    if (action === 'inspect-operator') {
+      sfxCardFlip();
+      inspectOperatorRole = t.dataset.role || 'hero';
+      render();
+      return;
+    }
+    if (action === 'close-operator') {
+      sfxTap();
+      inspectOperatorRole = null;
+      render();
+      return;
+    }
+    if (action === 'close-operator-bg') {
+      if (e.target === t) { inspectOperatorRole = null; render(); }
       return;
     }
     if (action === 'close-drill-bg') {
@@ -1363,7 +1424,7 @@ render();
       if (arcade.state.open) arcade.closeAll();
       const st = engine.getState();
       if (st.phase === 'paused' && st.run) { pendingResumeSnapshot = engine.serialize(); writeSave(pendingResumeSnapshot); }
-      engine.goHome(); overlayPage = null; lessonView = null; navStep = 'grade';
+      engine.goHome(); overlayPage = null; lessonView = null; inspectOperatorRole = null; navStep = 'grade';
       if (!pendingResumeSnapshot) persist();
 render(); return;
     }
@@ -1454,7 +1515,7 @@ render(); return;
     if (action === 'close-parent') { parentModalOpen = false; render(); return; }
     if (action === 'reset-all') {
       if (window.confirm('确定要清空所有星星、闯关币、卡册和单元记录吗？')) {
-        pendingResumeSnapshot = null; packSession = null; inspectCardId = null; overlayPage = null; lessonView = null; drillModal = null; navStep = 'grade';
+        pendingResumeSnapshot = null; packSession = null; inspectCardId = null; inspectOperatorRole = null; overlayPage = null; lessonView = null; drillModal = null; navStep = 'grade';
         clearTimers(); cleanupSpeechRec(); destroyActiveTracer();
         if (arcade.state.open) arcade.closeAll();
         engine.resetProgress(); syncBgm(); parentModalOpen = false; persist(); render();
@@ -1470,6 +1531,10 @@ render(); return;
     }
     if (inspectCardId) {
       if (e.key === 'Escape') { inspectCardId = null; render(); }
+      return;
+    }
+    if (inspectOperatorRole) {
+      if (e.key === 'Escape') { inspectOperatorRole = null; render(); }
       return;
     }
     if (skinModalOpen) {

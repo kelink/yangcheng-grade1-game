@@ -4,6 +4,34 @@
  */
 import { icon } from './icons.ts';
 
+export const SERIES_POSTER_MAP: Record<string, string> = {
+  egg: './characters/runner-card.webp',
+  hero: './characters/hero-card.webp',
+  tactical: './characters/npc-card.webp',
+  plant: './characters/target-card.webp',
+};
+
+const CARD_TONE_FILTERS = [
+  'contrast(1.04) saturate(0.95)',
+  'contrast(1.06) hue-rotate(-8deg) saturate(1.08)',
+  'contrast(1.05) sepia(0.14) saturate(1.12)',
+  'contrast(1.08) hue-rotate(10deg) saturate(1.16)',
+  'contrast(1.07) brightness(1.04) hue-rotate(-14deg) saturate(1.18)',
+  'contrast(1.09) brightness(1.03) hue-rotate(16deg) saturate(1.2)',
+  'contrast(1.12) brightness(1.06) sepia(0.22) saturate(1.3)',
+  'contrast(1.14) brightness(1.08) saturate(1.35)',
+];
+
+export function getCardVisualMeta(DATA, card) {
+  const poster = SERIES_POSTER_MAP[card.series] || './characters/hero-card.webp';
+  const globalIdx = DATA.CARDS.findIndex((c) => c.id === card.id);
+  const seriesCards = DATA.CARDS.filter((c) => c.series === card.series);
+  const idxInSeries = Math.max(0, seriesCards.findIndex((c) => c.id === card.id));
+  const num = `#${String(globalIdx >= 0 ? globalIdx + 1 : 1).padStart(2, '0')}`;
+  const filter = CARD_TONE_FILTERS[idxInSeries % CARD_TONE_FILTERS.length];
+  return { poster, num, filter };
+}
+
 export function createAlbumViews(ctx) {
   const {
     DATA, CARDS_MOD, RARITY_META, esc, cardById, seriesById, ownedCardCount,
@@ -13,20 +41,33 @@ export function createAlbumViews(ctx) {
   function renderCollectibleCard(card, count, opts) {
     const o = opts || {};
     const rMeta = RARITY_META[card.rarity] || RARITY_META.R;
+    const ser = seriesById(card.series);
     const isOwned = count > 0;
     const holo = isOwned && (card.rarity === 'SR' || card.rarity === 'SSR' || card.rarity === 'UR');
+    const vis = getCardVisualMeta(DATA, card);
     return `
       <div class="tgc-card rarity-${card.rarity} ${isOwned ? 'owned' : 'locked'} ${holo ? 'holo' : ''} ${o.compact ? 'compact' : ''}"
-           ${isOwned ? `data-action="inspect-card" data-card="${card.id}"` : ''}>
+           ${isOwned ? `data-action="inspect-card" data-card="${card.id}" role="button" tabindex="0"` : ''}>
         <div class="tgc-inner">
+          <img class="tgc-poster-img" src="${esc(vis.poster)}" alt="${isOwned ? esc(card.name) : '机密档案'}" loading="lazy" decoding="async" style="${isOwned ? `filter:${vis.filter};` : ''}" />
+          ${!isOwned ? `<div class="tgc-blueprint-grid" aria-hidden="true"></div>` : ''}
+          <div class="tgc-scrim" aria-hidden="true"></div>
           <div class="tgc-top">
             <span class="rarity-pill r-${card.rarity}">${rMeta.label}</span>
+            <span class="tgc-num tabular">${vis.num}</span>
             ${isOwned && count > 1 ? `<span class="tgc-count tabular">×${count}</span>` : ''}
             ${o.isNew ? `<span class="new-badge">NEW</span>` : ''}
           </div>
-          <div class="tgc-art">${isOwned ? CARDS_MOD.renderCardArt(card.id) : CARDS_MOD.renderLockedArt(card.rarity)}</div>
-          <div class="tgc-name">${isOwned ? esc(card.name) : '???'}</div>
-          ${o.refund > 0 ? `<div class="dup-chip tabular">重复转化 +${o.refund} 币</div>` : ''}
+          ${!isOwned ? `
+            <div class="tgc-lock-center" aria-hidden="true">
+              <span class="tgc-lock-ring">${icon('lock', 18)}</span>
+              <span class="tgc-classified-tag">机密档案</span>
+            </div>` : ''}
+          <div class="tgc-bottom">
+            <span class="tgc-series-tag">${ser ? esc(ser.short) : ''}</span>
+            <div class="tgc-name">${isOwned ? esc(card.name) : '待解锁档案'}</div>
+            ${o.refund > 0 ? `<div class="dup-chip tabular">重复转化 +${o.refund} 币</div>` : ''}
+          </div>
         </div>
       </div>`;
   }
@@ -87,11 +128,12 @@ export function createAlbumViews(ctx) {
     const seriesHtml = DATA.CARD_SERIES.map((ser) => {
       const sCards = DATA.CARDS.filter((c) => c.series === ser.id);
       const sOwned = sCards.filter((c) => (p.cards[c.id] || 0) > 0).length;
+      const poster = SERIES_POSTER_MAP[ser.id] || './characters/hero-card.webp';
       const can1 = p.coins >= eco.singlePackCost;
       const can5 = p.coins >= eco.fivePackCost;
       return `
         <div class="pack-card">
-          <div class="pack-art" style="background:${ser.packColor};"><div class="pack-art-sheen"></div><span class="pack-art-icon">${icon('package', 34)}</span><span class="pack-art-badge tabular">${sOwned}/${sCards.length}</span></div>
+          <div class="pack-art" style="background:${ser.packColor};"><img class="pack-art-bg" src="${esc(poster)}" alt="" aria-hidden="true" /><div class="pack-art-sheen"></div><span class="pack-art-icon">${icon('package', 30)}</span><span class="pack-art-badge tabular">${sOwned}/${sCards.length}</span></div>
           <div class="pack-info">
             <div class="pack-title">${esc(ser.name)}</div>
             <div class="pack-desc">${esc(ser.desc)}</div>

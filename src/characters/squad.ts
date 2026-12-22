@@ -8,10 +8,13 @@ export interface SquadMemberMeta {
   name: string;
   callsign: string;
   title: string;
+  specialty: string;
   desc: string;
   accent: string;
   accent2: string;
   portraitFile: string;
+  cardFile: string;
+  code: string;
 }
 
 export const SQUAD_EXPRESSIONS: NpcExpression[] = ['idle', 'hype', 'shock', 'laugh', 'proud'];
@@ -22,40 +25,52 @@ export const SQUAD_MEMBERS: Record<SquadRole, SquadMemberMeta> = {
     name: '苍鹰',
     callsign: 'KESTREL',
     title: '先锋队长',
+    specialty: '目标锁定 · 正面突破',
     desc: '佩戴琥珀战术目镜与钛金护肩，带领小队突破每一道知识防线。',
     accent: '#F59E0B',
     accent2: '#10B981',
     portraitFile: './characters/hero.webp',
+    cardFile: './characters/hero-card.webp',
+    code: 'OP-01',
   },
   runner: {
     role: 'runner',
     name: '疾风',
     callsign: 'SWIFT',
     title: '突击尖兵',
+    specialty: '三线切道 · 高速突防',
     desc: '流线型翡翠扫描头盔配推进背包，三线战术突防第一速。',
     accent: '#10B981',
     accent2: '#F59E0B',
     portraitFile: './characters/runner.webp',
+    cardFile: './characters/runner-card.webp',
+    code: 'OP-02',
   },
   target: {
     role: 'target',
     name: '铁隼',
     callsign: 'IRONHAWK',
     title: '巡逻侦察靶机',
+    specialty: '低空悬停 · 拦截靶标',
     desc: '六边形装甲机身配双侧涵道旋翼，雷达拦截行动核心靶标。',
     accent: '#F59E0B',
     accent2: '#EF4444',
     portraitFile: './characters/target.webp',
+    cardFile: './characters/target-card.webp',
+    code: 'OP-03',
   },
   npc: {
     role: 'npc',
     name: '云雀',
     callsign: 'LARK',
     title: '战术情报官',
+    specialty: '全域雷达 · 语音领航',
     desc: '全程无线电陪练，随时播报任务情报、解题技巧与高光连击。',
     accent: '#10B981',
     accent2: '#F59E0B',
     portraitFile: './characters/npc.webp',
+    cardFile: './characters/npc-card.webp',
+    code: 'OP-04',
   },
 };
 
@@ -89,6 +104,14 @@ export function getCharacterPortraitUrl(role: SquadRole): string {
     if (custom) return custom;
   }
   return SQUAD_MEMBERS[role].portraitFile;
+}
+
+export function getCharacterCardUrl(role: SquadRole): string {
+  if (role === 'hero' || role === 'runner' || role === 'target') {
+    const custom = getSkin(role as SkinSlot);
+    if (custom) return custom;
+  }
+  return SQUAD_MEMBERS[role].cardFile;
 }
 
 function renderLarkEyes(expr: NpcExpression): string {
