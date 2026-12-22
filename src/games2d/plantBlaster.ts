@@ -6,18 +6,45 @@ import type {
   ArcadeLaunchOptions,
   ArcadeQuestion,
 } from '../games/types.ts';
+import { getSkin } from '../storage/skins.ts';
 
 const FONT_STACK =
   '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif';
 
-const POD_COLORS = [0x34d399, 0x38bdf8, 0xfacc15];
+const POD_COLORS = [0x10b981, 0xf59e0b, 0xe2e8f0];
 
 function fitPodFont(text: string): number {
   const len = [...text].length;
-  if (len <= 2) return 22;
+  if (len <= 2) return 21;
   if (len <= 4) return 18;
   if (len <= 7) return 15;
   return 13;
+}
+
+function drawChamferTarget(
+  g: Phaser.GameObjects.Graphics,
+  w: number,
+  h: number,
+  cut: number,
+  fill: number,
+  stroke: number
+) {
+  const hw = w / 2;
+  const hh = h / 2;
+  g.fillStyle(fill, 0.95);
+  g.lineStyle(2.5, stroke, 1);
+  g.beginPath();
+  g.moveTo(-hw + cut, -hh);
+  g.lineTo(hw - cut, -hh);
+  g.lineTo(hw, -hh + cut);
+  g.lineTo(hw, hh - cut);
+  g.lineTo(hw - cut, hh);
+  g.lineTo(-hw + cut, hh);
+  g.lineTo(-hw, hh - cut);
+  g.lineTo(-hw, -hh + cut);
+  g.closePath();
+  g.fillPath();
+  g.strokePath();
 }
 
 interface TargetPod {
@@ -39,9 +66,9 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
   const width = Math.max(300, Math.floor(container.clientWidth || 412));
   const height = Math.max(320, Math.floor(container.clientHeight || 420));
 
-  let activeScene: PlantBlasterScene | null = null;
+  let activeScene: RadarBlasterScene | null = null;
 
-  class PlantBlasterScene extends Phaser.Scene {
+  class RadarBlasterScene extends Phaser.Scene {
     private qIndex = 0;
     private score = 0;
     private combo = 0;
@@ -56,15 +83,17 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
     private elapsed = 0;
     private shieldFlash = 0;
 
-    private gridGfx!: Phaser.GameObjects.Graphics;
+    private radarGfx!: Phaser.GameObjects.Graphics;
     private turret!: Phaser.GameObjects.Container;
     private barrel!: Phaser.GameObjects.Rectangle;
-    private sunCore!: Phaser.GameObjects.Container;
+    private beaconCore!: Phaser.GameObjects.Container;
     private pods: TargetPod[] = [];
     private activeLane: 0 | 1 | 2 = 1;
+    private customTargetKey = 'custom_target_skin';
+    private customTargetReady = false;
 
     constructor() {
-      super('PlantBlasterScene');
+      super('RadarBlasterScene');
     }
 
     private laneX(i: number) {
@@ -77,11 +106,11 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
     }
 
     private shieldLineY() {
-      return this.scale.height - 102;
+      return this.scale.height - 100;
     }
 
     private relayoutActors() {
-      if (this.sunCore) this.sunCore.setPosition(44, this.scale.height - 46);
+      if (this.beaconCore) this.beaconCore.setPosition(44, this.scale.height - 46);
       if (this.turret) {
         const tp = this.turretPos();
         this.turret.setPosition(tp.x, tp.y);
@@ -94,9 +123,10 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
 
     create() {
       activeScene = this;
-      this.gridGfx = this.add.graphics();
-      this.createSunCore();
+      this.radarGfx = this.add.graphics();
+      this.createBeaconCore();
       this.createTurret();
+      this.loadCustomTargetSkinIfSet();
       this.scale.on('resize', () => this.relayoutActors());
 
       this.input.keyboard?.on('keydown-ONE', () => this.fireAtLane(0));
@@ -106,34 +136,56 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
       this.input.keyboard?.on('keydown-RIGHT', () => this.aimLane(Math.min(2, this.activeLane + 1) as 0 | 1 | 2));
       this.input.keyboard?.on('keydown-SPACE', () => this.fireAtLane(this.activeLane));
 
-      this.emitHud('点击正确答案能量靶，发射量子豌豆炮！', 'neutral');
+      this.emitHud('点击正确雷达靶标，激光拦截阵开火', 'neutral');
       this.spawnWave();
     }
 
-    private createSunCore() {
-      const c = this.add.container(44, this.scale.height - 52);
-      const glow = this.add.circle(0, 0, 26, 0xfacc15, 0.25);
-      const core = this.add.circle(0, 0, 15, 0xfde047, 1).setStrokeStyle(3, 0xffffff, 0.9);
-      const txt = this.add
-        .text(0, 0, '☀', { fontSize: '16px', color: '#92400e', fontFamily: FONT_STACK })
+    private loadCustomTargetSkinIfSet() {
+      const dataUrl = getSkin('target');
+      if (!dataUrl || !dataUrl.startsWith('data:image/')) return;
+      if (this.textures.exists(this.customTargetKey)) {
+        this.textures.remove(this.customTargetKey);
+      }
+      this.textures.once(`addtexture-${this.customTargetKey}`, () => {
+        if (destroyed) return;
+        this.customTargetReady = true;
+        for (const pod of this.pods) {
+          this.attachSkinToPod(pod.container);
+        }
+      });
+      this.textures.addBase64(this.customTargetKey, dataUrl);
+    }
+
+    private attachSkinToPod(container: Phaser.GameObjects.Container) {
+      if (!this.customTargetReady) return;
+      const img = this.add.image(0, -44, this.customTargetKey);
+      const scale = Math.min(34 / Math.max(1, img.width), 34 / Math.max(1, img.height));
+      img.setScale(scale);
+      container.add(img);
+    }
+
+    private createBeaconCore() {
+      const c = this.add.container(44, this.scale.height - 46);
+      const ring = this.add.circle(0, 0, 20, 0x10b981, 0.14).setStrokeStyle(1.5, 0x10b981, 0.65);
+      const core = this.add.circle(0, 0, 8, 0xf59e0b, 1);
+      const lbl = this.add
+        .text(0, 24, 'RADAR', { fontSize: '9px', color: '#10B981', fontFamily: '"JetBrains Mono", monospace' })
         .setOrigin(0.5);
-      c.add([glow, core, txt]);
+      c.add([ring, core, lbl]);
       c.setDepth(10);
-      this.sunCore = c;
+      this.beaconCore = c;
     }
 
     private createTurret() {
       const pos = this.turretPos();
       const c = this.add.container(pos.x, pos.y);
 
-      const base = this.add.circle(0, 8, 28, 0x064e3b, 1).setStrokeStyle(3.5, 0x34d399, 1);
-      const leafL = this.add.ellipse(-26, 14, 24, 12, 0x10b981, 0.95).setRotation(-0.45);
-      const leafR = this.add.ellipse(26, 14, 24, 12, 0x10b981, 0.95).setRotation(0.45);
-      this.barrel = this.add.rectangle(0, -18, 18, 38, 0x6ee7b7, 1).setStrokeStyle(2.5, 0x022c22, 1);
-      const muzzle = this.add.circle(0, -34, 10, 0x047857, 1).setStrokeStyle(2.5, 0xfde047, 0.9);
-      const eye = this.add.circle(0, 4, 9, 0xfef08a, 1).setStrokeStyle(2, 0x065f46, 1);
+      const base = this.add.rectangle(0, 8, 54, 24, 0x161d26, 1).setStrokeStyle(2.5, 0x10b981, 1);
+      this.barrel = this.add.rectangle(0, -18, 12, 36, 0x94a3b8, 1).setStrokeStyle(2, 0x10151c, 1);
+      const muzzle = this.add.rectangle(0, -35, 16, 7, 0xf59e0b, 1);
+      const optic = this.add.circle(0, 4, 7, 0x10b981, 1).setStrokeStyle(2, 0xfde68a, 1);
 
-      c.add([leafL, leafR, this.barrel, muzzle, base, eye]);
+      c.add([this.barrel, muzzle, base, optic]);
       c.setDepth(20);
       this.turret = c;
     }
@@ -159,7 +211,7 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
         question: this.currentQuestion(),
         statusText,
         statusTone,
-        speedLabel: this.combo >= 3 ? 'FROST ×2' : 'READY',
+        speedLabel: this.combo >= 3 ? 'LOCK ×2' : 'SCANNING',
       });
     }
 
@@ -178,25 +230,24 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
       for (let i = 0; i < 3; i++) {
         const lane = i as 0 | 1 | 2;
         const bx = this.laneX(i);
-        const by = 104 + (i === 1 ? -10 : 8);
+        const by = 104 + (i === 1 ? -8 : 10);
 
         const c = this.add.container(bx, by);
         const col = POD_COLORS[i];
 
         const podW = Math.min(112, Math.floor(this.scale.width * 0.27));
-        const podH = 72;
+        const podH = 70;
 
-        const halo = this.add.ellipse(0, 0, podW + 14, podH + 14, col, 0.18);
-        const body = this.add.rectangle(0, 0, podW, podH, 0x0b1724, 0.94);
-        body.setStrokeStyle(3.2, col, 1);
+        const body = this.add.graphics();
+        drawChamferTarget(body, podW, podH, 10, 0x10151c, col);
 
-        const capTop = this.add.rectangle(0, -podH / 2 + 5, podW - 6, 8, col, 0.92);
+        const capTop = this.add.rectangle(0, -podH / 2 + 5, podW - 22, 5, col, 0.92);
         const keyBadge = this.add
-          .text(-podW / 2 + 12, -podH / 2 + 18, String(i + 1), {
-            fontFamily: FONT_STACK,
-            fontSize: '11px',
+          .text(-podW / 2 + 14, -podH / 2 + 18, `0${i + 1}`, {
+            fontFamily: '"JetBrains Mono", monospace',
+            fontSize: '10px',
             fontStyle: 'bold',
-            color: '#fde047',
+            color: '#F59E0B',
           })
           .setOrigin(0.5);
 
@@ -207,25 +258,28 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
             fontFamily: FONT_STACK,
             fontSize: `${fs}px`,
             fontStyle: 'bold',
-            color: '#f8fafc',
+            color: '#F1F5F9',
             align: 'center',
             wordWrap: { width: podW - 14, useAdvancedWrap: true },
           })
           .setOrigin(0.5);
 
-        c.add([halo, body, capTop, keyBadge, txt]);
+        c.add([body, capTop, keyBadge, txt]);
+        if (this.customTargetReady) {
+          this.attachSkinToPod(c);
+        }
+
         c.setSize(podW + 10, podH + 10);
         c.setInteractive({ useHandCursor: true });
         c.on('pointerdown', () => this.fireAtLane(lane));
         c.setDepth(14);
 
-        // Spawn pop-in animation
-        c.setScale(0.3);
+        c.setScale(0.35);
         this.tweens.add({
           targets: c,
           scale: 1,
-          duration: 280,
-          delay: i * 60,
+          duration: 260,
+          delay: i * 50,
           ease: 'Back.easeOut',
         });
 
@@ -239,7 +293,7 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
         });
       }
 
-      this.emitHud(`第 ${this.qIndex + 1}/${questions.length} 波 · 瞄准正确能量靶开火`, 'neutral');
+      this.emitHud(`第 ${this.qIndex + 1}/${questions.length} 波 · 锁定正确雷达靶标拦截`, 'neutral');
     }
 
     public aimLane(lane: 0 | 1 | 2) {
@@ -267,10 +321,9 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
       const angle = Math.atan2(targetY - tp.y, targetX - tp.x) + Math.PI / 2;
       this.turret.setRotation(angle);
 
-      // Recoil barrel
       this.tweens.add({
         targets: this.barrel,
-        y: -10,
+        y: -11,
         duration: 70,
         yoyo: true,
         ease: 'Quad.easeOut',
@@ -278,22 +331,19 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
 
       callbacks.onSfx('fire');
 
-      // Glowing plasma pea bolt
-      const boltGlow = this.add.circle(tp.x, tp.y - 24, 15, 0x34d399, 0.35).setDepth(18);
       const bolt = this.add
-        .circle(tp.x, tp.y - 24, 9, this.combo >= 2 ? 0xfde047 : 0x6ee7b7, 1)
-        .setStrokeStyle(2.5, 0xffffff, 0.9)
+        .rectangle(tp.x, tp.y - 24, 6, 22, this.combo >= 2 ? 0xf59e0b : 0x10b981, 1)
+        .setRotation(angle)
         .setDepth(19);
 
       this.tweens.add({
-        targets: [bolt, boltGlow],
+        targets: bolt,
         x: targetX,
         y: targetY,
-        duration: 210,
+        duration: 190,
         ease: 'Quad.easeIn',
         onComplete: () => {
           bolt.destroy();
-          boltGlow.destroy();
           this.handlePodHit(pod, q);
         },
       });
@@ -302,15 +352,16 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
     private spawnBurst(x: number, y: number, color: number, count: number) {
       for (let i = 0; i < count; i++) {
         const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
-        const dist = 50 + Math.random() * 120;
-        const p = this.add.circle(x, y, 4 + Math.random() * 4, color, 1).setDepth(25);
+        const dist = 50 + Math.random() * 115;
+        const p = this.add.rectangle(x, y, 6, 6, color, 1).setDepth(25);
         this.tweens.add({
           targets: p,
           x: x + Math.cos(ang) * dist,
           y: y + Math.sin(ang) * dist,
           alpha: 0,
-          scale: 0.15,
-          duration: 420 + Math.random() * 180,
+          scale: 0.2,
+          rotation: 3,
+          duration: 400 + Math.random() * 160,
           ease: 'Cubic.easeOut',
           onComplete: () => p.destroy(),
         });
@@ -321,19 +372,19 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
       const t = this.add
         .text(x, y, msg, {
           fontFamily: FONT_STACK,
-          fontSize: '19px',
+          fontSize: '18px',
           fontStyle: 'bold',
           color,
-          stroke: '#022c22',
+          stroke: '#07120E',
           strokeThickness: 4,
         })
         .setOrigin(0.5)
         .setDepth(30);
       this.tweens.add({
         targets: t,
-        y: y - 52,
+        y: y - 50,
         alpha: 0,
-        duration: 720,
+        duration: 680,
         ease: 'Cubic.easeOut',
         onComplete: () => t.destroy(),
       });
@@ -352,38 +403,26 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
         const pts = 110 + this.combo * 35;
         this.score += pts;
 
-        // Ice-frost/gold shockwave ring
-        const wave = this.add.circle(x, y, 16, 0x34d399, 0.2).setStrokeStyle(4, 0xfde047, 0.95).setDepth(22);
+        const wave = this.add.circle(x, y, 16, 0x10b981, 0.14).setStrokeStyle(3, 0xf59e0b, 0.95).setDepth(22);
         this.tweens.add({
           targets: wave,
-          scale: 6.5,
+          scale: 5.5,
           alpha: 0,
-          duration: 420,
+          duration: 380,
           onComplete: () => wave.destroy(),
         });
 
-        this.spawnBurst(x, y, 0x34d399, 16);
-        this.spawnBurst(x, y, 0xfde047, 10);
-        this.floatText(x, y - 16, `+${pts} 击破!`, '#fef08a');
+        this.spawnBurst(x, y, 0x10b981, 14);
+        this.spawnBurst(x, y, 0xf59e0b, 10);
+        this.floatText(x, y - 16, `+${pts} 拦截`, '#10B981');
         juice.trigger(this.combo >= 3 ? 'large' : 'medium');
-        this.tweens.add({ targets: this.turret, scaleX: 1.16, scaleY: 0.88, duration: 90, yoyo: true, ease: 'Back.easeOut' });
-
-        // Collect sun orb visual flying to sun core
-        const orb = this.add.circle(x, y, 9, 0xfde047, 1).setStrokeStyle(2, 0xffffff).setDepth(24);
-        this.tweens.add({
-          targets: orb,
-          x: this.sunCore.x,
-          y: this.sunCore.y,
-          duration: 420,
-          ease: 'Cubic.easeIn',
-          onComplete: () => orb.destroy(),
-        });
+        this.tweens.add({ targets: this.turret, scaleX: 1.14, scaleY: 0.9, duration: 90, yoyo: true, ease: 'Back.easeOut' });
 
         this.tweens.add({
           targets: pod.container,
-          scale: 1.4,
+          scale: 1.35,
           alpha: 0,
-          duration: 240,
+          duration: 220,
           onComplete: () => pod.container.destroy(true),
         });
 
@@ -391,12 +430,12 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
         callbacks.onNpcReact(
           this.combo >= 3 ? 'hype' : 'proud',
           this.combo >= 3
-            ? `${this.combo} 连击爆金光！草坪彻底守住了！`
-            : '一发入魂！阳光核芯能量拉满！',
-          this.combo >= 3 ? `${this.combo}连爆!` : '精准命中!'
+            ? `${this.combo} 连拦截成功！雷达扇区完全净空！`
+            : '高精度拦截命中！目标已清除！',
+          this.combo >= 3 ? `${this.combo}连击` : '拦截成功'
         );
         this.emitHud(
-          this.combo >= 3 ? `💥 ${this.combo}连爆破靶！+${pts}` : `✅ 精准命中！+${pts}`,
+          this.combo >= 3 ? `${this.combo}连击拦截！+${pts}` : `精准拦截！+${pts}`,
           this.combo >= 3 ? 'hype' : 'good'
         );
 
@@ -411,9 +450,9 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
         this.combo = 0;
         this.shield = Math.max(1, this.shield - 1);
         const fx = juice.trigger('small');
-        this.shieldFlash = fx.allowFlash ? 0.45 : 0;
-        this.spawnBurst(x, y, 0xfb7185, 10);
-        this.floatText(x, y - 16, `正解: ${q.answer}`, '#fda4af');
+        this.shieldFlash = fx.allowFlash ? 0.42 : 0;
+        this.spawnBurst(x, y, 0xef4444, 10);
+        this.floatText(x, y - 16, `正解: ${q.answer}`, '#FCA5A5');
         this.tweens.add({
           targets: pod.container,
           x: pod.container.x + 10,
@@ -424,12 +463,11 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
         callbacks.onSfx('gate_bad');
         callbacks.onNpcReact(
           'shock',
-          `金属弹开啦！提示：正确答案是「${q.answer}」！`,
-          '再瞄准'
+          `护甲偏转！正确拦截靶标是「${q.answer}」！`,
+          '重新锁定'
         );
-        this.emitHud(`弹开了～再试试！提示：「${q.answer}」`, 'bad');
+        this.emitHud(`偏转 · 正确靶标是「${q.answer}」`, 'bad');
 
-        // Advance smoothly after a brief pause so kids stay engaged without frustration
         this.time.delayedCall(820, () => {
           if (destroyed || this.finishing) return;
           this.qIndex += 1;
@@ -457,47 +495,72 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
       });
       callbacks.onNpcReact(
         res.accuracy >= 80 ? 'hype' : 'proud',
-        `防线胜利！${res.tier} 级评价，${res.correct}/${res.total} 靶击破！`,
-        '防线结算'
+        `防空阵地防守完成！${res.tier} 级评价，${res.correct}/${res.total} 目标拦截！`,
+        '雷达结算'
       );
       callbacks.onComplete(res);
     }
 
     private drawArena() {
-      const g = this.gridGfx;
+      const g = this.radarGfx;
       const w = this.scale.width;
       const h = this.scale.height;
+      const tp = this.turretPos();
+      const sy = this.shieldLineY();
       g.clear();
 
-      // Tactical night cyber-emerald lawn backdrop
-      g.fillGradientStyle(0x051812, 0x051812, 0x09291d, 0x071d14, 1);
+      // Deep tactical radar backdrop
+      g.fillStyle(0x07120e, 1);
       g.fillRect(0, 0, w, h);
 
-      // Subtle glowing tactical grid
-      const cols = 6;
-      const rows = 8;
-      g.lineStyle(1, 0x34d399, 0.14);
-      for (let i = 1; i < cols; i++) {
-        g.lineBetween((w / cols) * i, 0, (w / cols) * i, h);
-      }
-      for (let j = 1; j < rows; j++) {
-        g.lineBetween(0, (h / rows) * j, w, (h / rows) * j);
+      // 1px Tactical grid
+      g.lineStyle(1, 0x10b981, 0.09);
+      for (let x = 0; x < w; x += 36) g.lineBetween(x, 0, x, h);
+      for (let y = 0; y < h; y += 36) g.lineBetween(0, y, w, y);
+
+      // Concentric radar range rings centered at turret
+      const maxR = Math.max(w, h) * 0.9;
+      g.lineStyle(1.2, 0x10b981, 0.24);
+      for (const f of [0.25, 0.5, 0.75, 1.0]) {
+        g.strokeCircle(tp.x, tp.y, maxR * f);
       }
 
-      // 3 lane strips
-      for (let i = 0; i < 3; i++) {
-        const lx = this.laneX(i);
-        g.fillStyle(POD_COLORS[i], 0.05);
-        g.fillRect(lx - w * 0.13, 0, w * 0.26, this.shieldLineY());
+      // Sweeping green radar beam
+      const sweep = -Math.PI + ((this.elapsed * 0.85) % 1) * Math.PI;
+      g.fillStyle(0x10b981, 0.12);
+      g.beginPath();
+      g.moveTo(tp.x, tp.y);
+      g.arc(tp.x, tp.y, maxR, sweep - 0.35, sweep);
+      g.closePath();
+      g.fillPath();
+      g.lineStyle(2, 0x34d399, 0.7);
+      g.lineBetween(tp.x, tp.y, tp.x + Math.cos(sweep) * maxR, tp.y + Math.sin(sweep) * maxR);
+
+      // Live dashed targeting laser from turret toward active pod!
+      const targetPod = this.pods.find((p) => p.lane === this.activeLane && !p.hit) || this.pods[0];
+      if (targetPod) {
+        const tx = targetPod.container.x;
+        const ty = targetPod.container.y;
+        const segs = 12;
+        g.lineStyle(1.6, 0xf59e0b, 0.65);
+        for (let s = 0; s < segs; s += 2) {
+          const t0 = s / segs;
+          const t1 = (s + 1) / segs;
+          g.lineBetween(
+            Phaser.Math.Linear(tp.x, tx, t0),
+            Phaser.Math.Linear(tp.y - 20, ty, t0),
+            Phaser.Math.Linear(tp.x, tx, t1),
+            Phaser.Math.Linear(tp.y - 20, ty, t1)
+          );
+        }
       }
 
-      // Alloy nut shield line
-      const sy = this.shieldLineY();
-      g.lineStyle(4, this.shieldFlash > 0 ? 0xfb7185 : 0x34d399, 0.85);
+      // Alloy perimeter shield line
+      g.lineStyle(3, this.shieldFlash > 0 ? 0xef4444 : 0x10b981, 0.85);
       g.lineBetween(14, sy, w - 14, sy);
       for (let x = 28; x < w - 20; x += 48) {
-        g.fillStyle(this.shieldFlash > 0 ? 0xfb7185 : 0x10b981, 0.75);
-        g.fillRoundedRect(x - 10, sy - 6, 20, 12, 4);
+        g.fillStyle(this.shieldFlash > 0 ? 0xef4444 : 0x10b981, 0.7);
+        g.fillRect(x - 10, sy - 4, 20, 8);
       }
     }
 
@@ -514,17 +577,15 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
 
       this.drawArena();
 
-      // Sun core gentle pulse
-      this.sunCore.setScale(1 + Math.sin(this.elapsed * 3.5) * 0.06);
+      this.beaconCore.setScale(1 + Math.sin(this.elapsed * 3.2) * 0.06);
 
-      // Drift pods gently downward while patrolling slightly horizontally
       const maxDropY = this.shieldLineY() - 52;
       for (const pod of this.pods) {
         if (pod.hit) continue;
         if (!this.waveLock) {
-          pod.y = Math.min(maxDropY, pod.y + dt * 16);
+          pod.y = Math.min(maxDropY, pod.y + dt * 15);
         }
-        const sway = Math.sin(this.elapsed * 1.9 + pod.phase) * 10;
+        const sway = Math.sin(this.elapsed * 1.9 + pod.phase) * 9;
         pod.container.setPosition(pod.baseX + sway, pod.y);
       }
     }
@@ -535,7 +596,7 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
     parent: container,
     width,
     height,
-    backgroundColor: '#051812',
+    backgroundColor: '#07120e',
     scale: {
       mode: Phaser.Scale.RESIZE,
       autoCenter: Phaser.Scale.CENTER_BOTH,
@@ -544,7 +605,7 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
       antialias: true,
       powerPreference: 'default',
     },
-    scene: [PlantBlasterScene],
+    scene: [RadarBlasterScene],
   });
 
   return {

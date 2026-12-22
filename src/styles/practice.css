@@ -1,9 +1,9 @@
 /* ==================== 语文互动拼读碰撞舞台 ==================== */
 .blend-stage {
   width: 100%;
-  background: rgba(5, 11, 29, 0.72);
-  border: 1.5px solid rgba(56, 189, 248, 0.4);
-  border-radius: 16px;
+  background: var(--bg-void);
+  border: 1px solid var(--border-crisp);
+  border-radius: 4px;
   padding: 14px 12px;
   text-align: center;
 }
@@ -21,21 +21,21 @@
   align-items: center;
   min-width: 72px;
   padding: 10px 12px;
-  border-radius: 16px;
+  border-radius: 4px;
   cursor: pointer;
-  border: 2px solid rgba(56, 189, 248, 0.55);
-  background: linear-gradient(145deg, rgba(14, 165, 233, 0.28), rgba(30, 58, 138, 0.55));
-  color: #fff;
-  transition: transform 0.35s cubic-bezier(0.22, 1.3, 0.36, 1), box-shadow 0.25s ease;
+  border: 1.5px solid #10B981;
+  background: var(--surface-2);
+  color: #F1F5F9;
+  transition: transform 0.35s cubic-bezier(0.22, 1.3, 0.36, 1), border-color 0.25s ease;
 }
 .blend-tile.final {
-  border-color: rgba(251, 191, 36, 0.65);
-  background: linear-gradient(145deg, rgba(245, 158, 11, 0.28), rgba(146, 64, 14, 0.55));
+  border-color: #F59E0B;
+  background: var(--surface-2);
 }
 .blend-tile.medial {
   min-width: 58px;
-  border-color: rgba(168, 85, 247, 0.6);
-  background: linear-gradient(145deg, rgba(168, 85, 247, 0.28), rgba(76, 29, 149, 0.55));
+  border-color: #94A3B8;
+  background: var(--surface-2);
 }
 .blend-tile.tapped { box-shadow: 0 0 18px rgba(56, 189, 248, 0.7); transform: scale(1.06); }
 .blend-tile.collide-left { transform: translateX(12px) scale(1.04); }
@@ -53,15 +53,15 @@
 .burst-syllable { font-size: 28px; font-weight: 900; color: #fef08a; text-shadow: 0 0 12px rgba(251, 191, 36, 0.6); }
 .burst-word { font-size: 13.5px; font-weight: 800; color: #e0f2fe; }
 .btn-blend-go {
-  border: 2px solid #fde047;
-  background: linear-gradient(135deg, #f59e0b, #ef4444);
-  color: #fff;
+  border: 1px solid #FDE68A;
+  background: #F59E0B;
+  color: #080B0F;
   font-weight: 900;
   font-size: 14.5px;
   padding: 9px 20px;
-  border-radius: 999px;
+  min-height: 44px;
+  border-radius: 4px;
   cursor: pointer;
-  box-shadow: 0 0 18px rgba(245, 158, 11, 0.4);
 }
 .btn-blend-go:hover { filter: brightness(1.1); }
 .blend-tip { font-size: 12px; color: #93c5fd; margin-top: 8px; }
@@ -145,47 +145,47 @@
 /* ==================== 数学 7 大动态原理动画卡片 ==================== */
 .math-anim-toggle-row { display: flex; justify-content: center; margin: 6px 0 8px; }
 .btn-anim-hint {
-  border: 1.5px solid rgba(251, 191, 36, 0.65);
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(56, 189, 248, 0.22));
-  color: #fef08a;
+  border: 1px solid rgba(245, 158, 11, 0.65);
+  background: var(--surface-2);
+  color: #FDE68A;
   font-size: 13px;
   font-weight: 800;
   padding: 7px 16px;
-  border-radius: 999px;
+  min-height: 44px;
+  border-radius: 4px;
   cursor: pointer;
 }
 .math-anim-card {
   width: 100%;
   margin: 8px 0 10px;
   padding: 12px;
-  border-radius: 16px;
-  background: rgba(5, 11, 29, 0.88);
-  border: 1.5px solid rgba(56, 189, 248, 0.48);
-  box-shadow: inset 0 0 20px rgba(56, 189, 248, 0.08);
+  border-radius: 4px;
+  background: var(--bg-void);
+  border: 1px solid var(--border-crisp);
   text-align: center;
 }
 .anim-header {
   display: flex; align-items: center; justify-content: space-between;
   gap: 8px; flex-wrap: wrap; margin-bottom: 8px;
 }
-.anim-title { font-size: 13px; font-weight: 900; color: #7dd3fc; }
+.anim-title { font-size: 13px; font-weight: 900; color: #10B981; }
 .anim-steps { display: flex; gap: 4px; }
 .anim-step-pill {
-  border: 1px solid rgba(96, 165, 250, 0.35);
-  background: rgba(15, 28, 60, 0.85);
-  color: #94a3b8;
+  border: 1px solid var(--border-crisp);
+  background: var(--surface-2);
+  color: #94A3B8;
   font-size: 11px; font-weight: 800;
-  padding: 3px 8px; border-radius: 999px; cursor: pointer;
+  padding: 4px 8px; border-radius: 3px; cursor: pointer;
 }
 .anim-step-pill.active {
-  background: #fbbf24; border-color: #fef08a; color: #0f172a;
+  background: #F59E0B; border-color: #FDE68A; color: #080B0F;
 }
 .ma-equation {
   display: flex; align-items: center; justify-content: center; gap: 6px;
-  font-size: 20px; font-weight: 900; color: #f8fafc; margin-bottom: 8px; flex-wrap: wrap;
+  font-size: 20px; font-weight: 900; color: #F1F5F9; margin-bottom: 8px; flex-wrap: wrap;
 }
-.ma-eq-hi { color: #38bdf8; }
-.ma-eq-ans { color: #fde047; }
+.ma-eq-hi { color: #10B981; }
+.ma-eq-ans { color: #F59E0B; }
 .ma-make10-row, .ma-break-row, .ma-shop-row {
   display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 6px 0;
 }
@@ -221,23 +221,23 @@
   font-size: 20px; font-weight: 900; display: flex; align-items: center; justify-content: center;
   border: 2px solid #bae6fd;
 }
-.ma-branches { display: flex; gap: 48px; color: #38bdf8; font-weight: 900; font-size: 16px; }
+.ma-branches { display: flex; gap: 48px; color: #F59E0B; font-weight: 900; font-size: 16px; }
 .ma-bond-baskets { display: flex; gap: 16px; }
 .ma-basket { min-width: 78px; }
-.ma-basket.active { border-color: #fde047; }
+.ma-basket.active { border-color: #F59E0B; }
 .ma-basket-dots { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; font-size: 16px; min-height: 24px; }
-.ma-q-mark { font-size: 18px; font-weight: 900; color: #fde047; }
-.frog-svg { width: 100%; max-width: 340px; height: auto; display: block; margin: 0 auto; background: rgba(255, 255, 255, 0.94); border-radius: 12px; padding: 4px; }
+.ma-q-mark { font-size: 18px; font-weight: 900; color: #F59E0B; }
+.frog-svg { width: 100%; max-width: 340px; height: auto; display: block; margin: 0 auto; background: rgba(255, 255, 255, 0.94); border-radius: 4px; padding: 4px; }
 .ma-abacus-stage { display: flex; align-items: flex-end; justify-content: center; gap: 18px; padding: 8px 0; }
 .ma-rod-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .ma-rod {
-  width: 46px; min-height: 92px; border-bottom: 4px solid #fbbf24;
+  width: 46px; min-height: 92px; border-bottom: 4px solid #F59E0B;
   display: flex; flex-direction: column-reverse; align-items: center; gap: 2px; padding-bottom: 4px;
   position: relative;
 }
 .ma-bead { width: 28px; height: 9px; border-radius: 999px; display: block; }
-.ma-bead.tens { background: linear-gradient(90deg, #38bdf8, #2563eb); }
-.ma-bead.ones { background: linear-gradient(90deg, #f472b6, #a855f7); }
+.ma-bead.tens { background: #10B981; }
+.ma-bead.ones { background: #F59E0B; }
 .ma-bead.glow-gold { background: linear-gradient(90deg, #fde047, #f59e0b); box-shadow: 0 0 8px #fde047; }
 .ma-bead.pop-gold { animation: pop 0.4s ease; box-shadow: 0 0 12px #fde047; }
 .ma-carry-arrow { font-size: 12px; font-weight: 900; color: #fde047; }
@@ -260,36 +260,36 @@
 .btn-anim-play, .btn-anim-next {
   border-radius: 999px; padding: 6px 14px; font-size: 12.5px; font-weight: 800; cursor: pointer;
 }
-.btn-anim-play { background: linear-gradient(135deg, #0ea5e9, #6366f1); border: 1.5px solid #bae6fd; color: #fff; }
-.btn-anim-next { background: rgba(15, 28, 60, 0.9); border: 1.5px solid rgba(56, 189, 248, 0.4); color: #bae6fd; }
+.btn-anim-play { background: #F59E0B; border: 1px solid #FDE68A; color: #080B0F; }
+.btn-anim-next { background: var(--surface-2); border: 1px solid var(--border-crisp); color: #E2E8F0; }
 
 /* ==================== 英语口语跟读卡片 ==================== */
 .speak-stage {
   width: 100%;
-  background: rgba(5, 11, 29, 0.72);
-  border: 1.5px solid rgba(56, 189, 248, 0.48);
-  border-radius: 16px;
+  background: var(--bg-void);
+  border: 1px solid var(--border-crisp);
+  border-radius: 4px;
   padding: 16px 12px;
   text-align: center;
 }
 .speak-emoji { font-size: 40px; line-height: 1.1; }
-.speak-target { font-size: 28px; font-weight: 900; color: #fef08a; margin: 6px 0 2px; word-break: break-word; }
-.speak-zh { font-size: 14px; color: #bae6fd; margin-bottom: 12px; }
+.speak-target { font-size: 28px; font-weight: 900; color: #FDE68A; margin: 6px 0 2px; word-break: break-word; }
+.speak-zh { font-size: 14px; color: #CBD5E1; margin-bottom: 12px; }
 .speak-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .btn-speak-listen, .btn-speak-mic, .btn-speak-done {
-  border-radius: 999px; padding: 8px 15px; font-size: 13.5px; font-weight: 800; cursor: pointer;
+  border-radius: 4px; padding: 8px 15px; min-height: 44px; font-size: 13.5px; font-weight: 800; cursor: pointer;
 }
-.btn-speak-listen { background: rgba(15, 28, 60, 0.95); border: 1.5px solid #38bdf8; color: #e0f2fe; }
-.btn-speak-listen.slow { border-color: #a855f7; color: #e9d5ff; }
-.btn-speak-mic { background: linear-gradient(135deg, #0ea5e9, #8b5cf6); border: 1.5px solid #bae6fd; color: #fff; }
+.btn-speak-listen { background: var(--surface-2); border: 1px solid #10B981; color: #F1F5F9; }
+.btn-speak-listen.slow { border-color: #F59E0B; color: #FDE68A; }
+.btn-speak-mic { background: #F59E0B; border: 1px solid #FDE68A; color: #080B0F; }
 .btn-speak-mic.active { animation: pulseGlow 0.7s ease-in-out infinite alternate; }
-.btn-speak-done { background: linear-gradient(135deg, #10b981, #059669); border: 1.5px solid #6ee7b7; color: #fff; margin-top: 10px; }
+.btn-speak-done { background: #10B981; border: 1px solid #6EE7B7; color: #080B0F; margin-top: 10px; }
 .speak-wave {
   display: flex; align-items: center; justify-content: center; gap: 5px; height: 28px; margin: 12px auto 4px;
 }
 .speak-wave span {
-  width: 5px; height: 10px; border-radius: 999px;
-  background: linear-gradient(180deg, #38bdf8, #a855f7);
+  width: 5px; height: 10px; border-radius: 2px;
+  background: #F59E0B;
   animation: waveBar 0.8s ease-in-out infinite;
 }
 .speak-wave span:nth-child(2) { animation-delay: 0.1s; }
@@ -310,11 +310,11 @@
 .drill-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; }
 .lab-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; justify-content: center; }
 .lab-tab {
-  border: 1px solid rgba(56, 189, 248, 0.38);
-  background: rgba(15, 28, 60, 0.85); color: #cbd5e1;
-  border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+  border: 1px solid var(--border-crisp);
+  background: var(--surface-2); color: #CBD5E1;
+  border-radius: 3px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
 }
-.lab-tab.active { background: #0ea5e9; border-color: #bae6fd; color: #fff; }
+.lab-tab.active { background: #F59E0B; border-color: #FDE68A; color: #080B0F; }
 
 /* Mobile polish */
 @media (max-width: 480px) {

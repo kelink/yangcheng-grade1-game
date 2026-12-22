@@ -7,10 +7,10 @@ export function esc(str: unknown): string {
 }
 
 export const MODE_META: Record<string, { name: string; icon: string; sub: string }> = {
-  mix: { name: '全科巅峰大乱斗', icon: '🔥', sub: '语数英轮流上场，直接冲刺封神' },
-  cn: { name: '超能语文舱', icon: '🥟', sub: '新统编版语文（拼音·拼读·田字格·阅读）' },
-  math: { name: '高能数学实验室', icon: '🚂', sub: '新人教版数学（7大原理动画·凑十·购物街）' },
-  en: { name: '霓虹英语频道', icon: '🎧', sub: '广州《英语口语》（听力·对话·口语·书写）' },
+  mix: { name: '全科巅峰大乱斗', icon: 'MIX', sub: '语数英轮流上场，全面冲刺' },
+  cn: { name: '语文同步特训舱', icon: 'CN', sub: '新统编版语文（拼音·拼读·田字格·阅读）' },
+  math: { name: '数学原理实验室', icon: 'MATH', sub: '新人教版数学（7大原理动画·凑十·购物街）' },
+  en: { name: '广州英语口语舱', icon: 'EN', sub: '广州《英语口语》（听力·对话·口语·书写）' },
 };
 
 export const RARITY_META: Record<string, { label: string; name: string; color: string }> = {
@@ -31,7 +31,7 @@ export const MATH_LAB_PRESETS = [
 ];
 
 export const starsText = (n: number): string =>
-  Array.from({ length: 3 }, (_, i) => (i < n ? '⭐' : '☆')).join('');
+  Array.from({ length: 3 }, (_, i) => (i < n ? '★' : '☆')).join('');
 
 export function sumStats(
   units: Array<{ id: string }>,
@@ -98,7 +98,7 @@ export function createConfettiController() {
 
   function launch(count = 40, colorsOverride?: string[]) {
     if (!cctx || !confettiCanvas) return;
-    const colors = colorsOverride || ['#38bdf8', '#fbbf24', '#10b981', '#a855f7', '#fb7185', '#fde047'];
+    const colors = colorsOverride || ['#F59E0B', '#FDE68A', '#10B981', '#E2E8F0'];
     for (let i = 0; i < count; i++) {
       particles.push({
         x: confettiCanvas.width * (0.15 + Math.random() * 0.7),

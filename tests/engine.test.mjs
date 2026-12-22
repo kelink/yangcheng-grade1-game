@@ -8,7 +8,17 @@ import { BATTLE_FX_API as BATTLE_MOD } from '../src/arena/battleFx.ts';
 import { NPC_API as NPC_MOD } from '../src/npc/npc.ts';
 import { createGameEngine } from '../src/curriculum/engine.ts';
 import { buildArcadeDeck, computeArcadeResult } from '../src/games/adapter.ts';
+import { ARCADE_GAMES } from '../src/games/registry.ts';
 import { createJuice } from '../src/arena/juice.ts';
+import { icon } from '../src/ui/icons.ts';
+import {
+  fitSkinDimensions,
+  getSkin,
+  resetAllSkins,
+  resetSkin,
+  setSkin,
+} from '../src/storage/skins.ts';
+import { generateBattleReportPoster } from '../src/ui/poster.ts';
 
 test('v4 data bank integrity: every CN unit has >= 10 items, blends, traces, and valid unique options', () => {
   const cnUnits = DATA.UNITS.filter((u) => u.subject === 'cn');
@@ -292,7 +302,7 @@ test('v5 save migration from v3/v4 preserves progress and adds battleTheme=titan
   assert.equal(p.semester, '1B');
   assert.equal(p.subject, 'math');
   assert.equal(p.practiceLength, 16);
-  assert.equal(p.battleTheme, 'titan');
+  assert.equal(p.battleTheme, 'delta');
   engine.setBattleTheme('pvz');
   assert.equal(engine.getState().progress.battleTheme, 'pvz');
   assert.equal(engine.getState().progress.audioSettings.npcEnabled, true);
@@ -614,4 +624,116 @@ test('v7 juice helper: trauma decays, hit-stop never traps time, WCAG flash cap,
   const off = reduced.step(0.016, 10, 0.02);
   assert.equal(off.x, 0);
   assert.equal(off.y, 0);
+});
+
+test('v7 icons module: renders single-color vector SVGs with zero emojis', () => {
+  const names = [
+    'crosshair', 'orbit', 'coin', 'cards', 'star', 'flame', 'headphones',
+    'chart', 'layers', 'pause', 'play', 'volume', 'gamepad', 'rocket',
+    'book', 'radar', 'gauge', 'shield', 'trophy', 'download', 'refresh',
+    'close', 'chevronRight', 'chevronLeft', 'check', 'lock', 'upload', 'trash',
+  ];
+  for (const name of names) {
+    const svg = icon(name, 16);
+    assert.ok(svg.includes('<svg') && svg.includes('</svg>'), `missing svg for ${name}`);
+    assert.ok(svg.includes('stroke="currentColor"'), `icon ${name} must use currentColor`);
+    assert.equal(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(svg), false, `emoji found in icon ${name}`);
+  }
+});
+
+test('v7 skins storage & aspect-ratio clamping: <=256px and localStorage CRUD', () => {
+  const d1 = fitSkinDimensions(1024, 512, 256);
+  assert.equal(d1.width, 256);
+  assert.equal(d1.height, 128);
+  const d2 = fitSkinDimensions(120, 240, 256);
+  assert.equal(d2.width, 120);
+  assert.equal(d2.height, 240);
+
+  const memStore = new Map();
+  const prevWindow = globalThis.window;
+  globalThis.window = {
+    localStorage: {
+      getItem: (k) => (memStore.has(k) ? memStore.get(k) : null),
+      setItem: (k, v) => memStore.set(k, String(v)),
+      removeItem: (k) => memStore.delete(k),
+    },
+  };
+  try {
+    assert.equal(getSkin('hero'), null);
+    setSkin('hero', 'data:image/webp;base64,AAAA');
+    setSkin('runner', 'data:image/png;base64,BBBB');
+    assert.equal(getSkin('hero'), 'data:image/webp;base64,AAAA');
+    assert.equal(getSkin('runner'), 'data:image/png;base64,BBBB');
+    resetSkin('hero');
+    assert.equal(getSkin('hero'), null);
+    assert.equal(getSkin('runner'), 'data:image/png;base64,BBBB');
+    resetAllSkins();
+    assert.equal(getSkin('runner'), null);
+  } finally {
+    globalThis.window = prevWindow;
+  }
+});
+
+test('v7 poster generator & arcade registry: builds 900x1200 report PNG cleanly', () => {
+  assert.equal(ARCADE_GAMES.length, 3);
+  for (const g of ARCADE_GAMES) {
+    assert.equal(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(g.title + g.icon), false, `emoji in arcade meta ${g.id}`);
+  }
+
+  const noop = () => {};
+  const gradStub = { addColorStop: noop };
+  const fakeCtx = {
+    fillStyle: '',
+    strokeStyle: '',
+    lineWidth: 1,
+    font: '',
+    textAlign: 'left',
+    fillRect: noop,
+    strokeRect: noop,
+    beginPath: noop,
+    closePath: noop,
+    moveTo: noop,
+    lineTo: noop,
+    arc: noop,
+    ellipse: noop,
+    fill: noop,
+    stroke: noop,
+    fillText: noop,
+    save: noop,
+    restore: noop,
+    translate: noop,
+    rotate: noop,
+    createRadialGradient: () => gradStub,
+    createLinearGradient: () => gradStub,
+  };
+  const fakeCanvas = {
+    width: 0,
+    height: 0,
+    getContext: () => fakeCtx,
+    toDataURL: (type) => (type === 'image/png' ? 'data:image/png;base64,MOCKPNG' : ''),
+  };
+
+  for (const themeId of ['delta', 'titan']) {
+    const out = generateBattleReportPoster(
+      {
+        source: 'arcade',
+        themeId,
+        title: '2D / 3D 战术街机',
+        subtitle: '全科巅峰混合',
+        tier: 'SSS',
+        tierLabel: '教科书级封神！',
+        accuracy: 100,
+        correct: 8,
+        total: 8,
+        maxCombo: 8,
+        starsEarned: 3,
+        coinsEarned: 120,
+        score: 1840,
+      },
+      fakeCanvas
+    );
+    assert.equal(fakeCanvas.width, 900);
+    assert.equal(fakeCanvas.height, 1200);
+    assert.equal(out, 'data:image/png;base64,MOCKPNG');
+  }
 });

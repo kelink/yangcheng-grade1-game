@@ -80,7 +80,7 @@ function createDefaultProgress() {
     subject: 'cn',
     difficulty: 'normal',
     practiceLength: 12, // 8 | 12 | 16
-    battleTheme: 'titan', // titan | delta | eggy | pvz
+    battleTheme: 'delta', // delta | titan | eggy | pvz
     coins: 25,
     cards: {}, // { [cardId]: count }
     arcadeStats: {}, // { [gameId]: { runs, bestScore, bestCombo, bestTier, totalCoins } }

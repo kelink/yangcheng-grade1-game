@@ -189,9 +189,9 @@
 }
 
 .btn-draw-five {
-  background: linear-gradient(135deg, #f59e0b 0%, #db2777 100%);
-  color: #fff;
-  box-shadow: 0 3px 0 #831843;
+  background: #F59E0B;
+  color: #080B0F;
+  border: 1px solid #FDE68A;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -241,14 +241,13 @@
   transform: translateY(-3px);
 }
 
-.tgc-card.rarity-R { background: linear-gradient(135deg, #60a5fa, #2563eb); }
-.tgc-card.rarity-SR { background: linear-gradient(135deg, #c084fc, #7c3aed, #38bdf8); }
-.tgc-card.rarity-SSR { background: linear-gradient(135deg, #fef08a, #f59e0b, #fb923c, #fde047); }
+.tgc-card.rarity-R { background: #334155; }
+.tgc-card.rarity-SR { background: #10B981; }
+.tgc-card.rarity-SSR { background: #F59E0B; }
 .tgc-card.rarity-UR {
-  background: linear-gradient(120deg, #ff6b9d, #ffd166, #06d6a0, #4cc9f0, #c084fc, #ff6b9d);
+  background: linear-gradient(120deg, #F59E0B, #FDE68A, #10B981, #F59E0B);
   background-size: 300% 300%;
   animation: prismBorder 3.2s linear infinite;
-  box-shadow: 0 0 18px rgba(192, 132, 252, 0.55);
 }
 
 @keyframes prismBorder {
@@ -302,10 +301,10 @@
   letter-spacing: 0.4px;
 }
 
-.rarity-pill.r-R { background: #2563eb; }
-.rarity-pill.r-SR { background: #7c3aed; }
-.rarity-pill.r-SSR { background: linear-gradient(135deg, #d97706, #f59e0b); }
-.rarity-pill.r-UR { background: linear-gradient(135deg, #db2777, #7c3aed, #06b6d4); }
+.rarity-pill.r-R { background: #334155; }
+.rarity-pill.r-SR { background: #047857; }
+.rarity-pill.r-SSR { background: #B45309; }
+.rarity-pill.r-UR { background: #F59E0B; color: #080B0F; }
 
 .tgc-count {
   font-size: 11px;
@@ -572,14 +571,12 @@
   transition: transform 0.12s ease-out;
 }
 
-.inspect-modal.rarity-R { background: linear-gradient(155deg, #dbeafe, #93c5fd); border: 4px solid #2563eb; }
-.inspect-modal.rarity-SR { background: linear-gradient(155deg, #f3e8ff, #c4b5fd); border: 4px solid #7c3aed; }
-.inspect-modal.rarity-SSR { background: linear-gradient(155deg, #fef9c3, #fbbf24); border: 4px solid #d97706; }
+.inspect-modal.rarity-R { background: #10151C; border: 2px solid #64748B; }
+.inspect-modal.rarity-SR { background: #10151C; border: 2px solid #10B981; }
+.inspect-modal.rarity-SSR { background: #10151C; border: 2px solid #F59E0B; }
 .inspect-modal.rarity-UR {
-  background: linear-gradient(135deg, #fce7f3, #fef08a, #ccfbf1, #e0e7ff);
-  border: 5px solid #db2777;
-  background-size: 260% 260%;
-  animation: prismBorder 3.5s ease infinite;
+  background: #080B0F;
+  border: 2px solid #FDE68A;
 }
 
 .inspect-glare {

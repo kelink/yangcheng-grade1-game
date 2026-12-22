@@ -11,6 +11,7 @@ import { recordArcadeResult } from '../storage/storage.ts';
 import type { AudioController } from '../audio/audio.ts';
 import type { BattleTheme, NpcExpression, SaveDataV7, Subject } from '../types/index.ts';
 import { esc } from './dom.ts';
+import { icon, type IconName } from './icons.ts';
 
 export type ArcadePhase = 'hub' | 'briefing' | 'loading' | 'playing' | 'result';
 
@@ -69,8 +70,8 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
     unitLabel: '全科巅峰混合',
     hud: null,
     npcExpr: 'idle',
-    npcLine: '三大街机大挑战已开机！选一款开飙吧～',
-    npcBadge: '街机大厅',
+    npcLine: '战术街机阵地已就绪，选定出击模式！',
+    npcBadge: '战术大厅',
     result: null,
     errorMsg: '',
     shuffleIdx: 0,
@@ -97,8 +98,8 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
     state.unitId = opts?.unitId ?? null;
     state.unitLabel = opts?.unitLabel || (state.subject === 'mix' ? '全科巅峰混合' : '一年级精选');
     state.npcExpr = 'hype';
-    state.npcLine = '欢迎来到 2D / 3D 街机大挑战！全部对接一年级真题，玩出 SSS！';
-    state.npcBadge = '街机大厅';
+    state.npcLine = '欢迎进入 2D / 3D 战术街机大厅，全部对接广州一年级真题库！';
+    state.npcBadge = '战术大厅';
     deps.audio.sfxTap();
     deps.onRender();
   }
@@ -162,9 +163,9 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
     const ctrl1 = document.getElementById('arcade-ctrl-1');
     const ctrl2 = document.getElementById('arcade-ctrl-2');
 
-    if (progressEl) progressEl.textContent = `关 ${h.index}/${h.total}`;
+    if (progressEl) progressEl.textContent = `波次 ${h.index}/${h.total}`;
     if (scoreEl) scoreEl.textContent = `${h.score} 分`;
-    if (comboEl) comboEl.textContent = h.combo > 0 ? `🔥 ${h.combo}连` : `🛡 ${h.shield}`;
+    if (comboEl) comboEl.textContent = h.combo > 0 ? `COMBO ${h.combo}x` : `护盾 ${h.shield}`;
     if (speedEl && h.speedLabel) speedEl.textContent = h.speedLabel;
 
     if (h.question) {
@@ -172,9 +173,9 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
         h.question.subject === 'cn' ? '语文' : h.question.subject === 'math' ? '数学' : '英语';
       if (qTagEl) qTagEl.textContent = `${subjLabel} · ${h.question.unitLabel}`;
       if (qTextEl) qTextEl.textContent = h.question.prompt;
-      if (ctrl0) ctrl0.textContent = `1 · ${h.question.choices[0]}`;
-      if (ctrl1) ctrl1.textContent = `2 · ${h.question.choices[1]}`;
-      if (ctrl2) ctrl2.textContent = `3 · ${h.question.choices[2]}`;
+      if (ctrl0) ctrl0.textContent = `01 · ${h.question.choices[0]}`;
+      if (ctrl1) ctrl1.textContent = `02 · ${h.question.choices[1]}`;
+      if (ctrl2) ctrl2.textContent = `03 · ${h.question.choices[2]}`;
     }
 
     if (statusEl) {
@@ -187,7 +188,7 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
     if (typeof document === 'undefined') return;
     const slot = document.getElementById('arcade-npc-live');
     if (!slot) return;
-    const themeId = deps.getProgress().battleTheme || 'titan';
+    const themeId = deps.getProgress().battleTheme || 'delta';
     slot.innerHTML = renderNpcBarHtml({
       themeId,
       expr: state.npcExpr,
@@ -259,16 +260,16 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
             state.result = result;
             state.phase = 'result';
             if (result.accuracy >= 80) {
-              deps.onConfetti(90, ['#38bdf8', '#fde047', '#f472b6', '#34d399']);
+              deps.onConfetti(80, ['#F59E0B', '#FDE68A', '#10B981', '#F1F5F9']);
             } else {
-              deps.onConfetti(40);
+              deps.onConfetti(36, ['#F59E0B', '#10B981', '#94A3B8']);
             }
             deps.onRender();
           },
           onError(err) {
             state.errorMsg = err.message || '引擎启动失败';
             state.phase = 'hub';
-            deps.onToast(`⚠️ ${state.errorMsg}`);
+            deps.onToast(`引擎异常：${state.errorMsg}`);
             deps.onRender();
           },
         },
@@ -331,10 +332,10 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
   function renderHub(themeId: BattleTheme): string {
     const p = deps.getProgress();
     const subjects: Array<{ id: Subject | 'mix'; label: string }> = [
-      { id: 'mix', label: '🔥 全科混合' },
-      { id: 'cn', label: '🥟 语文' },
-      { id: 'math', label: '🚂 数学' },
-      { id: 'en', label: '🎈 英语' },
+      { id: 'mix', label: '全科混合' },
+      { id: 'cn', label: '语文' },
+      { id: 'math', label: '数学' },
+      { id: 'en', label: '英语' },
     ];
 
     const pillsHtml = subjects
@@ -348,24 +349,24 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
       const st = p.arcadeStats?.[g.id];
       const recordLine = st
         ? `最佳 ${st.bestScore} 分 · ${st.bestTier} 级 · 已玩 ${st.runs} 局`
-        : '尚无战绩 · 首战拿双倍成就感！';
+        : '尚无战绩 · 首战记录同步至档案';
       return `
         <article class="arcade-card" style="--card-accent:${g.accent};--card-accent2:${g.accent2};">
           <div class="arcade-card-top">
-            <div class="arcade-card-icon">${g.icon}</div>
+            <div class="arcade-card-icon">${icon((g.icon as IconName) || 'gamepad', 24)}</div>
             <div class="arcade-card-info">
               <h3 class="arcade-card-title">${esc(g.title)}</h3>
               <p class="arcade-card-sub">${esc(g.subtitle)}</p>
             </div>
             <span class="arcade-engine-badge">${esc(g.badge)}</span>
           </div>
-          <div class="arcade-card-meta">
-            <span>🎮 ${esc(g.controlsHint)}</span>
-            <span>🏆 ${esc(recordLine)}</span>
+          <div class="arcade-card-meta tabular">
+            <span>操控：${esc(g.controlsHint)}</span>
+            <span>${esc(recordLine)}</span>
           </div>
           <div class="arcade-card-actions">
             <button class="arcade-play-btn" data-action="arcade-pick" data-game="${g.id}">
-              立即出战（${esc(g.dimension)}）➜
+              进入简报与出击（${esc(g.dimension)}） ${icon('chevronRight', 15)}
             </button>
           </div>
         </article>`;
@@ -375,12 +376,15 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
       <section class="arcade-hub">
         <div class="arcade-hub-head">
           <div>
-            <h2>🕹️ 2D / 3D 街机大挑战</h2>
-            <div style="font-size:12.5px;color:#93c5fd;margin-top:2px;">
+            <h2>2D / 3D 战术街机大厅</h2>
+            <div class="arcade-hub-sub">
               当前题库：<b>${esc(state.unitLabel)}</b> · 按需懒加载 Phaser 3 / Three.js
             </div>
           </div>
-          <button class="btn-ghost btn-sm" data-action="arcade-close">← 返回主界面</button>
+          <div class="arcade-head-actions">
+            <button class="btn-secondary btn-sm" data-action="open-skins">${icon('layers', 14)} 皮肤挂载</button>
+            <button class="btn-ghost btn-sm" data-action="arcade-close">${icon('chevronLeft', 14)} 返回终端</button>
+          </div>
         </div>
         ${renderNpcBarHtml({
           themeId,
@@ -391,7 +395,7 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
           uid: 'arcade_hub',
         })}
         <div>
-          <div style="font-size:12px;color:#cbd5e1;font-weight:800;margin-bottom:6px;">选择题库科目：</div>
+          <div class="arcade-filter-lbl">题库范围</div>
           <div class="arcade-subject-bar">${pillsHtml}</div>
         </div>
         <div class="arcade-grid">${cardsHtml}</div>
@@ -403,12 +407,12 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
     const briefHtml = renderBriefingCardHtml(state.gameId, {
       themeId,
       shuffleIdx: state.shuffleIdx,
-      ctaLabel: `接任务开冲！（${meta.dimension} ${meta.engine}）`,
+      ctaLabel: `接任务出击（${meta.dimension} ${meta.engine}）`,
     });
     return `
       <section class="arcade-hub">
         <div class="arcade-hub-head">
-          <button class="btn-ghost btn-sm" data-action="arcade-back-hub">← 换一款街机</button>
+          <button class="btn-ghost btn-sm" data-action="arcade-back-hub">${icon('chevronLeft', 14)} 切换街机模式</button>
           <span class="arcade-engine-badge" style="border-color:${meta.accent};">${esc(meta.badge)} · ${esc(state.unitLabel)}</span>
         </div>
         <div class="arcade-brief-wrap">
@@ -420,7 +424,6 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
   function renderPlaying(themeId: BattleTheme): string {
     const meta = getArcadeGameMeta(state.gameId);
     const h = state.hud;
-    const isBlaster = state.gameId === 'plant_blaster';
     const c0 = h?.question?.choices[0] ?? '左道';
     const c1 = h?.question?.choices[1] ?? '中道';
     const c2 = h?.question?.choices[2] ?? '右道';
@@ -428,13 +431,13 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
     return `
       <section class="arcade-stage-shell" data-arcade-game="${meta.id}">
         <div class="arcade-hud-bar">
-          <div class="arcade-hud-stats">
-            <span class="arcade-stat-chip" id="arcade-hud-progress">关 ${h?.index ?? 1}/${h?.total ?? meta.roundLength}</span>
+          <div class="arcade-hud-stats tabular">
+            <span class="arcade-stat-chip" id="arcade-hud-progress">波次 ${h?.index ?? 1}/${h?.total ?? meta.roundLength}</span>
             <span class="arcade-stat-chip score" id="arcade-hud-score">${h?.score ?? 0} 分</span>
-            <span class="arcade-stat-chip combo" id="arcade-hud-combo">${h && h.combo > 0 ? `🔥 ${h.combo}连` : `🛡 ${h?.shield ?? 3}`}</span>
+            <span class="arcade-stat-chip combo" id="arcade-hud-combo">${h && h.combo > 0 ? `COMBO ${h.combo}x` : `护盾 ${h?.shield ?? 3}`}</span>
             <span class="arcade-stat-chip" id="arcade-hud-speed">${esc(h?.speedLabel || meta.badge)}</span>
           </div>
-          <button class="arcade-exit-btn" data-action="arcade-exit">退出</button>
+          <button class="arcade-exit-btn" data-action="arcade-exit">撤出</button>
         </div>
 
         <div class="arcade-question-banner">
@@ -442,12 +445,12 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
             <div class="arcade-q-tag" id="arcade-q-tag">${esc(state.unitLabel)}</div>
             <div class="arcade-q-text" id="arcade-q-text">${esc(h?.question?.prompt || '正在准备题目…')}</div>
           </div>
-          <button class="arcade-q-speak" data-action="arcade-speak" aria-label="朗读题目">🔊</button>
+          <button class="arcade-q-speak" data-action="arcade-speak" aria-label="朗读题目">${icon('volume', 17)}</button>
         </div>
 
         <div class="arcade-canvas-frame" id="arcade-canvas-frame">
           <div class="arcade-status-toast tone-${h?.statusTone || 'neutral'}" id="arcade-status-toast">
-            ${esc(h?.statusText || '准备起飞！')}
+            ${esc(h?.statusText || '准备起飞')}
           </div>
           ${
             state.phase === 'loading'
@@ -460,9 +463,9 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
         </div>
 
         <div class="arcade-controls-bar" role="group" aria-label="车道与开火控制">
-          <button class="arcade-ctrl-btn" id="arcade-ctrl-0" data-action="arcade-lane" data-lane="0">${isBlaster ? '🎯 ' : '◀ '}1 · ${esc(c0)}</button>
-          <button class="arcade-ctrl-btn lane-center" id="arcade-ctrl-1" data-action="arcade-lane" data-lane="1">${isBlaster ? '🎯 ' : '▲ '}2 · ${esc(c1)}</button>
-          <button class="arcade-ctrl-btn" id="arcade-ctrl-2" data-action="arcade-lane" data-lane="2">${isBlaster ? '🎯 ' : '▶ '}3 · ${esc(c2)}</button>
+          <button class="arcade-ctrl-btn" id="arcade-ctrl-0" data-action="arcade-lane" data-lane="0">01 · ${esc(c0)}</button>
+          <button class="arcade-ctrl-btn lane-center" id="arcade-ctrl-1" data-action="arcade-lane" data-lane="1">02 · ${esc(c1)}</button>
+          <button class="arcade-ctrl-btn" id="arcade-ctrl-2" data-action="arcade-lane" data-lane="2">03 · ${esc(c2)}</button>
         </div>
 
         <div id="arcade-npc-live">
@@ -484,9 +487,9 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
     if (!r) return renderHub(themeId);
     return `
       <section class="arcade-result-card">
-        <div style="font-size:13px;font-weight:800;color:#7dd3fc;">${esc(meta.title)} · 战绩结算</div>
-        <div class="arcade-tier-badge" style="color:${r.tierColor};">${esc(r.tier)}</div>
-        <div style="font-size:18px;font-weight:900;color:#f8fafc;">${esc(r.tierLabel)}</div>
+        <div class="result-subtitle">${esc(meta.title)} · 战绩结算</div>
+        <div class="arcade-tier-badge tabular" style="color:${r.tierColor};">${esc(r.tier)}</div>
+        <div class="result-tier-label">${esc(r.tierLabel)}</div>
         ${renderNpcBarHtml({
           themeId,
           expr: r.accuracy >= 80 ? 'hype' : 'proud',
@@ -495,17 +498,18 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
           variant: 'compact',
           uid: 'arcade_result',
         })}
-        <div class="arcade-result-stats">
+        <div class="arcade-result-stats tabular">
           <div class="arcade-result-stat"><div class="k">总得分</div><div class="v">${r.score}</div></div>
-          <div class="arcade-result-stat"><div class="k">答对题数</div><div class="v">${r.correct}/${r.total} (${r.accuracy}%)</div></div>
-          <div class="arcade-result-stat"><div class="k">最高连击</div><div class="v">🔥 ${r.maxCombo}</div></div>
-          <div class="arcade-result-stat"><div class="k">奖励到账</div><div class="v">+${r.coinsEarned} 币 / ⭐ ${r.starsEarned}</div></div>
+          <div class="arcade-result-stat"><div class="k">命中率</div><div class="v">${r.correct}/${r.total} (${r.accuracy}%)</div></div>
+          <div class="arcade-result-stat"><div class="k">最高连击</div><div class="v">${r.maxCombo}x</div></div>
+          <div class="arcade-result-stat"><div class="k">补给收益</div><div class="v">+${r.coinsEarned} 币 / +${r.starsEarned} 星</div></div>
         </div>
         <div class="arcade-result-actions">
           <button class="arcade-play-btn" data-action="arcade-replay" style="--card-accent:${meta.accent};--card-accent2:${meta.accent2};">
-            🔁 再飙一局
+            ${icon('refresh', 15)} 再飙一局
           </button>
-          <button class="btn-secondary btn-sm" data-action="arcade-brief">再看一遍简报</button>
+          <button class="btn-secondary btn-sm" data-action="open-poster" data-poster-source="arcade">${icon('download', 14)} 生成战报档案 PNG</button>
+          <button class="btn-secondary btn-sm" data-action="arcade-brief">复盘简报</button>
           <button class="btn-ghost btn-sm" data-action="arcade-back-hub">返回街机大厅</button>
         </div>
       </section>`;

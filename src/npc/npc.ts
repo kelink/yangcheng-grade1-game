@@ -711,7 +711,7 @@ function renderBriefingDiagramHtml(diagramType) {
 // ==================== 5. 紧凑型 RPG NPC 任务提示栏 HTML ====================
 function renderNpcBarHtml(opts) {
   const o = opts || {};
-  const profile = getNpcProfile(o.themeId);
+  const profile = getNpcProfile(o.themeId || 'delta');
   const expr = EXPRESSIONS.includes(o.expr) ? o.expr : 'idle';
   const badge = o.badge || profile.role;
   const text = o.text || '';
@@ -816,68 +816,71 @@ function renderBriefingCardHtml(drillType, opts) {
 Object.assign(MINI_GAME_BRIEFINGS, {
   eggy_runner: {
     id: 'eggy_runner',
-    questBadge: '2D 跑酷任务',
-    title: '蛋仔霓虹跑酷 · 撞答案门',
-    ctaText: '接任务开冲！（2D 跑酷）',
-    speakText: '蛋仔霓虹跑酷开赛！看清顶部题目，提前切车道撞碎正确答案门！',
+    icon: 'RUN',
+    questBadge: '2D 突防任务',
+    title: '三角洲 · 高速战术突防',
+    ctaText: '接任务出击（2D 突防）',
+    speakText: '高速战术突防开始！看清顶部题目，提前切道撞破正确装甲数据门！',
     principle: {
       title: '眼脑同步 · 快速判断',
-      summary: '赛道前方同时出现 3 扇发光答案门，只有一个是正确答案！先读题锁定位置，再切换车道稳稳撞门。',
+      summary: '战术跑道前方出现 3 扇装甲数据门，只有一个是正确答案！先读题锁定坐标，再切道突防。',
       diagramType: 'eggy_runner',
-      formula: '看顶部题目 → 锁定正确门 → 切车道冲刺连击',
+      formula: '看顶部题目 → 锁定正确门 → 切道突防连击',
     },
     method: {
-      title: '闯关三步法',
+      title: '突防三步法',
       steps: [
         '先读顶部题干（可点喇叭听读音）',
         '点击赛道 / 滑屏 / 按 ← → 或 A D 切换车道',
-        '撞碎正确门触发极速连击，撞错也不扣星！',
+        '撞破正确门触发连击加速，撞错也不扣星！',
       ],
-      mnemonic: '眼盯题、手切道、连击起飞得分高！',
+      mnemonic: '眼盯题、手切道、连击加速得分高！',
     },
   },
   plant_blaster: {
     id: 'plant_blaster',
-    questBadge: '2D 炮台任务',
-    title: '植物防线 · 量子炮台连射',
-    ctaText: '接任务开冲！（2D 炮台）',
-    speakText: '植物量子炮台已上膛！直接点击正确答案靶就能自动瞄准开火！',
+    icon: 'RADAR',
+    questBadge: '2D 拦截任务',
+    title: '三角洲 · 防空雷达拦截阵',
+    ctaText: '接任务出击（2D 雷达）',
+    speakText: '防空雷达拦截阵已就绪！直接点击正确雷达靶标就能激光锁定开火！',
     principle: {
-      title: '看题瞄准 · 精准锁定',
-      summary: '3 个浮空能量靶携带不同答案慢慢逼近，瞄准正确的那一个发射量子豌豆炮，触发冰霜金光冲击波！',
+      title: '看题瞄准 · 雷达锁定',
+      summary: '3 个装甲靶标携带不同答案逼近防线，激光瞄准正确的那一个开火拦截！',
       diagramType: 'plant_blaster',
-      formula: '读懂题干 → 点中正确能量靶 → 收集阳光核芯连爆',
+      formula: '读懂题干 → 点中正确靶标 → 触发高精度拦截',
     },
     method: {
-      title: '闯关三步法',
+      title: '拦截三步法',
       steps: [
-        '看清顶部题目，找出唯一的正确答案靶',
-        '直接点/轻触该靶子（或按键盘 1 / 2 / 3）开炮',
-        '三连击以上触发爆裂金光波，稳稳守住草坪！',
+        '看清顶部题目，找出唯一的正确靶标',
+        '直接点/轻触该靶标（或按键盘 1 / 2 / 3）开炮',
+        '三连击以上触发全扇区锁定加速！',
       ],
-      mnemonic: '先看题、再开炮、一发入魂拿 MVP！',
+      mnemonic: '先看题、再锁定、一发入魂拿战功！',
     },
   },
   neon_rush_3d: {
     id: 'neon_rush_3d',
-    questBadge: '3D 曲速任务',
-    title: '3D 霓虹三车道 · 光速穿门',
-    ctaText: '接任务开冲！（3D 光速）',
-    speakText: '3D 曲速公路已开机！左右滑屏或按方向键驾驶飞船穿过正确全息门！',
+    icon: 'BH3D',
+    questBadge: '3D 星门任务',
+    title: '星际穿越 · 卡冈图雅星门冲刺',
+    ctaText: '接任务出击（3D 黑洞）',
+    speakText: '卡冈图雅航道已激活！左右滑屏或按方向键驾驶领航艇穿越正确星门！',
     principle: {
-      title: '3D 空间视角 · 瞬时决策',
-      summary: '驾驶 3D 金属悬浮飞船在霓虹光速公路上疾驰，左右倾斜过弯穿过正确立体光门，顺手吃下能量水晶加分！',
+      title: '3D 空间视角 · 轨道决策',
+      summary: '驾驶永恒号领航艇在轨道滑行道向卡冈图雅黑洞疾驰，左右倾斜穿越正确暗曜石星门！',
       diagramType: 'neon_rush_3d',
-      formula: '盯紧 3D 光门 → 滑屏/按钮切道 → 穿门触发曲速爆炸',
+      formula: '盯紧 3D 星门 → 滑屏/按钮切道 → 穿门触发曲速推进',
     },
     method: {
-      title: '闯关三步法',
+      title: '航行三步法',
       steps: [
-        '紧盯顶部题目与前方 3 扇立体全息门文字',
-        '左右滑屏 / 点底部 ◀ ▲ ▶ / 按 ← → 切车道',
-        '穿对光门触发 3D 棱镜碎裂与超空间加速！',
+        '紧盯顶部题目与前方 3 扇 3D 星门文字',
+        '左右滑屏 / 点底部 01 02 03 / 按 ← → 切车道',
+        '穿对星门触发引力弹弓加速与棱镜碎裂！',
       ],
-      mnemonic: '看远门、早变道、曲速冲刺拿 SSS！',
+      mnemonic: '看远门、早变道、引力弹弓拿 SSS！',
     },
   },
 });
@@ -904,41 +907,41 @@ Object.assign(NPC_DIALOGUES.briefing, {
 const _origRenderBriefingDiagram = renderBriefingDiagramHtml;
 function renderArcadeDiagramHtml(diagramType) {
   if (diagramType === 'eggy_runner') {
-    return `<svg viewBox="0 0 260 66" class="brief-diagram-svg" xmlns="http://www.w3.org/2000/svg" aria-label="霓虹跑酷示意">
-      <rect x="4" y="4" width="252" height="58" rx="12" fill="#1b102c" stroke="#f472b6" stroke-width="1.4"/>
-      <path d="M 88 8 L 62 58 M 172 8 L 198 58" stroke="#f472b6" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 3"/>
-      <rect x="34" y="14" width="46" height="22" rx="6" fill="#334155" stroke="#94a3b8" stroke-width="1.4"/>
-      <rect x="107" y="12" width="46" height="24" rx="6" fill="#064e3b" stroke="#34d399" stroke-width="2"/>
-      <rect x="180" y="14" width="46" height="22" rx="6" fill="#334155" stroke="#94a3b8" stroke-width="1.4"/>
-      <text x="57" y="29" text-anchor="middle" font-size="11" font-weight="800" fill="#cbd5e1">A</text>
-      <text x="130" y="28" text-anchor="middle" font-size="11" font-weight="900" fill="#6ee7b7">✓</text>
-      <text x="203" y="29" text-anchor="middle" font-size="11" font-weight="800" fill="#cbd5e1">C</text>
-      <circle cx="130" cy="50" r="8" fill="#fde047" stroke="#be185d" stroke-width="2"/>
-      <path d="M 130 43 L 130 37" stroke="#34d399" stroke-width="2" stroke-linecap="round"/>
+    return `<svg viewBox="0 0 260 66" class="brief-diagram-svg" xmlns="http://www.w3.org/2000/svg" aria-label="战术突防示意">
+      <rect x="4" y="4" width="252" height="58" rx="4" fill="#080B0F" stroke="#F59E0B" stroke-width="1.4"/>
+      <path d="M 88 8 L 62 58 M 172 8 L 198 58" stroke="#10B981" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <rect x="34" y="14" width="46" height="22" rx="2" fill="#10151C" stroke="#64748B" stroke-width="1.4"/>
+      <rect x="107" y="12" width="46" height="24" rx="2" fill="#064E3B" stroke="#10B981" stroke-width="2"/>
+      <rect x="180" y="14" width="46" height="22" rx="2" fill="#10151C" stroke="#64748B" stroke-width="1.4"/>
+      <text x="57" y="29" text-anchor="middle" font-size="11" font-weight="800" fill="#94A3B8">01</text>
+      <text x="130" y="28" text-anchor="middle" font-size="11" font-weight="900" fill="#10B981">OK</text>
+      <text x="203" y="29" text-anchor="middle" font-size="11" font-weight="800" fill="#94A3B8">03</text>
+      <polygon points="130,40 120,56 140,56" fill="#161D26" stroke="#F59E0B" stroke-width="1.8"/>
     </svg>`;
   }
   if (diagramType === 'plant_blaster') {
-    return `<svg viewBox="0 0 260 66" class="brief-diagram-svg" xmlns="http://www.w3.org/2000/svg" aria-label="量子炮台示意">
-      <rect x="4" y="4" width="252" height="58" rx="12" fill="#0d2318" stroke="#34d399" stroke-width="1.4"/>
-      <circle cx="62" cy="21" r="12" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
-      <circle cx="130" cy="19" r="13" fill="#065f46" stroke="#fde047" stroke-width="2"/>
-      <circle cx="198" cy="21" r="12" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
-      <text x="62" y="25" text-anchor="middle" font-size="10" font-weight="800" fill="#cbd5e1">A</text>
-      <text x="130" y="23" text-anchor="middle" font-size="11" font-weight="900" fill="#fef08a">✓</text>
-      <text x="198" y="25" text-anchor="middle" font-size="10" font-weight="800" fill="#cbd5e1">C</text>
-      <line x1="130" y1="44" x2="130" y2="33" stroke="#6ee7b7" stroke-width="2.5" stroke-dasharray="3 3"/>
-      <rect x="116" y="46" width="28" height="11" rx="5" fill="#10b981" stroke="#bbf7d0" stroke-width="1.5"/>
+    return `<svg viewBox="0 0 260 66" class="brief-diagram-svg" xmlns="http://www.w3.org/2000/svg" aria-label="雷达拦截示意">
+      <rect x="4" y="4" width="252" height="58" rx="4" fill="#07120E" stroke="#10B981" stroke-width="1.4"/>
+      <circle cx="130" cy="54" r="38" fill="none" stroke="#10B981" stroke-opacity="0.25" stroke-width="1"/>
+      <rect x="44" y="12" width="36" height="18" rx="2" fill="#10151C" stroke="#64748B" stroke-width="1.4"/>
+      <rect x="112" y="10" width="36" height="20" rx="2" fill="#064E3B" stroke="#F59E0B" stroke-width="2"/>
+      <rect x="180" y="12" width="36" height="18" rx="2" fill="#10151C" stroke="#64748B" stroke-width="1.4"/>
+      <text x="130" y="24" text-anchor="middle" font-size="10" font-weight="900" fill="#FDE68A">LOCK</text>
+      <line x1="130" y1="45" x2="130" y2="30" stroke="#F59E0B" stroke-width="2" stroke-dasharray="3 3"/>
+      <rect x="116" y="46" width="28" height="10" rx="2" fill="#161D26" stroke="#10B981" stroke-width="1.5"/>
     </svg>`;
   }
   if (diagramType === 'neon_rush_3d') {
-    return `<svg viewBox="0 0 260 66" class="brief-diagram-svg" xmlns="http://www.w3.org/2000/svg" aria-label="3D光速穿门示意">
-      <rect x="4" y="4" width="252" height="58" rx="12" fill="#09132c" stroke="#38bdf8" stroke-width="1.4"/>
-      <path d="M 130 8 L 28 58 M 130 8 L 232 58 M 130 8 L 92 58 M 130 8 L 168 58" stroke="#38bdf8" stroke-opacity="0.32" stroke-width="1.3"/>
-      <rect x="52" y="16" width="42" height="22" rx="4" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/>
-      <rect x="109" y="14" width="42" height="25" rx="4" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2"/>
-      <rect x="166" y="16" width="42" height="22" rx="4" fill="#1e293b" stroke="#64748b" stroke-width="1.4"/>
-      <text x="130" y="30" text-anchor="middle" font-size="11" font-weight="900" fill="#bae6fd">3D✓</text>
-      <polygon points="130,42 119,56 141,56" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/>
+    return `<svg viewBox="0 0 260 66" class="brief-diagram-svg" xmlns="http://www.w3.org/2000/svg" aria-label="卡冈图雅星门示意">
+      <rect x="4" y="4" width="252" height="58" rx="4" fill="#04060A" stroke="#F59E0B" stroke-width="1.4"/>
+      <circle cx="130" cy="18" r="7" fill="#000" stroke="#FDE68A" stroke-width="1.5"/>
+      <line x1="108" y1="18" x2="152" y2="18" stroke="#F59E0B" stroke-width="2"/>
+      <path d="M 130 18 L 28 58 M 130 18 L 232 58" stroke="#94A3B8" stroke-opacity="0.32" stroke-width="1.2"/>
+      <rect x="52" y="26" width="40" height="18" rx="2" fill="#0D1219" stroke="#64748B" stroke-width="1.2"/>
+      <rect x="110" y="25" width="40" height="20" rx="2" fill="#0D1219" stroke="#F59E0B" stroke-width="2"/>
+      <rect x="168" y="26" width="40" height="18" rx="2" fill="#0D1219" stroke="#64748B" stroke-width="1.2"/>
+      <text x="130" y="38" text-anchor="middle" font-size="10" font-weight="900" fill="#FDE68A">3D</text>
+      <polygon points="130,47 119,58 141,58" fill="#E2E8F0" stroke="#F59E0B" stroke-width="1.3"/>
     </svg>`;
   }
   return _origRenderBriefingDiagram(diagramType);
