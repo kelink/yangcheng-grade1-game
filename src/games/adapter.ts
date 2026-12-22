@@ -264,7 +264,13 @@ export function buildArcadeDeck(opts: BuildArcadeDeckOptions): {
   return { questions: adapted, unitLabel };
 }
 
+export function computeBurstCoins(hits: number): number {
+  return Math.min(12, Math.max(2, Math.round(Math.max(0, hits)) * 2));
+}
+
 export function computeArcadeResult(params: {
+  mode?: 'quiz' | 'burst';
+  hits?: number;
   gameId: ArcadeGameId;
   score: number;
   correct: number;
@@ -277,6 +283,32 @@ export function computeArcadeResult(params: {
   unitId: string | null;
   unitLabel: string;
 }): ArcadeResult {
+  if (params.mode === 'burst') {
+    const hits = Math.max(0, Math.round(params.hits ?? params.correct));
+    const coinsEarned = computeBurstCoins(hits);
+    const tier: ArcadeResult['tier'] = hits >= 6 ? 'SSS' : hits >= 4 ? 'SS' : hits >= 2 ? 'S' : 'A';
+    return {
+      mode: 'burst',
+      hits,
+      gameId: params.gameId,
+      score: Math.max(0, Math.round(params.score)),
+      correct: hits,
+      wrong: params.wrong,
+      total: Math.max(1, hits),
+      accuracy: 100,
+      maxCombo: params.maxCombo,
+      tier,
+      tierLabel: `突击收获 +${coinsEarned} 金币`,
+      tierColor: '#10B981',
+      starsEarned: 0,
+      coinsEarned,
+      durationSec: Math.max(1, Math.round(params.durationSec)),
+      aborted: params.aborted,
+      subject: params.subject,
+      unitId: params.unitId,
+      unitLabel: params.unitLabel,
+    };
+  }
   const safeTotal = Math.max(1, params.total);
   const accuracy = Math.round((params.correct / safeTotal) * 100);
   let tier: ArcadeResult['tier'] = 'B';

@@ -1,24 +1,11 @@
 // @ts-nocheck
+import { renderSquadAvatarSvg } from '../characters/squad.ts';
+
 /**
- * 教学 SVG 插画库（100% 迁移自 v6.0.0，纯矢量零外部图片）
+ * 教学 SVG 插画库（纯矢量零外部图片）
  */
 function svgMascot() {
-  return `<svg viewBox="0 0 120 120" class="hero-mascot" aria-label="羊城苍穹领航员">
-    <defs>
-      <radialGradient id="hmGlow" cx="50%" cy="45%" r="52%"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0"/></radialGradient>
-      <linearGradient id="hmArmor" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e2e8f0"/><stop offset="50%" stop-color="#2563eb"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>
-    </defs>
-    <circle cx="60" cy="60" r="56" fill="#0b1228" stroke="#38bdf8" stroke-width="3"/>
-    <circle cx="60" cy="60" r="50" fill="url(#hmGlow)"/>
-    <path d="M22 46 L42 38 L36 74 L14 82 Z" fill="#dc2626" opacity="0.88"/>
-    <path d="M40 70 L80 70 L88 100 L32 100 Z" fill="url(#hmArmor)" stroke="#7dd3fc" stroke-width="2"/>
-    <circle cx="60" cy="84" r="9" fill="#e0f2fe" stroke="#38bdf8" stroke-width="3"/>
-    <circle cx="60" cy="48" r="24" fill="#e2e8f0" stroke="#7dd3fc" stroke-width="2.5"/>
-    <path d="M36 44 L60 22 L84 44 Z" fill="#1e3a8a" stroke="#fbbf24" stroke-width="2.5" stroke-linejoin="round"/>
-    <rect x="44" y="45" width="32" height="10" rx="5" fill="#0284c7" stroke="#bae6fd" stroke-width="2"/>
-    <circle cx="53" cy="50" r="3" fill="#e0f2fe"/><circle cx="67" cy="50" r="3" fill="#e0f2fe"/>
-    <circle cx="60" cy="24" r="5" fill="#fbbf24"/>
-  </svg>`;
+  return renderSquadAvatarSvg('hero', { size: 120, uid: 'mascot', className: 'hero-mascot' });
 }
 
 function svgClock(hour, minute) {

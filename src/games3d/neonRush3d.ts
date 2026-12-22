@@ -72,9 +72,9 @@ const GARGANTUA_FRAG = `
     // Outer diffuse amber corona
     float corona = exp(-max(0.0, r - horizonR) * 5.2) * (0.34 + uWarp * 0.22);
 
-    vec3 coreGold = vec3(1.0, 0.94, 0.72);
-    vec3 midAmber = vec3(0.96, 0.62, 0.07);
-    vec3 deepRust = vec3(0.55, 0.21, 0.03);
+    vec3 coreGold = vec3(0.75, 1.0, 0.88);
+    vec3 midAmber = vec3(0.06, 0.72, 0.51);
+    vec3 deepRust = vec3(0.85, 0.52, 0.04);
 
     float intensity = (diskMask * streaks * 1.55 + upperArc + lowerArc + photonRing) * doppler + corona;
 
@@ -198,8 +198,8 @@ function makeFloorGridTexture(): THREE.CanvasTexture {
     ctx.stroke();
   }
 
-  // Amber lane dividers
-  ctx.strokeStyle = 'rgba(245, 158, 11, 0.78)';
+  // Delta tactical emerald + amber lane dividers
+  ctx.strokeStyle = 'rgba(16, 185, 129, 0.82)';
   ctx.lineWidth = 6;
   ctx.beginPath();
   ctx.moveTo(170, 0);
@@ -209,7 +209,7 @@ function makeFloorGridTexture(): THREE.CanvasTexture {
   ctx.stroke();
 
   // Center lane amber directional chevrons
-  ctx.strokeStyle = 'rgba(253, 230, 138, 0.32)';
+  ctx.strokeStyle = 'rgba(245, 158, 11, 0.42)';
   ctx.lineWidth = 4;
   for (const laneCx of [85, 256, 427]) {
     for (let y = 64; y < 512; y += 128) {
@@ -237,6 +237,8 @@ interface ShardParticle {
 
 export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController {
   const { container, questions, subject, unitId, unitLabel, accessibility, callbacks } = options;
+  const isBurst = options.mode === 'burst';
+  const durationSec = Math.max(3, options.durationSec ?? 10);
   const juice = createJuice(accessibility);
 
   if (!detectWebGL()) {
@@ -278,6 +280,16 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
   let crystalLane: 0 | 1 | 2 = 1;
   let crystalActive = true;
   let nextWaveTimer = 0;
+  let burstElapsed = 0;
+  let burstLastHudAt = -1;
+  let burstHits = 0;
+  let burstSpawnTimer = 0.1;
+  const burstEntities: Array<{
+    mesh: THREE.Mesh;
+    lane: 0 | 1 | 2;
+    kind: 'ring' | 'barrier';
+    resolved: boolean;
+  }> = [];
 
   const width = Math.max(300, Math.floor(container.clientWidth || 412));
   const height = Math.max(320, Math.floor(container.clientHeight || 420));
@@ -300,7 +312,7 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
   renderer.domElement.style.touchAction = 'none';
   renderer.domElement.setAttribute('data-engine', 'three-webgl-3d');
   renderer.domElement.setAttribute('role', 'img');
-  renderer.domElement.setAttribute('aria-label', '卡冈图雅星门冲刺 3D 渲染画布');
+  renderer.domElement.setAttribute('aria-label', '星门空投撤离 3D 渲染画布');
   container.appendChild(renderer.domElement);
 
   // Lighting: stark deep-space rim + accretion amber key
@@ -481,13 +493,13 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
   ship.position.set(0, 0.15, 2.8);
   scene.add(ship);
 
-  // Collectible spinning 3D quantum beacon crystal
+  // Collectible spinning 3D Delta emerald/amber energy crystal
   const crystalGeo = new THREE.OctahedronGeometry(0.52, 0);
   const crystalMat = new THREE.MeshStandardMaterial({
-    color: 0xfde68a,
-    emissive: 0xf59e0b,
-    emissiveIntensity: 0.9,
-    metalness: 0.8,
+    color: 0x6ee7b7,
+    emissive: 0x10b981,
+    emissiveIntensity: 0.95,
+    metalness: 0.78,
     roughness: 0.15,
   });
   const crystal = new THREE.Mesh(crystalGeo, crystalMat);
@@ -522,20 +534,48 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
 
   function emitHud(statusText: string, statusTone: 'neutral' | 'good' | 'bad' | 'hype') {
     callbacks.onHudUpdate({
-      index: Math.min(qIndex + 1, questions.length),
-      total: questions.length,
+      mode: isBurst ? 'burst' : 'quiz',
+      timeLeftSec: isBurst ? Math.max(0, durationSec - burstElapsed) : undefined,
+      durationSec: isBurst ? durationSec : undefined,
+      hits: isBurst ? burstHits : undefined,
+      index: isBurst ? burstHits : Math.min(qIndex + 1, questions.length),
+      total: isBurst ? 0 : questions.length,
       score,
       combo,
       maxCombo,
-      correct,
+      correct: isBurst ? burstHits : correct,
       wrong,
       shield,
       maxShield,
-      question: currentQuestion(),
+      question: isBurst ? null : currentQuestion(),
       statusText,
       statusTone,
       speedLabel: boostTimer > 0 ? 'WARP ×2' : `${340 + combo * 45} km/h`,
     });
+  }
+
+  function spawnBurstEntity(zPos = -54) {
+    const entityLane = Math.floor(Math.random() * 3) as 0 | 1 | 2;
+    const isBarrier = Math.random() < 0.28;
+    const geo = isBarrier
+      ? new THREE.BoxGeometry(2.1, 1.35, 0.5)
+      : new THREE.TorusGeometry(0.82, 0.18, 10, 22);
+    const mat = isBarrier
+      ? new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x7f1d1d, emissiveIntensity: 0.7 })
+      : new THREE.MeshStandardMaterial({ color: Math.random() < 0.4 ? 0xf59e0b : 0x10b981, emissive: 0x10b981, emissiveIntensity: 0.8 });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(LANE_X[entityLane], isBarrier ? 0.7 : 1.15, zPos);
+    scene.add(mesh);
+    burstEntities.push({ mesh, lane: entityLane, kind: isBarrier ? 'barrier' : 'ring', resolved: false });
+  }
+
+  function clearBurstEntities() {
+    for (const ent of burstEntities) {
+      scene.remove(ent.mesh);
+      ent.mesh.geometry.dispose();
+      (ent.mesh.material as THREE.Material).dispose();
+    }
+    burstEntities.length = 0;
   }
 
   function spawnGateWave() {
@@ -693,11 +733,13 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
     finishing = true;
     callbacks.onSfx('finish');
     const res = computeArcadeResult({
+      mode: isBurst ? 'burst' : 'quiz',
+      hits: burstHits,
       gameId: 'neon_rush_3d',
       score,
-      correct,
+      correct: isBurst ? burstHits : correct,
       wrong,
-      total: questions.length,
+      total: isBurst ? Math.max(1, burstHits) : questions.length,
       maxCombo,
       durationSec: (performance.now() - startedAt) / 1000,
       subject,
@@ -706,8 +748,10 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
     });
     callbacks.onNpcReact(
       res.accuracy >= 80 ? 'hype' : 'proud',
-      `星际航行完成！${res.tier} 级评价，${res.correct}/${res.total} 星门精准穿越！`,
-      '3D 航行日志'
+      isBurst
+        ? `星门空投收获 +${res.coinsEarned} 金币！继续下一题吧！`
+        : `空投撤离完成！${res.tier} 级评价，${res.correct}/${res.total} 星门精准穿越！`,
+      isBurst ? '奖励结算' : '3D 撤离档案'
     );
     callbacks.onComplete(res);
   }
@@ -764,8 +808,16 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
   };
   window.addEventListener('resize', onResize);
 
-  emitHud('卡冈图雅航道已激活，滑屏或按 ← → 穿越星门', 'neutral');
-  spawnGateWave();
+  if (isBurst) {
+    crystal.visible = false;
+    crystalActive = false;
+    emitHud('空投通道加速！收集翡翠/琥珀能量环，躲避红色路障', 'hype');
+    spawnBurstEntity(-28);
+    spawnBurstEntity(-44);
+  } else {
+    emitHud('星门空投航道已激活，滑屏或按 ← → 穿越导航星门', 'neutral');
+    spawnGateWave();
+  }
 
   let prevTs = performance.now();
   function animate(ts: number) {
@@ -837,7 +889,56 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
       }
     }
 
-    if (!gateLock && !finishing) {
+    if (isBurst && !finishing) {
+      burstElapsed += dt;
+      const leftSec = Math.max(0, durationSec - burstElapsed);
+      if (burstLastHudAt < 0 || burstElapsed - burstLastHudAt >= 0.1) {
+        burstLastHudAt = burstElapsed;
+        emitHud(`收集能量环！剩余 ${Math.ceil(leftSec)} 秒`, 'neutral');
+      }
+      burstSpawnTimer -= dt;
+      if (burstSpawnTimer <= 0) {
+        spawnBurstEntity(-58);
+        burstSpawnTimer = 0.55 + Math.random() * 0.25;
+      }
+      for (let i = burstEntities.length - 1; i >= 0; i--) {
+        const ent = burstEntities[i];
+        ent.mesh.position.z += dt * speed * 2.05;
+        if (ent.kind === 'ring') ent.mesh.rotation.z += dt * 3.0;
+        if (!ent.resolved && Math.abs(ent.mesh.position.z - ship.position.z) < 1.5 && ent.lane === lane) {
+          ent.resolved = true;
+          if (ent.kind === 'barrier') {
+            combo = 0;
+            shieldFlash = juice.trigger('small').allowFlash ? 0.4 : 0;
+            spawnPrismBurst(ent.mesh.position.x, 1.0, ship.position.z, 0xef4444, 10);
+            callbacks.onSfx('shield');
+            emitHud('擦碰路障 · 继续收集能量环！', 'bad');
+          } else {
+            burstHits += 1;
+            combo += 1;
+            maxCombo = Math.max(maxCombo, combo);
+            score += 60;
+            boostTimer = Math.max(boostTimer, 0.35);
+            juice.trigger('small');
+            spawnPrismBurst(ent.mesh.position.x, 1.2, ship.position.z, 0x10b981, 10);
+            callbacks.onSfx('crystal');
+            emitHud(`能量 +1 · 累计 ${burstHits}`, 'good');
+          }
+          scene.remove(ent.mesh);
+          ent.mesh.geometry.dispose();
+          (ent.mesh.material as THREE.Material).dispose();
+          burstEntities.splice(i, 1);
+        } else if (ent.mesh.position.z > 10) {
+          scene.remove(ent.mesh);
+          ent.mesh.geometry.dispose();
+          (ent.mesh.material as THREE.Material).dispose();
+          burstEntities.splice(i, 1);
+        }
+      }
+      if (burstElapsed >= durationSec) {
+        finishGame();
+      }
+    } else if (!gateLock && !finishing) {
       gateZ += dt * speed;
       gatesGroup.position.z = gateZ;
       if (gateZ >= 2.2) {
@@ -875,6 +976,7 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
   return {
     setLane,
     moveLane,
+    finishNow: finishGame,
     pause() {
       paused = true;
     },
@@ -890,6 +992,7 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
       clearGates();
+      clearBurstEntities();
       for (const s of shards) {
         scene.remove(s.mesh);
         s.mesh.geometry.dispose();

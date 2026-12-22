@@ -124,8 +124,8 @@ function migrateProgress(raw, data) {
   if (!data || !data.BALANCE || !data.BALANCE.difficulties[p.difficulty]) p.difficulty = 'normal';
   if (![8, 12, 16].includes(Number(p.practiceLength))) p.practiceLength = defaultLen;
   else p.practiceLength = Number(p.practiceLength);
-  const validThemes = ['titan', 'delta', 'eggy', 'pvz'];
-  if (!validThemes.includes(p.battleTheme)) p.battleTheme = (data && data.BALANCE && data.BALANCE.defaultBattleTheme) || 'titan';
+  // Always unify battleTheme onto the single Delta Force tactical storyline while preserving legacy saves
+  p.battleTheme = 'delta';
   if (typeof p.coins !== 'number' || Number.isNaN(p.coins) || p.coins < 0) p.coins = startCoins;
   if (!p.cards || typeof p.cards !== 'object' || Array.isArray(p.cards)) p.cards = {};
 
@@ -1550,9 +1550,9 @@ function createGameEngine(data, options) {
     if ([8, 12, 16].includes(n)) progress.practiceLength = n;
     return getState();
   }
-  function setBattleTheme(themeId) {
-    if (['titan', 'delta', 'eggy', 'pvz'].includes(themeId)) progress.battleTheme = themeId;
-    return getState();
+  function setBattleTheme(_themeId) {
+    progress.battleTheme = 'delta';
+    return progress.battleTheme;
   }
   function getRankForAccuracy(acc) {
     const tiers = (data.BALANCE && data.BALANCE.rankTiers) || [

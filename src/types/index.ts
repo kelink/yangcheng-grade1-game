@@ -1,6 +1,6 @@
 export type Semester = '1A' | '1B';
 export type Subject = 'cn' | 'math' | 'en';
-export type BattleTheme = 'titan' | 'delta' | 'eggy' | 'pvz';
+export type BattleTheme = 'delta' | 'titan' | 'eggy' | 'pvz';
 export type NpcExpression = 'idle' | 'hype' | 'shock' | 'laugh' | 'proud';
 export type Difficulty = 'easy' | 'normal' | 'challenge';
 export type PracticeLength = 8 | 12 | 16;
@@ -14,6 +14,8 @@ export type MiniGameMode =
   | 'eggy_runner'
   | 'plant_blaster'
   | 'neon_rush_3d';
+
+export type ArcadeRunMode = 'quiz' | 'burst';
 
 export interface AudioSettings {
   zhVoiceURI: string;

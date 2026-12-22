@@ -20,6 +20,8 @@ export type ArcadePhase = 'hub' | 'briefing' | 'intro' | 'countdown' | 'loading'
 export interface ArcadeViewState {
   open: boolean;
   phase: ArcadePhase;
+  burstMode: boolean;
+  durationSec: number;
   gameId: ArcadeGameId;
   subject: Subject | 'mix';
   unitId: string | null;
@@ -52,6 +54,8 @@ export interface ArcadeManager {
   selectGame: (gameId: ArcadeGameId, opts?: { subject?: Subject | 'mix'; unitId?: string | null; unitLabel?: string }) => void;
   setSubject: (subject: Subject | 'mix') => void;
   startPlay: () => Promise<void>;
+  startBurst: (gameId: ArcadeGameId, opts?: { durationSec?: number; onFinish?: (coins: number, hits: number) => void }) => void;
+  finishBurstNow: () => void;
   skipIntro: () => void;
   reopenBriefing: () => void;
   exitGame: (toHub?: boolean) => void;
@@ -70,18 +74,21 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
   let startGeneration = 0;
   let countdownTimer: ReturnType<typeof setTimeout> | null = null;
   let pendingDeck: { questions: ArcadeQuestion[]; unitLabel: string } | null = null;
+  let burstOnFinish: ((coins: number, hits: number) => void) | null = null;
 
   const state: ArcadeViewState = {
     open: false,
     phase: 'hub',
-    gameId: 'neon_rush_3d',
+    burstMode: false,
+    durationSec: 10,
+    gameId: 'eggy_runner',
     subject: 'mix',
     unitId: null,
     unitLabel: '全科巅峰混合',
     hud: null,
     npcExpr: 'idle',
-    npcLine: '战术街机阵地已就绪，选定出击模式！',
-    npcBadge: '战术大厅',
+    npcLine: '三角洲行动大厅已就绪，选定出击模式！',
+    npcBadge: '行动大厅',
     result: null,
     errorMsg: '',
     shuffleIdx: 0,
@@ -146,6 +153,8 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
   function openHub(opts?: { subject?: Subject | 'mix'; unitId?: string | null; unitLabel?: string }) {
     invalidateIntro(true);
     destroyController();
+    burstOnFinish = null;
+    state.burstMode = false;
     state.open = true;
     state.phase = 'hub';
     state.errorMsg = '';
@@ -153,10 +162,78 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
     state.unitId = opts?.unitId ?? null;
     state.unitLabel = opts?.unitLabel || (state.subject === 'mix' ? '全科巅峰混合' : '一年级精选');
     state.npcExpr = 'hype';
-    state.npcLine = '欢迎进入 2D / 3D 战术街机大厅，全部对接广州一年级真题库！';
-    state.npcBadge = '战术大厅';
+    state.npcLine = '欢迎进入三角洲行动大厅，全部对接广州一年级真题库！';
+    state.npcBadge = '行动大厅';
     deps.audio.sfxTap();
     deps.onRender();
+  }
+
+  function startBurst(
+    gameId: ArcadeGameId,
+    opts?: { durationSec?: number; onFinish?: (coins: number, hits: number) => void }
+  ) {
+    invalidateIntro(true);
+    destroyController();
+    deps.audio.unlock();
+    deps.audio.cancelSpeech();
+    burstOnFinish = opts?.onFinish || null;
+    state.open = true;
+    state.burstMode = true;
+    state.durationSec = Math.max(3, opts?.durationSec ?? 10);
+    state.gameId = gameId;
+    state.phase = 'loading';
+    state.result = null;
+    state.errorMsg = '';
+    state.hud = {
+      mode: 'burst',
+      timeLeftSec: state.durationSec,
+      durationSec: state.durationSec,
+      hits: 0,
+      index: 0,
+      total: 0,
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+      correct: 0,
+      wrong: 0,
+      shield: 3,
+      maxShield: 3,
+      question: null,
+      statusText: '准备突击！',
+      statusTone: 'hype',
+    };
+    state.npcExpr = 'hype';
+    state.npcBadge = '10秒自由爽玩';
+    state.npcLine = gameId === 'plant_blaster'
+      ? '直接点射铁隼靶机与黄金补给舱，赚取金币！'
+      : '切道收集能量核心与补给箱，躲避红色路障赚金币！';
+    pendingStart = true;
+    deps.audio.sfxLaserCharge();
+    deps.onRender();
+  }
+
+  function finishBurstNow() {
+    if (!state.burstMode) return;
+    if (controller?.finishNow) {
+      controller.finishNow();
+      return;
+    }
+    const hits = state.hud?.hits || 0;
+    const coins = Math.min(12, Math.max(2, hits * 2));
+    const cb = burstOnFinish;
+    burstOnFinish = null;
+    invalidateIntro(true);
+    destroyController();
+    const nextProgress = deps.getProgress();
+    nextProgress.coins = (nextProgress.coins || 0) + coins;
+    deps.commitProgress?.(nextProgress);
+    deps.persist();
+    state.open = false;
+    state.burstMode = false;
+    state.phase = 'hub';
+    deps.onToast(`突击收获 +${coins} 金币！`);
+    if (cb) cb(coins, hits);
+    else deps.onRender();
   }
 
   function selectGame(
@@ -165,6 +242,8 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
   ) {
     invalidateIntro(true);
     destroyController();
+    burstOnFinish = null;
+    state.burstMode = false;
     state.open = true;
     state.gameId = gameId;
     if (opts?.subject) state.subject = opts.subject;
@@ -211,10 +290,10 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
     state.unitLabel = pendingDeck.unitLabel;
     const firstQuestion = pendingDeck.questions[0] || null;
     const intro = state.gameId === 'plant_blaster'
-      ? '欢迎来到雷达拦截阵。先听题，再点写着答案的那张卡片。答对加分，答错不扣分，护盾会帮你挡一下。'
+      ? '欢迎来到防空雷达拦截。先听题，再点携带正确答案的铁隼靶机。答对加分，答错不扣分，护盾会帮你挡一下。'
       : state.gameId === 'eggy_runner'
-        ? '欢迎来到战术突防。先听题，再切到写着答案的车道。答对加分，答错不扣分，护盾会帮你挡一下。'
-        : '欢迎来到星门冲刺。先听题，再切到写着答案的星门。答对加分，答错不扣分，护盾会帮你挡一下。';
+        ? '欢迎来到疾速突防行动。先听题，再切到写着答案的车道。答对加分，答错不扣分，护盾会帮你挡一下。'
+        : '欢迎来到星门空投撤离。先听题，再切到写着答案的星门。答对加分，答错不扣分，护盾会帮你挡一下。';
     state.phase = 'intro';
     state.errorMsg = '';
     state.hud = null;
@@ -247,6 +326,24 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
   function patchLiveHudDom() {
     if (typeof document === 'undefined' || !state.hud) return;
     const h = state.hud;
+    if (state.burstMode) {
+      const left = Math.max(0, h.timeLeftSec ?? state.durationSec);
+      const pct = Math.max(0, Math.min(100, (left / Math.max(1, state.durationSec)) * 100));
+      const timerNum = document.getElementById('burst-timer-num');
+      const timerFill = document.getElementById('burst-timer-fill');
+      const hitsEl = document.getElementById('burst-hits');
+      const coinsEl = document.getElementById('burst-coins-preview');
+      const statusEl = document.getElementById('arcade-status-toast');
+      if (timerNum) timerNum.textContent = `${Math.ceil(left)}s`;
+      if (timerFill) timerFill.style.width = `${pct.toFixed(1)}%`;
+      if (hitsEl) hitsEl.textContent = `命中 ${h.hits ?? 0}`;
+      if (coinsEl) coinsEl.textContent = `预计 +${Math.min(12, Math.max(2, (h.hits ?? 0) * 2))} 币`;
+      if (statusEl) {
+        statusEl.textContent = h.statusText;
+        statusEl.className = `arcade-status-toast tone-${h.statusTone}`;
+      }
+      return;
+    }
     const progressEl = document.getElementById('arcade-hud-progress');
     const scoreEl = document.getElementById('arcade-hud-score');
     const comboEl = document.getElementById('arcade-hud-combo');
@@ -306,22 +403,26 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
 
     const meta = getArcadeGameMeta(state.gameId);
     const p = deps.getProgress();
-    const deck = pendingDeck || buildArcadeDeck({
-      subject: state.subject,
-      semester: p.semester,
-      unitId: state.unitId,
-      count: meta.roundLength,
-      seed: (Date.now() & 0xffffff) || 42,
-    });
+    const deck = state.burstMode
+      ? { questions: [], unitLabel: '奖励突击' }
+      : (pendingDeck || buildArcadeDeck({
+          subject: state.subject,
+          semester: p.semester,
+          unitId: state.unitId,
+          count: meta.roundLength,
+          seed: (Date.now() & 0xffffff) || 42,
+        }));
     pendingDeck = null;
     const { questions, unitLabel } = deck;
     state.unitLabel = unitLabel;
 
     try {
       const ctrl = await launchArcadeGame(state.gameId, {
+        mode: state.burstMode ? 'burst' : 'quiz',
+        durationSec: state.burstMode ? state.durationSec : undefined,
         container: stage,
         questions,
-        themeId: p.battleTheme || meta.themeId,
+        themeId: 'delta',
         subject: state.subject,
         unitId: state.unitId,
         unitLabel,
@@ -338,20 +439,22 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
             const previous = state.hud;
             const prevIndex = previous?.index;
             state.hud = snap;
-            if (snap.statusTone === 'good' || snap.statusTone === 'bad') {
-              const feedback = arcadeFeedbackSpeech(snap, previous?.score || 0);
-              if (feedback) deps.audio.speakQueued(feedback, 'zh-CN');
-            }
-            if (snap.question && snap.index !== prevIndex && snap.statusTone === 'neutral') {
-              // Wave 1 was already read during the pre-game intro screen before the 3-2-1 countdown.
-              if (prevIndex !== undefined) {
-                deps.audio.speakQueued(arcadeQuestionSpeech(snap.question, false), 'zh-CN');
+            if (!state.burstMode) {
+              if (snap.statusTone === 'good' || snap.statusTone === 'bad') {
+                const feedback = arcadeFeedbackSpeech(snap, previous?.score || 0);
+                if (feedback) deps.audio.speakQueued(feedback, 'zh-CN');
               }
-              const h = pickLine('hint', mapQuestionToHintKey({ subject: snap.question.subject }), snap.index + state.shuffleIdx);
-              state.npcExpr = h.expr;
-              state.npcBadge = `波次 ${snap.index} 任务`;
-              state.npcLine = h.text;
-              patchLiveNpcDom();
+              if (snap.question && snap.index !== prevIndex && snap.statusTone === 'neutral') {
+                // Wave 1 was already read during the pre-game intro screen before the 3-2-1 countdown.
+                if (prevIndex !== undefined) {
+                  deps.audio.speakQueued(arcadeQuestionSpeech(snap.question, false), 'zh-CN');
+                }
+                const h = pickLine('hint', mapQuestionToHintKey({ subject: snap.question.subject }), snap.index + state.shuffleIdx);
+                state.npcExpr = h.expr;
+                state.npcBadge = `波次 ${snap.index} 任务`;
+                state.npcLine = h.text;
+                patchLiveNpcDom();
+              }
             }
             patchLiveHudDom();
           },
@@ -369,6 +472,24 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
           },
           onComplete(result) {
             destroyController();
+            if (state.burstMode || result.mode === 'burst') {
+              const coins = result.coinsEarned;
+              const hits = result.hits ?? result.correct;
+              const nextProgress = deps.getProgress();
+              nextProgress.coins = (nextProgress.coins || 0) + coins;
+              deps.commitProgress?.(nextProgress);
+              deps.persist();
+              const cb = burstOnFinish;
+              burstOnFinish = null;
+              state.open = false;
+              state.burstMode = false;
+              state.phase = 'hub';
+              deps.onConfetti(42, ['#10B981', '#F59E0B', '#FDE68A', '#F1F5F9']);
+              deps.onToast(`突击收获 +${coins} 金币！`);
+              if (cb) cb(coins, hits);
+              else deps.onRender();
+              return;
+            }
             deps.audio.speakQueued(arcadeResultSpeech(result), 'zh-CN');
             const nextProgress = deps.getProgress();
             recordArcadeResult(nextProgress, result);
@@ -605,6 +726,35 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
   function renderPlaying(themeId: BattleTheme): string {
     const meta = getArcadeGameMeta(state.gameId);
     const h = state.hud;
+    if (state.burstMode) {
+      const left = Math.max(0, h?.timeLeftSec ?? state.durationSec);
+      const pct = Math.max(0, Math.min(100, (left / Math.max(1, state.durationSec)) * 100));
+      const hintLine = state.gameId === 'plant_blaster'
+        ? '直接点靶或按 1/2/3 击落铁隼靶机与黄金补给舱'
+        : '点 01/02/03 或滑动躲避红色路障、收集能量币';
+      return `
+        <section class="arcade-stage-shell is-burst-mode" data-arcade-game="${meta.id}" data-burst="1">
+          <div class="burst-hud-bar">
+            <div class="burst-stats tabular">
+              <span class="burst-timer-pill" id="burst-timer-num">${Math.ceil(left)}s</span>
+              <span class="arcade-stat-chip score" id="burst-hits">命中 ${h?.hits ?? 0}</span>
+              <span class="arcade-stat-chip combo" id="burst-coins-preview">预计 +${Math.min(12, Math.max(2, (h?.hits ?? 0) * 2))} 币</span>
+            </div>
+            <button type="button" class="btn-secondary btn-sm burst-skip-btn" data-action="burst-skip">提前下一题</button>
+          </div>
+          <div class="burst-timer-track"><div class="burst-timer-fill" id="burst-timer-fill" style="width:${pct.toFixed(1)}%"></div></div>
+          <div class="burst-hint-line">${esc(meta.title)} · ${esc(hintLine)}</div>
+          <div class="arcade-canvas-frame" id="arcade-canvas-frame">
+            <div class="arcade-status-toast tone-${h?.statusTone || 'hype'}" id="arcade-status-toast">${esc(h?.statusText || '准备突击！')}</div>
+            ${state.phase === 'loading' ? `<div class="arcade-loading" id="arcade-loading-overlay" aria-live="polite"><div class="arcade-spinner"></div><div>正在切入 ${esc(meta.shortTitle)}…</div></div>` : ''}
+          </div>
+          <div class="arcade-controls-bar" role="group" aria-label="突击操控">
+            <button class="arcade-ctrl-btn" id="arcade-ctrl-0" data-action="arcade-lane" data-lane="0">01 · 左道</button>
+            <button class="arcade-ctrl-btn lane-center" id="arcade-ctrl-1" data-action="arcade-lane" data-lane="1">02 · 中道</button>
+            <button class="arcade-ctrl-btn" id="arcade-ctrl-2" data-action="arcade-lane" data-lane="2">03 · 右道</button>
+          </div>
+        </section>`;
+    }
     const c0 = h?.question?.choices[0] ?? '左道';
     const c1 = h?.question?.choices[1] ?? '中道';
     const c2 = h?.question?.choices[2] ?? '右道';
@@ -702,6 +852,8 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
     selectGame,
     setSubject,
     startPlay,
+    startBurst,
+    finishBurstNow,
     skipIntro,
     reopenBriefing,
     exitGame,

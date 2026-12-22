@@ -6,6 +6,7 @@ import type {
   ArcadeLaunchOptions,
   ArcadeQuestion,
 } from '../games/types.ts';
+import { getCharacterPortraitUrl } from '../characters/squad.ts';
 import { getSkin } from '../storage/skins.ts';
 
 const FONT_STACK =
@@ -58,6 +59,8 @@ interface TargetPod {
 
 export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeController {
   const { container, questions, subject, unitId, unitLabel, accessibility, callbacks } = options;
+  const isBurst = options.mode === 'burst';
+  const durationSec = Math.max(3, options.durationSec ?? 10);
   const juice = createJuice(accessibility);
   const startedAt = performance.now();
   let destroyed = false;
@@ -89,8 +92,12 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
     private beaconCore!: Phaser.GameObjects.Container;
     private pods: TargetPod[] = [];
     private activeLane: 0 | 1 | 2 = 1;
-    private customTargetKey = 'custom_target_skin';
+    private customTargetKey = 'target_portrait_skin';
     private customTargetReady = false;
+    private burstElapsed = 0;
+    private burstLastHudAt = -1;
+    private burstHits = 0;
+    private burstPodKinds: Array<'drone' | 'gold'> = ['drone', 'drone', 'drone'];
 
     constructor() {
       super('RadarBlasterScene');
@@ -136,32 +143,49 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
       this.input.keyboard?.on('keydown-RIGHT', () => this.aimLane(Math.min(2, this.activeLane + 1) as 0 | 1 | 2));
       this.input.keyboard?.on('keydown-SPACE', () => this.fireAtLane(this.activeLane));
 
-      this.emitHud('点击正确雷达靶标，激光拦截阵开火', 'neutral');
-      this.spawnWave();
+      if (isBurst) {
+        this.emitHud('自由拦截开始！点射铁隼靶机与黄金补给舱', 'hype');
+        this.spawnBurstWave();
+      } else {
+        this.emitHud('点击正确雷达靶标，激光拦截阵开火', 'neutral');
+        this.spawnWave();
+      }
     }
 
     private loadCustomTargetSkinIfSet() {
-      const dataUrl = getSkin('target');
-      if (!dataUrl || !dataUrl.startsWith('data:image/')) return;
+      const customUrl = getSkin('target');
+      const portraitUrl = customUrl || getCharacterPortraitUrl('target');
+      if (!portraitUrl) return;
       if (this.textures.exists(this.customTargetKey)) {
         this.textures.remove(this.customTargetKey);
       }
-      this.textures.once(`addtexture-${this.customTargetKey}`, () => {
-        if (destroyed) return;
+      const ready = () => {
+        if (destroyed || !this.textures.exists(this.customTargetKey)) return;
         this.customTargetReady = true;
         for (const pod of this.pods) {
           this.attachSkinToPod(pod.container);
         }
-      });
-      this.textures.addBase64(this.customTargetKey, dataUrl);
+      };
+      if (portraitUrl.startsWith('data:image/')) {
+        this.textures.once(`addtexture-${this.customTargetKey}`, ready);
+        this.textures.addBase64(this.customTargetKey, portraitUrl);
+      } else {
+        this.load.image(this.customTargetKey, portraitUrl);
+        this.load.once(`filecomplete-image-${this.customTargetKey}`, ready);
+        this.load.start();
+      }
     }
 
     private attachSkinToPod(container: Phaser.GameObjects.Container) {
-      if (!this.customTargetReady) return;
-      const img = this.add.image(0, -44, this.customTargetKey);
-      const scale = Math.min(34 / Math.max(1, img.width), 34 / Math.max(1, img.height));
+      if (!this.customTargetReady || container.getData('hasPortrait')) return;
+      container.setData('hasPortrait', true);
+      const targetSize = isBurst ? 46 : 36;
+      const yOff = isBurst ? -36 : -38;
+      const img = this.add.image(0, yOff, this.customTargetKey);
+      const scale = Math.min(targetSize / Math.max(1, img.width), targetSize / Math.max(1, img.height));
       img.setScale(scale);
-      container.add(img);
+      const frame = this.add.rectangle(0, yOff, targetSize + 4, targetSize + 4, 0x0b1119, 0.35).setStrokeStyle(1.8, 0xf59e0b, 0.88);
+      container.add([frame, img]);
     }
 
     private createBeaconCore() {
@@ -199,20 +223,65 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
       statusTone: 'neutral' | 'good' | 'bad' | 'hype'
     ) {
       callbacks.onHudUpdate({
-        index: Math.min(this.qIndex + 1, questions.length),
-        total: questions.length,
+        mode: isBurst ? 'burst' : 'quiz',
+        timeLeftSec: isBurst ? Math.max(0, durationSec - this.burstElapsed) : undefined,
+        durationSec: isBurst ? durationSec : undefined,
+        hits: isBurst ? this.burstHits : undefined,
+        index: isBurst ? this.burstHits : Math.min(this.qIndex + 1, questions.length),
+        total: isBurst ? 0 : questions.length,
         score: this.score,
         combo: this.combo,
         maxCombo: this.maxCombo,
-        correct: this.correct,
+        correct: isBurst ? this.burstHits : this.correct,
         wrong: this.wrong,
         shield: this.shield,
         maxShield: this.maxShield,
-        question: this.currentQuestion(),
+        question: isBurst ? null : this.currentQuestion(),
         statusText,
         statusTone,
         speedLabel: this.combo >= 3 ? 'LOCK ×2' : 'SCANNING',
       });
+    }
+
+    private spawnBurstPod(lane: 0 | 1 | 2) {
+      const bx = this.laneX(lane);
+      const by = 96 + Math.random() * 68;
+      const isGold = Math.random() < 0.34;
+      this.burstPodKinds[lane] = isGold ? 'gold' : 'drone';
+      const c = this.add.container(bx, by);
+      const col = isGold ? 0xf59e0b : 0x10b981;
+      const podW = Math.min(96, Math.floor(this.scale.width * 0.24));
+      const podH = 56;
+      const body = this.add.graphics();
+      drawChamferTarget(body, podW, podH, 10, isGold ? 0x261a08 : 0x10151c, col);
+      const label = this.add.text(0, 2, isGold ? '补给 +2' : '铁隼 +1', {
+        fontFamily: FONT_STACK,
+        fontSize: '14px',
+        fontStyle: 'bold',
+        color: isGold ? '#FDE68A' : '#6EE7B7',
+      }).setOrigin(0.5);
+      c.add([body, label]);
+      if (this.customTargetReady) this.attachSkinToPod(c);
+      c.setSize(podW + 14, podH + 34);
+      c.setInteractive({ useHandCursor: true });
+      c.on('pointerdown', () => this.fireAtLane(lane));
+      c.setDepth(14);
+      c.setScale(0.35);
+      this.tweens.add({ targets: c, scale: 1, duration: 220, ease: 'Back.easeOut' });
+      const idx = this.pods.findIndex((p) => p.lane === lane);
+      const pod: TargetPod = { lane, container: c, baseX: bx, y: by, phase: lane * 2.1 + Math.random(), hit: false };
+      if (idx >= 0) {
+        this.pods[idx].container.destroy(true);
+        this.pods[idx] = pod;
+      } else {
+        this.pods.push(pod);
+      }
+    }
+
+    private spawnBurstWave() {
+      for (const p of this.pods) p.container.destroy(true);
+      this.pods = [];
+      for (const l of [0, 1, 2] as Array<0 | 1 | 2>) this.spawnBurstPod(l);
     }
 
     private spawnWave() {
@@ -307,10 +376,47 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
     }
 
     public fireAtLane(lane: 0 | 1 | 2) {
-      if (this.waveLock || this.finishing || paused || destroyed) return;
+      if (this.finishing || paused || destroyed) return;
+      if (!isBurst && this.waveLock) return;
       const pod = this.pods.find((p) => p.lane === lane && !p.hit);
+      if (!pod) return;
+      if (isBurst) {
+        pod.hit = true;
+        this.activeLane = lane;
+        const tp = this.turretPos();
+        const targetX = pod.container.x;
+        const targetY = pod.container.y;
+        const angle = Math.atan2(targetY - tp.y, targetX - tp.x) + Math.PI / 2;
+        this.turret.setRotation(angle);
+        this.tweens.add({ targets: this.barrel, y: -11, duration: 60, yoyo: true, ease: 'Quad.easeOut' });
+        callbacks.onSfx('fire');
+        const isGold = this.burstPodKinds[lane] === 'gold';
+        const gain = isGold ? 2 : 1;
+        this.burstHits += gain;
+        this.combo += 1;
+        this.maxCombo = Math.max(this.maxCombo, this.combo);
+        this.score += gain * 60;
+        const bolt = this.add.rectangle(tp.x, tp.y - 24, 6, 22, isGold ? 0xf59e0b : 0x10b981, 1).setRotation(angle).setDepth(19);
+        this.tweens.add({
+          targets: bolt, x: targetX, y: targetY, duration: 120, ease: 'Quad.easeIn',
+          onComplete: () => {
+            bolt.destroy();
+            if (destroyed || this.finishing) return;
+            this.spawnBurst(targetX, targetY, isGold ? 0xf59e0b : 0x10b981, 12);
+            this.floatText(targetX, targetY - 12, isGold ? '+2 补给' : '+1 击落', isGold ? '#FDE68A' : '#6EE7B7');
+            juice.trigger(isGold ? 'medium' : 'small');
+            callbacks.onSfx('gate_ok', this.combo);
+            this.tweens.add({ targets: pod.container, scale: 1.35, alpha: 0, duration: 140, onComplete: () => pod.container.destroy(true) });
+            this.emitHud(`击落 +${gain} · 累计 ${this.burstHits}`, 'good');
+            this.time.delayedCall(260, () => {
+              if (!destroyed && !this.finishing) this.spawnBurstPod(lane);
+            });
+          },
+        });
+        return;
+      }
       const q = this.currentQuestion();
-      if (!pod || !q) return;
+      if (!q) return;
 
       this.waveLock = true;
       this.activeLane = lane;
@@ -477,16 +583,18 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
       }
     }
 
-    private finishGame() {
+    public finishGame() {
       if (this.finishing) return;
       this.finishing = true;
       callbacks.onSfx('finish');
       const res = computeArcadeResult({
+        mode: isBurst ? 'burst' : 'quiz',
+        hits: this.burstHits,
         gameId: 'plant_blaster',
         score: this.score,
-        correct: this.correct,
+        correct: isBurst ? this.burstHits : this.correct,
         wrong: this.wrong,
-        total: questions.length,
+        total: isBurst ? Math.max(1, this.burstHits) : questions.length,
         maxCombo: this.maxCombo,
         durationSec: (performance.now() - startedAt) / 1000,
         subject,
@@ -495,8 +603,10 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
       });
       callbacks.onNpcReact(
         res.accuracy >= 80 ? 'hype' : 'proud',
-        `防空阵地防守完成！${res.tier} 级评价，${res.correct}/${res.total} 目标拦截！`,
-        '雷达结算'
+        isBurst
+          ? `防空拦截收获 +${res.coinsEarned} 金币！继续下一题吧！`
+          : `防空阵地防守完成！${res.tier} 级评价，${res.correct}/${res.total} 目标拦截！`,
+        isBurst ? '奖励结算' : '雷达结算'
       );
       callbacks.onComplete(res);
     }
@@ -579,11 +689,29 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
 
       this.beaconCore.setScale(1 + Math.sin(this.elapsed * 3.2) * 0.06);
 
+      if (isBurst && !this.finishing) {
+        this.burstElapsed += dt;
+        const leftSec = Math.max(0, durationSec - this.burstElapsed);
+        if (this.burstLastHudAt < 0 || this.burstElapsed - this.burstLastHudAt >= 0.1) {
+          this.burstLastHudAt = this.burstElapsed;
+          this.emitHud(`点射铁隼靶机！剩余 ${Math.ceil(leftSec)} 秒`, 'neutral');
+        }
+        if (this.burstElapsed >= durationSec) {
+          this.finishGame();
+          return;
+        }
+      }
+
       const maxDropY = this.shieldLineY() - 52;
       for (const pod of this.pods) {
         if (pod.hit) continue;
-        if (!this.waveLock) {
-          pod.y = Math.min(maxDropY, pod.y + dt * 15);
+        if (!this.waveLock || isBurst) {
+          pod.y = pod.y + dt * (isBurst ? 22 : 15);
+          if (isBurst && pod.y >= maxDropY) {
+            this.spawnBurstPod(pod.lane);
+            continue;
+          }
+          pod.y = Math.min(maxDropY, pod.y);
         }
         const swayAmp = Math.min(9, Math.max(3, this.scale.width * 0.015));
         const sway = Math.sin(this.elapsed * 1.9 + pod.phase) * swayAmp;
@@ -593,7 +721,7 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
   }
 
   const game = new Phaser.Game({
-    type: Phaser.AUTO,
+    type: Phaser.CANVAS,
     parent: container,
     width,
     height,
@@ -618,6 +746,9 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
     },
     fire() {
       activeScene?.fireAtLane(1);
+    },
+    finishNow() {
+      activeScene?.finishGame();
     },
     pause() {
       paused = true;

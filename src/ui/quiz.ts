@@ -158,6 +158,13 @@ export function createQuizViews(ctx) {
       ? PRACTICE_MOD.renderMathAnimHtml(q.mathAnim, getMathAnimStep(), { hideAnswer: false, isPlaying: getMathAnimPlaying() })
       : '';
 
+    const burstOps = [
+      { id: 'eggy_runner', label: '疾速突防' },
+      { id: 'plant_blaster', label: '防空雷达' },
+      { id: 'neon_rush_3d', label: '星门撤离' },
+    ];
+    const burstOp = burstOps[(r.index + (r.streak || 0)) % burstOps.length];
+
     const feedbackHtml = fb
       ? `<div class="feedback-panel ${fb.correct ? 'ok' : 'try'}">
           <div class="feedback-title">
@@ -168,7 +175,12 @@ export function createQuizViews(ctx) {
           <div class="feedback-hint">${fb.correct ? (fb.reward ? `补给「${esc(fb.reward.name)}」 ` : '') : (q.interactive ? '' : `正确答案是「${esc(fb.answer)}」，待会再战一次！ `)}${esc(fb.hint)}</div>
           ${fbMathAnim}
           ${fb.newBadges && fb.newBadges.length ? `<div class="new-badge-note">解锁徽章：${fb.newBadges.map((id) => { const b = badgeById(id); return b ? esc(b.name) : id; }).join('、')}</div>` : ''}
-          <button class="btn-primary" data-action="next">${r.index + 1 >= r.total ? '查看战绩与奖励' : '下一回合'} ${icon('chevronRight', 15)}</button>
+          ${fb.correct
+            ? `<div class="feedback-actions-row">
+                <button class="btn-primary btn-burst-launch" data-action="start-burst" data-game="${burstOp.id}">${icon('rocket', 16)} 出击爽玩 10 秒！<span>${burstOp.label} · 赚金币</span></button>
+                <button class="btn-secondary btn-burst-skip" data-action="next">${r.index + 1 >= r.total ? '查看战绩与奖励' : '直接下一题'} ${icon('chevronRight', 14)}</button>
+              </div>`
+            : `<button class="btn-primary" data-action="next">${r.index + 1 >= r.total ? '查看战绩与奖励' : '下一回合'} ${icon('chevronRight', 15)}</button>`}
         </div>`
       : '';
 

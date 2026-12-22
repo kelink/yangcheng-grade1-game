@@ -6,6 +6,7 @@ import type {
   ArcadeLaunchOptions,
   ArcadeQuestion,
 } from '../games/types.ts';
+import { getCharacterPortraitUrl } from '../characters/squad.ts';
 import { getSkin } from '../storage/skins.ts';
 
 const FONT_STACK =
@@ -52,6 +53,8 @@ function drawChamferPlate(
 
 export function mountEggyRunner(options: ArcadeLaunchOptions): ArcadeController {
   const { container, questions, subject, unitId, unitLabel, accessibility, callbacks } = options;
+  const isBurst = options.mode === 'burst';
+  const durationSec = Math.max(3, options.durationSec ?? 10);
   const juice = createJuice(accessibility);
   const startedAt = performance.now();
   let destroyed = false;
@@ -100,8 +103,21 @@ export function mountEggyRunner(options: ArcadeLaunchOptions): ArcadeController 
       collected: boolean;
     } | null = null;
 
+    // Burst mode state (10-second free-play reward)
+    private burstElapsed = 0;
+    private burstLastHudAt = -1;
+    private burstHits = 0;
+    private burstSpawnTimer = 0.2;
+    private burstItems: Array<{
+      obj: Phaser.GameObjects.Container;
+      lane: 0 | 1 | 2;
+      progress: number;
+      kind: 'core' | 'crate' | 'barrier';
+      resolved: boolean;
+    }> = [];
+
     private swipeStartX = 0;
-    private customSkinKey = 'custom_runner_skin';
+    private customSkinKey = 'runner_portrait_skin';
 
     constructor() {
       super('DeltaRunnerScene');
@@ -157,25 +173,61 @@ export function mountEggyRunner(options: ArcadeLaunchOptions): ArcadeController 
       this.input.keyboard?.on('keydown-A', () => this.moveLane(-1));
       this.input.keyboard?.on('keydown-D', () => this.moveLane(1));
 
-      this.emitHud('战术跑道已上线，切道撞破正确数据门', 'neutral');
-      this.spawnWave();
+      if (isBurst) {
+        this.emitHud('能量突击开始！切道收集翡翠核心与琥珀补给箱', 'hype');
+        this.spawnBurstItem(0.28);
+        this.spawnBurstItem(0.05);
+      } else {
+        this.emitHud('战术跑道已上线，切道撞破正确数据门', 'neutral');
+        this.spawnWave();
+      }
     }
 
     private mountCustomRunnerSkinIfSet() {
-      const dataUrl = getSkin('runner');
-      if (!dataUrl || !dataUrl.startsWith('data:image/')) return;
+      const customDataUrl = getSkin('runner');
+      const portraitUrl = customDataUrl || getCharacterPortraitUrl('runner');
+      if (!portraitUrl) return;
       if (this.textures.exists(this.customSkinKey)) {
         this.textures.remove(this.customSkinKey);
       }
-      this.textures.once(`addtexture-${this.customSkinKey}`, () => {
-        if (destroyed || !this.player) return;
-        const sprite = this.add.image(0, 0, this.customSkinKey);
-        const maxDim = 54;
-        const scale = Math.min(maxDim / Math.max(1, sprite.width), maxDim / Math.max(1, sprite.height));
-        sprite.setScale(scale);
-        this.player.add(sprite);
-      });
-      this.textures.addBase64(this.customSkinKey, dataUrl);
+      const applySprite = () => {
+        if (destroyed || !this.player || !this.textures.exists(this.customSkinKey)) return;
+        const size = 54;
+        const texKey = `${this.customSkinKey}_circle`;
+        if (!this.textures.exists(texKey)) {
+          const srcImg = this.textures.get(this.customSkinKey).getSourceImage() as HTMLImageElement;
+          const c = document.createElement('canvas');
+          c.width = 128;
+          c.height = 128;
+          const cctx = c.getContext('2d');
+          if (cctx && srcImg) {
+            cctx.beginPath();
+            cctx.arc(64, 64, 62, 0, Math.PI * 2);
+            cctx.closePath();
+            cctx.clip();
+            const iw = srcImg.width || 128;
+            const ih = srcImg.height || 128;
+            const scale = Math.max(128 / iw, 128 / ih);
+            const dw = iw * scale;
+            const dh = ih * scale;
+            cctx.drawImage(srcImg, (128 - dw) / 2, (128 - dh) / 2 * 0.6, dw, dh);
+            this.textures.addCanvas(texKey, c);
+          }
+        }
+        const badgeBg = this.add.circle(0, -4, size / 2 + 2.5, 0x0b1119, 1).setStrokeStyle(2.5, 0x10b981, 1);
+        const sprite = this.add.image(0, -4, this.textures.exists(texKey) ? texKey : this.customSkinKey);
+        sprite.setDisplaySize(size, size);
+        const innerRing = this.add.circle(0, -4, size / 2, 0x000000, 0).setStrokeStyle(1.5, 0xf59e0b, 0.75);
+        this.player.add([badgeBg, sprite, innerRing]);
+      };
+      if (portraitUrl.startsWith('data:image/')) {
+        this.textures.once(`addtexture-${this.customSkinKey}`, applySprite);
+        this.textures.addBase64(this.customSkinKey, portraitUrl);
+      } else {
+        this.load.image(this.customSkinKey, portraitUrl);
+        this.load.once(`filecomplete-image-${this.customSkinKey}`, applySprite);
+        this.load.start();
+      }
     }
 
     private createPlayer() {
@@ -246,21 +298,52 @@ export function mountEggyRunner(options: ArcadeLaunchOptions): ArcadeController 
       statusText: string,
       statusTone: 'neutral' | 'good' | 'bad' | 'hype'
     ) {
+      const timeLeftSec = isBurst ? Math.max(0, durationSec - this.burstElapsed) : undefined;
       callbacks.onHudUpdate({
-        index: Math.min(this.qIndex + 1, questions.length),
-        total: questions.length,
+        mode: isBurst ? 'burst' : 'quiz',
+        timeLeftSec,
+        durationSec: isBurst ? durationSec : undefined,
+        hits: isBurst ? this.burstHits : undefined,
+        index: isBurst ? this.burstHits : Math.min(this.qIndex + 1, questions.length),
+        total: isBurst ? 0 : questions.length,
         score: this.score,
         combo: this.combo,
         maxCombo: this.maxCombo,
-        correct: this.correct,
+        correct: isBurst ? this.burstHits : this.correct,
         wrong: this.wrong,
         shield: this.shield,
         maxShield: this.maxShield,
-        question: this.currentQuestion(),
+        question: isBurst ? null : this.currentQuestion(),
         statusText,
         statusTone,
-        speedLabel: this.boostTimer > 0 ? 'OVERDRIVE ×2' : `${140 + this.combo * 20} km/h`,
+        speedLabel: this.boostTimer > 0 ? 'OVERDRIVE ×2' : `${160 + this.combo * 20} km/h`,
       });
+    }
+
+    private spawnBurstItem(initialProgress = 0.02) {
+      const lane = Math.floor(Math.random() * 3) as 0 | 1 | 2;
+      const roll = Math.random();
+      const kind: 'core' | 'crate' | 'barrier' = roll < 0.24 ? 'barrier' : roll < 0.56 ? 'crate' : 'core';
+      const cont = this.add.container(0, 0);
+      cont.setDepth(14);
+      if (kind === 'barrier') {
+        const plate = this.add.graphics();
+        drawChamferPlate(plate, 64, 34, 6, 0x2b0d11, 0.96, 0xef4444, 3);
+        const stripe = this.add.rectangle(0, 0, 48, 6, 0xef4444, 0.9);
+        const lbl = this.add.text(0, -1, '障', { fontFamily: FONT_STACK, fontSize: '14px', fontStyle: 'bold', color: '#FEE2E2' }).setOrigin(0.5);
+        cont.add([plate, stripe, lbl]);
+      } else if (kind === 'crate') {
+        const box = this.add.rectangle(0, 0, 34, 34, 0x161d26, 1).setStrokeStyle(3, 0xf59e0b, 1);
+        const core = this.add.rectangle(0, 0, 14, 14, 0xfde68a, 1);
+        const tag = this.add.text(0, -24, '+2', { fontFamily: '"JetBrains Mono", monospace', fontSize: '12px', fontStyle: 'bold', color: '#FDE68A' }).setOrigin(0.5);
+        cont.add([box, core, tag]);
+      } else {
+        const outer = this.add.circle(0, 0, 17, 0x064e3b, 0.95).setStrokeStyle(3, 0x10b981, 1);
+        const inner = this.add.circle(0, 0, 7, 0x6ee7b7, 1);
+        const tag = this.add.text(0, -24, '+1', { fontFamily: '"JetBrains Mono", monospace', fontSize: '12px', fontStyle: 'bold', color: '#6EE7B7' }).setOrigin(0.5);
+        cont.add([outer, inner, tag]);
+      }
+      this.burstItems.push({ obj: cont, lane, progress: initialProgress, kind, resolved: false });
     }
 
     private spawnWave() {
@@ -454,16 +537,18 @@ export function mountEggyRunner(options: ArcadeLaunchOptions): ArcadeController 
       });
     }
 
-    private finishGame() {
+    public finishGame() {
       if (this.finishing) return;
       this.finishing = true;
       callbacks.onSfx('finish');
       const res = computeArcadeResult({
+        mode: isBurst ? 'burst' : 'quiz',
+        hits: this.burstHits,
         gameId: 'eggy_runner',
         score: this.score,
-        correct: this.correct,
+        correct: isBurst ? this.burstHits : this.correct,
         wrong: this.wrong,
-        total: questions.length,
+        total: isBurst ? Math.max(1, this.burstHits) : questions.length,
         maxCombo: this.maxCombo,
         durationSec: (performance.now() - startedAt) / 1000,
         subject,
@@ -472,8 +557,10 @@ export function mountEggyRunner(options: ArcadeLaunchOptions): ArcadeController 
       });
       callbacks.onNpcReact(
         res.accuracy >= 80 ? 'hype' : 'proud',
-        `突防撤离成功！${res.tier} 级战绩，${res.correct}/${res.total} 门突破！`,
-        '任务结算'
+        isBurst
+          ? `突防收获 +${res.coinsEarned} 金币！继续下一题吧！`
+          : `突防撤离成功！${res.tier} 级战绩，${res.correct}/${res.total} 门突破！`,
+        isBurst ? '奖励结算' : '任务结算'
       );
       callbacks.onComplete(res);
     }
@@ -586,6 +673,64 @@ export function mountEggyRunner(options: ArcadeLaunchOptions): ArcadeController 
       this.auraRing.setStrokeStyle(2.5, 0xf59e0b, this.combo >= 2 || this.boostTimer > 0 ? 0.85 : 0);
       this.shieldRing.setStrokeStyle(3.5, 0xef4444, this.hitFlashTimer > 0 ? this.hitFlashTimer * 2 : 0);
 
+      if (isBurst && !this.finishing) {
+        this.burstElapsed += dt;
+        const leftSec = Math.max(0, durationSec - this.burstElapsed);
+        if (this.burstLastHudAt < 0 || this.burstElapsed - this.burstLastHudAt >= 0.1) {
+          this.burstLastHudAt = this.burstElapsed;
+          this.emitHud(`收集能量核心！剩余 ${Math.ceil(leftSec)} 秒`, 'neutral');
+        }
+        this.burstSpawnTimer -= dt;
+        if (this.burstSpawnTimer <= 0) {
+          this.spawnBurstItem(0.02);
+          this.burstSpawnTimer = 0.56 + Math.random() * 0.24;
+        }
+        for (let i = this.burstItems.length - 1; i >= 0; i--) {
+          const item = this.burstItems[i];
+          if (item.resolved) continue;
+          item.progress += dt * 0.44 * speedMult;
+          const sp = Math.min(1.08, item.progress);
+          const sx = this.laneXAt(item.lane, Math.min(1, sp));
+          const sy = this.roadYAt(Math.min(1, sp));
+          item.obj.setPosition(sx, sy);
+          item.obj.setScale(0.42 + Math.min(1, sp) * 0.72);
+          if (item.kind === 'crate') item.obj.setRotation(sp * 3.2);
+          if (sp > 0.78 && sp < 0.94 && item.lane === this.lane) {
+            item.resolved = true;
+            if (item.kind === 'barrier') {
+              this.combo = 0;
+              this.hitFlashTimer = 0.35;
+              juice.trigger('small');
+              callbacks.onSfx('shield');
+              this.spawnBurst(sx, sy, 0xef4444, 10);
+              this.floatText(sx, sy - 20, '减速避障!', '#FCA5A5');
+              this.emitHud('擦碰路障 · 继续躲避收集！', 'bad');
+            } else {
+              const gain = item.kind === 'crate' ? 2 : 1;
+              this.burstHits += gain;
+              this.combo += 1;
+              this.maxCombo = Math.max(this.maxCombo, this.combo);
+              this.score += gain * 50;
+              this.boostTimer = Math.max(this.boostTimer, item.kind === 'crate' ? 0.55 : 0.22);
+              juice.trigger(item.kind === 'crate' ? 'medium' : 'small');
+              callbacks.onSfx('crystal');
+              this.spawnBurst(sx, sy, item.kind === 'crate' ? 0xf59e0b : 0x10b981, 10);
+              this.floatText(sx, sy - 20, item.kind === 'crate' ? '+2 补给' : '+1 能量', item.kind === 'crate' ? '#FDE68A' : '#6EE7B7');
+              this.emitHud(`命中 +${gain} · 累计 ${this.burstHits}`, 'good');
+            }
+            item.obj.destroy(true);
+            this.burstItems.splice(i, 1);
+          } else if (sp >= 1.06) {
+            item.obj.destroy(true);
+            this.burstItems.splice(i, 1);
+          }
+        }
+        if (this.burstElapsed >= durationSec) {
+          this.finishGame();
+        }
+        return;
+      }
+
       if (this.bonusCrate && !this.bonusCrate.collected) {
         this.bonusCrate.progress += dt * 0.26 * speedMult;
         const sp = this.bonusCrate.progress;
@@ -634,7 +779,7 @@ export function mountEggyRunner(options: ArcadeLaunchOptions): ArcadeController 
   }
 
   const game = new Phaser.Game({
-    type: Phaser.AUTO,
+    type: Phaser.CANVAS,
     parent: container,
     width,
     height,
@@ -656,6 +801,12 @@ export function mountEggyRunner(options: ArcadeLaunchOptions): ArcadeController 
     },
     moveLane(delta) {
       activeScene?.moveLane(delta);
+    },
+    fire() {
+      activeScene?.finishGame();
+    },
+    finishNow() {
+      activeScene?.finishGame();
     },
     pause() {
       paused = true;

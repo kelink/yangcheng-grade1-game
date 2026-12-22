@@ -747,6 +747,71 @@
   .arcade-ctrl-btn { padding: 8px 6px; font-size: 12.5px; min-height: 44px; }
 }
 
+/* 10-second free-play reward burst HUD */
+.burst-hud-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 4px;
+  background: var(--surface-1);
+  border: 1.5px solid #F59E0B;
+}
+
+.burst-stats {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.burst-timer-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: #F59E0B;
+  color: #080B0F;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.burst-skip-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.burst-timer-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: #161D26;
+  border: 1px solid var(--border-crisp);
+  overflow: hidden;
+}
+
+.burst-timer-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #10B981 0%, #F59E0B 100%);
+  transition: width 0.1s linear;
+}
+
+.burst-hint-line {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #D1FAE5;
+  background: rgba(6, 78, 59, 0.35);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  border-radius: 4px;
+  padding: 6px 10px;
+  text-align: center;
+}
+
 @media (max-width: 480px) {
   .arcade-canvas-frame { height: clamp(340px, 53vh, 430px); }
   .arcade-q-text { font-size: 14px; }

@@ -75,58 +75,6 @@ function drawCornerReticles(
   ctx.restore();
 }
 
-function drawGargantuaEmblem(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
-  ctx.save();
-  // Accretion outer glow
-  const glow = ctx.createRadialGradient(cx, cy, r * 0.4, cx, cy, r * 2.2);
-  glow.addColorStop(0, 'rgba(245, 158, 11, 0.35)');
-  glow.addColorStop(0.55, 'rgba(217, 119, 6, 0.14)');
-  glow.addColorStop(1, 'rgba(4, 6, 10, 0)');
-  ctx.fillStyle = glow;
-  ctx.beginPath();
-  ctx.arc(cx, cy, r * 2.2, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Upper & lower gravitational lensing photon arcs
-  ctx.strokeStyle = '#FDE68A';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.arc(cx, cy, r * 1.08, Math.PI * 1.04, Math.PI * 1.96);
-  ctx.stroke();
-  ctx.strokeStyle = 'rgba(245, 158, 11, 0.72)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(cx, cy, r * 1.05, Math.PI * 0.06, Math.PI * 0.94);
-  ctx.stroke();
-
-  // Horizontal accretion disk
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate(-0.08);
-  const diskGrad = ctx.createLinearGradient(-r * 2.1, 0, r * 2.1, 0);
-  diskGrad.addColorStop(0, 'rgba(245, 158, 11, 0)');
-  diskGrad.addColorStop(0.25, '#F59E0B');
-  diskGrad.addColorStop(0.5, '#FEF3C7');
-  diskGrad.addColorStop(0.75, '#D97706');
-  diskGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
-  ctx.strokeStyle = diskGrad;
-  ctx.lineWidth = 8;
-  ctx.beginPath();
-  ctx.ellipse(0, 0, r * 2.1, r * 0.34, 0, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.restore();
-
-  // Event horizon pitch-black core
-  ctx.fillStyle = '#020408';
-  ctx.beginPath();
-  ctx.arc(cx, cy, r * 0.96, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = '#FDE68A';
-  ctx.lineWidth = 1.6;
-  ctx.stroke();
-  ctx.restore();
-}
-
 export function generateBattleReportPoster(
   report: BattleReportData,
   targetCanvas?: HTMLCanvasElement
@@ -139,12 +87,11 @@ export function generateBattleReportPoster(
   const ctx = canvas.getContext('2d');
   if (!ctx) return '';
 
-  const isSpace = report.themeId === 'titan';
-  const bgMain = isSpace ? '#04060A' : '#080B0F';
-  const panelBg = isSpace ? '#0A0E16' : '#10151C';
-  const panelBorder = isSpace ? 'rgba(245, 158, 11, 0.42)' : 'rgba(16, 185, 129, 0.38)';
+  const bgMain = '#080B0F';
+  const panelBg = '#10151C';
+  const panelBorder = 'rgba(16, 185, 129, 0.38)';
   const accent = '#F59E0B';
-  const secondary = isSpace ? '#FDE68A' : '#10B981';
+  const secondary = '#10B981';
   const textMain = '#F1F5F9';
   const textMuted = '#94A3B8';
 
@@ -153,7 +100,7 @@ export function generateBattleReportPoster(
   ctx.fillRect(0, 0, W, H);
 
   // Subtle 1px tactical grid
-  ctx.strokeStyle = isSpace ? 'rgba(245, 158, 11, 0.06)' : 'rgba(16, 185, 129, 0.07)';
+  ctx.strokeStyle = 'rgba(16, 185, 129, 0.07)';
   ctx.lineWidth = 1;
   for (let gx = 0; gx <= W; gx += 45) {
     ctx.beginPath();
@@ -179,11 +126,7 @@ export function generateBattleReportPoster(
   ctx.fillStyle = secondary;
   ctx.font = `700 18px ${MONO_STACK}`;
   ctx.textAlign = 'left';
-  ctx.fillText(
-    isSpace ? 'ENDURANCE // GARGANTUA TELEMETRY LOG' : 'DELTA COMMAND // AFTER-ACTION REPORT',
-    76,
-    92
-  );
+  ctx.fillText('DELTA COMMAND // AFTER-ACTION REPORT', 76, 92);
   ctx.textAlign = 'right';
   ctx.fillStyle = textMuted;
   ctx.fillText(ts, W - 76, 92);
@@ -200,34 +143,29 @@ export function generateBattleReportPoster(
   ctx.textAlign = 'left';
   ctx.fillStyle = textMain;
   ctx.font = `900 42px ${FONT_STACK}`;
-  ctx.fillText(isSpace ? '星际穿越 · 航行日志' : '三角洲 · 战报档案', 76, 174);
+  ctx.fillText('三角洲行动 · 战报档案', 76, 174);
 
   ctx.fillStyle = accent;
   ctx.font = `700 22px ${FONT_STACK}`;
   ctx.fillText(`${report.title}  |  ${report.subtitle}`, 76, 214);
 
-  // Center Hero Telemetry Visual (Black Hole or Tactical Accuracy Ring)
+  // Center Tactical Radar Rings
   const centerY = 430;
-  if (isSpace) {
-    drawGargantuaEmblem(ctx, W / 2, centerY - 20, 74);
-  } else {
-    // Tactical Radar Rings
-    ctx.save();
-    ctx.strokeStyle = 'rgba(16, 185, 129, 0.25)';
-    ctx.lineWidth = 1.5;
-    for (const r of [64, 108, 148]) {
-      ctx.beginPath();
-      ctx.arc(W / 2, centerY, r, 0, Math.PI * 2);
-      ctx.stroke();
-    }
+  ctx.save();
+  ctx.strokeStyle = 'rgba(16, 185, 129, 0.25)';
+  ctx.lineWidth = 1.5;
+  for (const r of [64, 108, 148]) {
     ctx.beginPath();
-    ctx.moveTo(W / 2 - 165, centerY);
-    ctx.lineTo(W / 2 + 165, centerY);
-    ctx.moveTo(W / 2, centerY - 165);
-    ctx.lineTo(W / 2, centerY + 165);
+    ctx.arc(W / 2, centerY, r, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.restore();
   }
+  ctx.beginPath();
+  ctx.moveTo(W / 2 - 165, centerY);
+  ctx.lineTo(W / 2 + 165, centerY);
+  ctx.moveTo(W / 2, centerY - 165);
+  ctx.lineTo(W / 2, centerY + 165);
+  ctx.stroke();
+  ctx.restore();
 
   // Accuracy Arc around center
   const arcR = 136;
@@ -245,11 +183,11 @@ export function generateBattleReportPoster(
   ctx.arc(W / 2, centerY, arcR, startA, startA + Math.PI * 2 * pct);
   ctx.stroke();
 
-  // Tier Badge inside/below center
+  // Tier Badge inside center
   ctx.textAlign = 'center';
   ctx.fillStyle = accent;
   ctx.font = `900 76px ${MONO_STACK}`;
-  ctx.fillText(report.tier, W / 2, isSpace ? centerY + 110 : centerY + 16);
+  ctx.fillText(report.tier, W / 2, centerY + 16);
 
   ctx.fillStyle = textMain;
   ctx.font = `800 24px ${FONT_STACK}`;

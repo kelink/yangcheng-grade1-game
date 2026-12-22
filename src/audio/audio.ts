@@ -1,4 +1,4 @@
-import type { AudioSettings, BattleTheme, Rarity, SaveDataV7 } from '../types/index.ts';
+import type { AudioSettings, Rarity, SaveDataV7 } from '../types/index.ts';
 
 let cachedVoices: SpeechSynthesisVoice[] = [];
 
@@ -314,7 +314,6 @@ export function createAudioController(getProgress: () => SaveDataV7): AudioContr
 
   const PENTA = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
   function sfxCorrect(streak: number) {
-    const th: BattleTheme = getProgress().battleTheme || 'titan';
     if (streak >= 5) {
       sfxUltimateKO();
       return;
@@ -323,19 +322,10 @@ export function createAudioController(getProgress: () => SaveDataV7): AudioContr
       sfxBeamClash();
       return;
     }
-    if (th === 'delta') {
-      playNoiseBurst(0.08, 3200, 0, 0.14, 3);
-      playTone(1320, 0.08, 'square', 0, 0.04, 880);
-      playTone(1760, 0.12, 'sine', 0.06, 0.08);
-    } else if (th === 'eggy') {
-      playTone(480, 0.1, 'sine', 0, 0.11, 960);
-      playTone(720, 0.12, 'triangle', 0.06, 0.11, 1280);
-    } else if (th === 'pvz') {
-      playTone(420, 0.07, 'triangle', 0, 0.12, 180);
-      playTone(680, 0.12, 'sine', 0.05, 0.1, 1040);
-    } else {
-      sfxBeamSlash();
-    }
+    // Crisp Delta Force tactical hit confirm chime
+    playNoiseBurst(0.08, 3200, 0, 0.14, 3);
+    playTone(1320, 0.08, 'square', 0, 0.04, 880);
+    playTone(1760, 0.12, 'sine', 0.06, 0.08);
     const idx = Math.min(PENTA.length - 3, Math.max(0, (streak || 1) - 1));
     playTone(PENTA[idx + 1], 0.14, 'triangle', 0.08, 0.09);
     playTone(PENTA[idx + 2], 0.22, 'sine', 0.14, 0.11);

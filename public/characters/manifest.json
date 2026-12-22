@@ -1,0 +1,11 @@
+{
+  "squad": "三角洲行动 · 羊城特训小队",
+  "style": "2D cel-shaded tactical arcade portraits, palette #0B1119 / #10B981 / #F59E0B / #E2E8F0",
+  "provenance": "Original AI-generated assets created via built-in Nano Banana image generator (2026-12-22), resized to 512x512 WebP (q=88) with ffmpeg. No third-party copyrighted IP used.",
+  "characters": {
+    "hero": { "codename": "KESTREL", "name": "苍鹰", "role": "先锋队长", "file": "./characters/hero.webp" },
+    "runner": { "codename": "SWIFT", "name": "疾风", "role": "突击尖兵", "file": "./characters/runner.webp" },
+    "target": { "codename": "IRONHAWK", "name": "铁隼", "role": "巡逻靶机", "file": "./characters/target.webp" },
+    "npc": { "codename": "LARK", "name": "云雀", "role": "战术情报官", "file": "./characters/npc.webp" }
+  }
+}

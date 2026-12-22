@@ -1,4 +1,4 @@
-import type { BattleTheme, NpcExpression, Subject } from '../types/index.ts';
+import type { ArcadeRunMode, BattleTheme, NpcExpression, Subject } from '../types/index.ts';
 
 export type ArcadeGameId = 'eggy_runner' | 'plant_blaster' | 'neon_rush_3d';
 
@@ -36,6 +36,10 @@ export interface ArcadeGameMeta {
 }
 
 export interface ArcadeHudSnapshot {
+  mode?: ArcadeRunMode;
+  timeLeftSec?: number;
+  durationSec?: number;
+  hits?: number;
   index: number;
   total: number;
   score: number;
@@ -52,6 +56,8 @@ export interface ArcadeHudSnapshot {
 }
 
 export interface ArcadeResult {
+  mode?: ArcadeRunMode;
+  hits?: number;
   gameId: ArcadeGameId;
   score: number;
   correct: number;
@@ -93,6 +99,8 @@ export interface ArcadeCallbacks {
 }
 
 export interface ArcadeLaunchOptions {
+  mode?: ArcadeRunMode;
+  durationSec?: number;
   container: HTMLElement;
   questions: ArcadeQuestion[];
   themeId: BattleTheme;
@@ -112,6 +120,7 @@ export interface ArcadeController {
   setLane?: (lane: 0 | 1 | 2) => void;
   moveLane?: (delta: -1 | 1) => void;
   fire?: () => void;
+  finishNow?: () => void;
   pause?: () => void;
   resume?: () => void;
 }

@@ -16,8 +16,8 @@ function lerp(a, b, t) {
 
 const THEME_CONFIGS = {
   delta: {
-    heroName: '暗影特战先锋',
-    bossName: '重装机甲卫兵',
+    heroName: '苍鹰队长',
+    bossName: '铁隼靶机',
     accent: '#10B981',
     accent2: '#F59E0B',
     heroBar: ['#10B981', '#34D399'],
@@ -30,57 +30,6 @@ const THEME_CONFIGS = {
       ultimate: '空投坐标确认 · 全线突防',
       shield: '装甲护盾格挡',
       victory: '撤离点已安全清空',
-    },
-  },
-  titan: {
-    heroName: '永恒号领航艇',
-    bossName: '卡冈图雅视界',
-    accent: '#F59E0B',
-    accent2: '#FDE68A',
-    heroBar: ['#FDE68A', '#F59E0B'],
-    bossBar: ['#D97706', '#92400E'],
-    calloutColor: '#FEF3C7',
-    calloutGlow: '#D97706',
-    defaultCallouts: {
-      attack: '引力弹弓推进',
-      clash: '吸积盘共振脉冲',
-      ultimate: '奇点轨道穿越完成',
-      shield: '隔热装甲偏转',
-      victory: '星门坐标同步成功',
-    },
-  },
-  eggy: {
-    heroName: '高速突防战车',
-    bossName: '重锤合金路障',
-    accent: '#F59E0B',
-    accent2: '#E2E8F0',
-    heroBar: ['#F59E0B', '#FDE68A'],
-    bossBar: ['#94A3B8', '#EF4444'],
-    calloutColor: '#FEF3C7',
-    calloutGlow: '#F59E0B',
-    defaultCallouts: {
-      attack: '高速矢量撞击',
-      clash: '涡轮过载连续突破',
-      ultimate: '全功率推进冲线',
-      shield: '矢量偏转护盾',
-      victory: '赛道遥测冲线',
-    },
-  },
-  pvz: {
-    heroName: '防空拦截炮台',
-    bossName: '铁甲突袭靶机',
-    accent: '#10B981',
-    accent2: '#D97706',
-    heroBar: ['#10B981', '#6EE7B7'],
-    bossBar: ['#F59E0B', '#DC2626'],
-    calloutColor: '#D1FAE5',
-    calloutGlow: '#10B981',
-    defaultCallouts: {
-      attack: '高精度激光拦截',
-      clash: '脉冲阵列连射',
-      ultimate: '全扇区高能清场',
-      shield: '合金防线稳固',
-      victory: '空域扇区安全',
     },
   },
 };
@@ -143,10 +92,9 @@ function createBattleFX(canvas, options) {
     canvas.height = Math.round(height * dpr);
   }
 
-  function setTheme(nextTheme, names) {
-    if (!THEME_CONFIGS[nextTheme]) return theme;
-    theme = nextTheme;
-    const cfg = THEME_CONFIGS[theme];
+  function setTheme(_nextTheme, names) {
+    theme = 'delta';
+    const cfg = THEME_CONFIGS.delta;
     heroName = (names && names.heroName) || cfg.heroName;
     bossName = (names && names.bossName) || cfg.bossName;
     spawnShockwave(width * 0.5, height * 0.54, cfg.accent, width * 0.42, 0.48);
@@ -220,7 +168,7 @@ function createBattleFX(canvas, options) {
       calloutAlpha = 1.4;
     }
 
-    const bx = theme === 'titan' ? width * 0.56 : width * 0.77;
+    const bx = width * 0.77;
     const hx = width * 0.22;
     const midX = width * 0.5;
     const cy = height * 0.55;
@@ -434,173 +382,6 @@ function createBattleFX(canvas, options) {
     }
   }
 
-  // ==================== 2. INTERSTELLAR GARGANTUA BLACK HOLE SIMULATION ====================
-  function drawGargantuaBackdrop(dt) {
-    ctx.fillStyle = '#04060A';
-    ctx.fillRect(0, 0, width, height);
-
-    for (const s of stars) {
-      s.x -= s.sp * dt * (mode === 'ultimate' ? 5.5 : 0.65);
-      if (s.x < 0) s.x += 1;
-      ctx.fillStyle = s.hue;
-      ctx.globalAlpha = 0.35 + 0.45 * Math.sin(clock * 2.1 + s.tw);
-      ctx.beginPath();
-      ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-
-    // Gargantua Black Hole centered at (0.55w, 0.54h)
-    const gx = width * 0.55;
-    const gy = height * 0.54;
-    const r = clamp(Math.min(width, height) * 0.21, 26, 44);
-
-    ctx.save();
-    // Relativistic accretion glow halo
-    const pulse = 1 + Math.sin(clock * 2.6) * 0.04 + (mode === 'ultimate' ? 0.14 : 0);
-    const halo = ctx.createRadialGradient(gx, gy, r * 0.6, gx, gy, r * 3.1 * pulse);
-    halo.addColorStop(0, 'rgba(253, 230, 138, 0.32)');
-    halo.addColorStop(0.35, 'rgba(245, 158, 11, 0.22)');
-    halo.addColorStop(0.7, 'rgba(180, 83, 9, 0.07)');
-    halo.addColorStop(1, 'rgba(4, 6, 10, 0)');
-    ctx.fillStyle = halo;
-    ctx.beginPath();
-    ctx.arc(gx, gy, r * 3.1 * pulse, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Back-side warped upper gravitational lensing arc
-    ctx.strokeStyle = 'rgba(253, 230, 138, 0.85)';
-    ctx.lineWidth = 4.2;
-    ctx.beginPath();
-    ctx.arc(gx, gy, r * 1.15, Math.PI * 1.03, Math.PI * 1.97);
-    ctx.stroke();
-
-    // Secondary outer photon ring
-    ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(gx, gy, r * 1.28, Math.PI * 1.08, Math.PI * 1.92);
-    ctx.stroke();
-
-    // Lower warped lensing arc
-    ctx.strokeStyle = 'rgba(245, 158, 11, 0.65)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(gx, gy, r * 1.11, Math.PI * 0.05, Math.PI * 0.95);
-    ctx.stroke();
-
-    // Pitch-black Event Horizon Core
-    ctx.fillStyle = '#020305';
-    ctx.beginPath();
-    ctx.arc(gx, gy, r, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Incandescent equatorial Accretion Disk sweeping in front
-    ctx.save();
-    ctx.translate(gx, gy);
-    ctx.rotate(-0.07);
-    const diskW = r * 3.4;
-    const diskGrad = ctx.createLinearGradient(-diskW, 0, diskW, 0);
-    diskGrad.addColorStop(0, 'rgba(245, 158, 11, 0)');
-    diskGrad.addColorStop(0.22, 'rgba(217, 119, 6, 0.85)');
-    diskGrad.addColorStop(0.38, '#FEF3C7');
-    diskGrad.addColorStop(0.5, '#F59E0B');
-    diskGrad.addColorStop(0.68, '#FDE68A');
-    diskGrad.addColorStop(0.84, 'rgba(217, 119, 6, 0.6)');
-    diskGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
-
-    ctx.strokeStyle = diskGrad;
-    ctx.lineWidth = 6.5;
-    ctx.beginPath();
-    ctx.ellipse(0, 2, diskW, r * 0.28, 0, -0.1, Math.PI + 0.1);
-    ctx.stroke();
-
-    // Fine spinning plasma streaks on disk
-    ctx.strokeStyle = 'rgba(254, 243, 199, 0.72)';
-    ctx.lineWidth = 1.8;
-    const rotPhase = (clock * 1.6) % (Math.PI * 2);
-    ctx.beginPath();
-    ctx.ellipse(0, 2, diskW * 0.82, r * 0.2, 0, rotPhase, rotPhase + 1.1);
-    ctx.stroke();
-    ctx.restore();
-
-    // Endurance Orbital Telemetry Ring ticks around viewport perimeter
-    ctx.strokeStyle = 'rgba(245, 158, 11, 0.2)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(gx, gy, r * 2.15, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function drawEnduranceCraft(unitScale) {
-    const hx = width * 0.21;
-    const cy = height * 0.56 + Math.sin(clock * 2.2) * 3;
-    const lunge = mode === 'attack' || mode === 'clash' ? 16 : mode === 'ultimate' ? 28 : 0;
-
-    ctx.save();
-    ctx.translate(hx + lunge, cy);
-    ctx.scale(unitScale, unitScale);
-
-    // Ranger-inspired sleek silver-titanium shuttle
-    ctx.fillStyle = hitFlashHero > 0.2 ? '#FDE68A' : '#1E293B';
-    ctx.strokeStyle = '#F1F5F9';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.moveTo(32, 0);
-    ctx.lineTo(-14, -15);
-    ctx.lineTo(-24, -8);
-    ctx.lineTo(-20, 0);
-    ctx.lineTo(-24, 8);
-    ctx.lineTo(-14, 15);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Cockpit amber slit
-    ctx.fillStyle = '#F59E0B';
-    ctx.beginPath();
-    ctx.moveTo(16, 0); ctx.lineTo(2, -4); ctx.lineTo(2, 4); ctx.closePath();
-    ctx.fill();
-
-    // Plasma thruster plume
-    const pLen = 14 + Math.sin(clock * 24) * 4 + (mode === 'ultimate' ? 16 : 0);
-    const pGrad = ctx.createLinearGradient(-22, 0, -22 - pLen, 0);
-    pGrad.addColorStop(0, '#FEF3C7');
-    pGrad.addColorStop(0.5, '#F59E0B');
-    pGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
-    ctx.fillStyle = pGrad;
-    ctx.beginPath();
-    ctx.moveTo(-22, -5); ctx.lineTo(-22 - pLen, 0); ctx.lineTo(-22, 5); ctx.closePath();
-    ctx.fill();
-
-    if (mode === 'shield') {
-      ctx.strokeStyle = '#FDE68A'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(6, 0, 32, -Math.PI * 0.45, Math.PI * 0.45); ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  // ==================== 3. VECTOR TELEMETRY (EGGY / PVZ COMPAT) ====================
-  function drawTelemetryTrackBackdrop() {
-    ctx.fillStyle = '#090C12';
-    ctx.fillRect(0, 0, width, height);
-    const floorY = height * 0.56;
-    ctx.strokeStyle = 'rgba(245, 158, 11, 0.22)';
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(0, floorY); ctx.lineTo(width, floorY); ctx.stroke();
-
-    const speed = mode === 'ultimate' ? 240 : 120;
-    const off = (clock * speed) % 56;
-    ctx.strokeStyle = 'rgba(245, 158, 11, 0.28)';
-    ctx.lineWidth = 2;
-    for (let x = -off; x < width + 56; x += 56) {
-      ctx.beginPath();
-      ctx.moveTo(x, floorY + 10); ctx.lineTo(x + 18, height * 0.78); ctx.lineTo(x, height - 8);
-      ctx.stroke();
-    }
-  }
-
   function drawHUD() {
     const cfg = THEME_CONFIGS[theme];
     heroHpDisplay = lerp(heroHpDisplay, heroHp, 0.12);
@@ -627,7 +408,7 @@ function createBattleFX(canvas, options) {
 
     ctx.fillStyle = '#FDE68A';
     ctx.textAlign = 'right';
-    ctx.fillText(`${bossName} ${Math.round(bossHp)}%`, width - 14, topY + 7);
+    ctx.fillText(`${bossName}  ${Math.round(bossHp)}%`, width - 14, topY + 7);
     ctx.fillStyle = 'rgba(16, 21, 28, 0.88)';
     ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
     ctx.fillRect(width - 14 - barW, topY + 12, barW, barH);
@@ -644,7 +425,7 @@ function createBattleFX(canvas, options) {
     ctx.textAlign = 'left';
     ctx.font = '600 10px "JetBrains Mono", monospace';
     ctx.fillStyle = 'rgba(148, 163, 184, 0.72)';
-    const modeLabel = theme === 'titan' ? 'SYS // GARGANTUA-SIM' : theme === 'delta' ? 'SYS // DELTA-RADAR' : theme === 'eggy' ? 'SYS // VECTOR-TRACK' : 'SYS // SECTOR-GRID';
+    const modeLabel = 'SYS // DELTA-SQUAD RADAR';
     ctx.fillText(modeLabel, 14, height - 10);
 
     if (calloutAlpha > 0.04 && lastCallout) {
@@ -685,16 +466,8 @@ function createBattleFX(canvas, options) {
     }
 
     const unitScale = clamp(Math.min(width / 600, height / 172), 0.72, 1.15);
-    if (theme === 'titan') {
-      drawGargantuaBackdrop(dt);
-      drawEnduranceCraft(unitScale);
-    } else if (theme === 'eggy') {
-      drawTelemetryTrackBackdrop();
-      drawDeltaUnits(unitScale);
-    } else {
-      drawDeltaBackdrop();
-      drawDeltaUnits(unitScale);
-    }
+    drawDeltaBackdrop();
+    drawDeltaUnits(unitScale);
 
     // Projectiles
     projectiles = projectiles.filter((p) => p.life > 0 && p.x < width + 30);

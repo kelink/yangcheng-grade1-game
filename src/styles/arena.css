@@ -243,6 +243,192 @@ html, body {
 }
 
 /* Theme Selector Bar */
+/* Delta Squad Mission Strip */
+.delta-mission-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--surface-1);
+  border-top: 1px solid var(--border-crisp);
+  min-height: 44px;
+}
+
+.dms-left, .dms-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.dms-tag {
+  font-family: "JetBrains Mono", "PingFang SC", monospace;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #10B981;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+.dms-mid {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #CBD5E1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 520px) {
+  .dms-mid { display: none; }
+}
+
+/* Framed Squad Portraits (WebP + instant SVG fallback) */
+.squad-portrait {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #0B1119;
+  border: 2px solid var(--sq-accent, #10B981);
+  box-shadow: 0 0 0 1px rgba(8, 11, 15, 0.8), 0 0 14px rgba(16, 185, 129, 0.16);
+}
+
+.squad-portrait.shape-circle {
+  border-radius: 50%;
+}
+
+.squad-portrait.shape-chamfer {
+  border-radius: 8px;
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+}
+
+.squad-portrait-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.squad-portrait-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+}
+
+/* Home Squad Showcase Card */
+.home-squad-card {
+  background: var(--surface-1);
+  border: 1px solid var(--border-crisp);
+  border-left: 3px solid #10B981;
+  border-radius: 6px;
+  padding: 10px 12px 12px;
+  margin-bottom: 10px;
+  box-shadow: var(--gz-shadow);
+}
+
+.hsc-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 9px;
+}
+
+.hsc-head strong {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #F1F5F9;
+}
+
+.home-squad-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.squad-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+  padding: 9px 6px 8px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-top: 2px solid var(--sq-accent, #10B981);
+}
+
+.sq-name {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #F1F5F9;
+  line-height: 1.2;
+}
+
+.sq-call {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--sq-accent, #10B981);
+  letter-spacing: 0.4px;
+}
+
+.sq-role {
+  font-size: 11px;
+  color: #94A3B8;
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .home-squad-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+}
+
+/* Correct answer 10-second burst CTA row */
+.feedback-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: stretch;
+  margin-top: 6px;
+}
+
+.btn-burst-launch {
+  flex: 1 1 220px;
+  background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+  border: 1px solid #FDE68A;
+  color: #080B0F;
+  font-size: 15px;
+  font-weight: 900;
+  min-height: 48px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-burst-launch span {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: rgba(8, 11, 15, 0.16);
+}
+
+.btn-burst-skip {
+  flex: 0 1 auto;
+  min-height: 48px;
+  white-space: nowrap;
+}
+
 .battle-theme-bar {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

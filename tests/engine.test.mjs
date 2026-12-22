@@ -7,7 +7,8 @@ import { PRACTICE_API as PRACTICE_MOD } from '../src/practice/practice.ts';
 import { BATTLE_FX_API as BATTLE_MOD } from '../src/arena/battleFx.ts';
 import { NPC_API as NPC_MOD } from '../src/npc/npc.ts';
 import { createGameEngine } from '../src/curriculum/engine.ts';
-import { buildArcadeDeck, computeArcadeResult } from '../src/games/adapter.ts';
+import { buildArcadeDeck, computeArcadeResult, computeBurstCoins } from '../src/games/adapter.ts';
+import { SQUAD_EXPRESSIONS, SQUAD_LIST, renderSquadAvatarSvg, renderSquadPortraitHtml } from '../src/characters/squad.ts';
 import { ARCADE_GAMES } from '../src/games/registry.ts';
 import { createJuice } from '../src/arena/juice.ts';
 import { icon } from '../src/ui/icons.ts';
@@ -307,7 +308,7 @@ test('v5 save migration from v3/v4 preserves progress and adds battleTheme=titan
   assert.equal(p.practiceLength, 16);
   assert.equal(p.battleTheme, 'delta');
   engine.setBattleTheme('pvz');
-  assert.equal(engine.getState().progress.battleTheme, 'pvz');
+  assert.equal(engine.getState().progress.battleTheme, 'delta');
   assert.equal(engine.getState().progress.audioSettings.npcEnabled, true);
   assert.equal(engine.serialize().version, 7);
 });
@@ -386,12 +387,11 @@ test('v5 academic integrity: pinyin tone rules, blend match, mathAnim invariants
     }
   }
 
-  // 4 battle themes match between data.js & battle-fx.js
-  assert.equal(DATA.BATTLE_THEMES.length, 4);
-  for (const th of DATA.BATTLE_THEMES) {
-    assert.ok(BATTLE_MOD.THEME_CONFIGS[th.id], `missing VFX config for ${th.id}`);
-    assert.ok(th.hype.length >= 2 && th.heroName && th.bossName);
-  }
+  // Unified Delta Force storyline theme
+  assert.equal(DATA.BATTLE_THEMES.length, 1);
+  assert.equal(DATA.BATTLE_THEMES[0].id, 'delta');
+  assert.ok(BATTLE_MOD.THEME_CONFIGS.delta);
+  assert.ok(DATA.BATTLE_THEMES[0].hype.length >= 2 && DATA.BATTLE_THEMES[0].heroName && DATA.BATTLE_THEMES[0].bossName);
 
   // Rank tiers (B / A / S / SS / SSS)
   const eng = createGameEngine(DATA, { seed: 9 });
@@ -402,21 +402,25 @@ test('v5 academic integrity: pinyin tone rules, blend match, mathAnim invariants
   assert.equal(eng.getRankForAccuracy(40).tier, 'B');
 });
 
-test('v6 NPC system: 4 pure-SVG avatars x 5 expressions, zero emojis, unique SVG IDs', () => {
-  const themes = ['titan', 'delta', 'eggy', 'pvz'];
-  const exprs = ['idle', 'hype', 'shock', 'laugh', 'proud'];
-  assert.deepEqual(NPC_MOD.EXPRESSIONS, exprs);
+test('Delta squad portraits: 4 characters with WebP paths, zero-emoji crisp SVGs, 5 npc expressions', () => {
+  assert.equal(SQUAD_LIST.length, 4);
+  const roles = ['hero', 'runner', 'target', 'npc'];
+  assert.deepEqual(SQUAD_LIST.map((m) => m.role), roles);
+  assert.deepEqual(SQUAD_EXPRESSIONS, ['idle', 'hype', 'shock', 'laugh', 'proud']);
+  assert.deepEqual(NPC_MOD.EXPRESSIONS, SQUAD_EXPRESSIONS);
   const seenIds = new Map();
-  for (const th of themes) {
-    const profile = NPC_MOD.getNpcProfile(th);
-    assert.ok(profile && profile.name && profile.shortName && profile.role);
-    for (const ex of exprs) {
-      const svg = NPC_MOD.renderNpcAvatar(th, ex, 'sheet');
-      assert.ok(svg.includes('<svg') && svg.includes('</svg>'), `invalid SVG for ${th}/${ex}`);
-      assert.equal(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(svg), false, `emoji found in NPC SVG ${th}/${ex}`);
-      for (const m of svg.matchAll(/\bid="([^"]+)"/g)) {
-        assert.ok(!seenIds.has(m[1]), `dup SVG id ${m[1]} in ${th}/${ex} and ${seenIds.get(m[1])}`);
-        seenIds.set(m[1], `${th}/${ex}`);
+  for (const m of SQUAD_LIST) {
+    assert.ok(m.portraitFile.startsWith('./characters/') && m.portraitFile.endsWith('.webp'));
+    const html = renderSquadPortraitHtml(m.role, { size: 64, shape: 'chamfer', uid: `p_${m.role}` });
+    assert.ok(html.includes(m.portraitFile) && html.includes('<svg') && html.includes('onerror="this.remove()"'));
+    const listExprs = m.role === 'npc' ? SQUAD_EXPRESSIONS : ['idle'];
+    for (const ex of listExprs) {
+      const svg = renderSquadAvatarSvg(m.role, { expression: ex, uid: 'sheet' });
+      assert.ok(svg.includes('<svg') && svg.includes('</svg>'), `invalid SVG for ${m.role}/${ex}`);
+      assert.equal(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(svg), false, `emoji found in ${m.role}/${ex}`);
+      for (const match of svg.matchAll(/\bid="([^"]+)"/g)) {
+        assert.ok(!seenIds.has(match[1]), `dup SVG id ${match[1]} in ${m.role}/${ex} and ${seenIds.get(match[1])}`);
+        seenIds.set(match[1], `${m.role}/${ex}`);
       }
     }
   }
@@ -501,7 +505,7 @@ test('v6 save migration from v5 preserves stars/coins/cards/theme and enables np
   assert.equal(p.totalStars, 120);
   assert.equal(p.coins, 340);
   assert.deepEqual(p.cards, { egg_ur1: 1, plant_ssr1: 2 });
-  assert.equal(p.battleTheme, 'eggy');
+  assert.equal(p.battleTheme, 'delta');
   assert.equal(p.audioSettings.npcEnabled, true);
   eng.updateAudioSettings({ npcEnabled: false });
   assert.equal(eng.getState().progress.audioSettings.npcEnabled, false);
@@ -812,6 +816,46 @@ test('arcade hides game stage during speech intro, runs 3-2-1 countdown after sp
   assert.equal(mgr.state.phase, 'hub');
   t.mock.timers.tick(5000);
   assert.equal(mgr.state.phase, 'hub');
+});
+
+test('burst reward coin formula & immediate launch without intro/countdown', () => {
+  assert.equal(computeBurstCoins(0), 2);
+  assert.equal(computeBurstCoins(1), 2);
+  assert.equal(computeBurstCoins(3), 6);
+  assert.equal(computeBurstCoins(10), 12);
+  const r = computeArcadeResult({
+    mode: 'burst', hits: 4, gameId: 'eggy_runner', score: 240, correct: 4, wrong: 0, total: 4, maxCombo: 4,
+    durationSec: 10, subject: 'mix', unitId: null, unitLabel: '奖励突击',
+  });
+  assert.equal(r.mode, 'burst');
+  assert.equal(r.coinsEarned, 8);
+  assert.equal(r.starsEarned, 0);
+
+  let finishedCoins = 0;
+  let progress = { semester: '1A', battleTheme: 'delta', coins: 10, speechOn: true, audioSettings: { speechOn: true } };
+  const mgr = createArcadeManager({
+    getProgress: () => progress,
+    commitProgress: (next) => { progress = next; },
+    persist() {},
+    audio: {
+      unlock() {}, cancelSpeech() {}, speak() {}, speakQueued() {},
+      speakAndWait: async () => {}, sfxTap() {}, sfxLaserCharge() {}, sfxArcade() {},
+    },
+    onRender() {}, onConfetti() {}, onToast() {},
+  });
+  mgr.startBurst('plant_blaster', {
+    durationSec: 10,
+    onFinish: (coins) => { finishedCoins = coins; },
+  });
+  assert.equal(mgr.state.open, true);
+  assert.equal(mgr.state.burstMode, true);
+  assert.equal(mgr.state.phase, 'loading');
+  const html = mgr.render('delta');
+  assert.ok(html.includes('data-burst="1"') && html.includes('burst-timer-num') && html.includes('提前下一题'));
+  mgr.finishBurstNow();
+  assert.equal(finishedCoins, 2);
+  assert.equal(progress.coins, 12);
+  assert.equal(mgr.state.open, false);
 });
 
 test('v7 engine.commitProgress persists arcade rewards without clearing active quiz state', () => {

@@ -2,6 +2,7 @@
 /**
  * 四级课程导航、顶部硬表面战术栏、三阶教学剧场 & 2D/3D 街机双入口
  */
+import { SQUAD_LIST, renderSquadPortraitHtml } from '../characters/squad.ts';
 import { icon } from './icons.ts';
 
 export function createNavViews(ctx) {
@@ -32,12 +33,11 @@ export function createNavViews(ctx) {
     const p = state.progress;
     const streak = state.run ? state.run.streak : 0;
     const owned = ownedCardCount(p);
-    const isSpace = p.battleTheme === 'titan';
     return `
       <header class="topbar">
-        <button class="topbar-brand" data-action="nav-brand" title="回到指挥终端首页">
-          <span class="brand-mark">${icon(isSpace ? 'orbit' : 'crosshair', 17)}</span>
-          <span class="brand-title">羊城特训终端</span>
+        <button class="topbar-brand" data-action="nav-brand" title="回到三角洲特训营首页">
+          <span class="brand-mark">${icon('crosshair', 17)}</span>
+          <span class="brand-title">三角洲特训营</span>
         </button>
         <div class="topbar-stats">
           <button class="pill coin-pill" data-action="open-album" title="打开奖品卡册与盲盒">
@@ -111,20 +111,37 @@ export function createNavViews(ctx) {
       })
       .join('');
 
+    const squadStripHtml = `
+      <section class="home-squad-card" aria-label="三角洲特训小队">
+        <div class="hsc-head">
+          <span class="step-badge">DELTA SQUAD</span>
+          <strong>羊城先锋小队 · 答对即可出击爽玩 10 秒</strong>
+        </div>
+        <div class="home-squad-grid">
+          ${SQUAD_LIST.map((m) => `
+            <div class="squad-tile" style="--sq-accent:${m.accent};">
+              ${renderSquadPortraitHtml(m.role, { size: 58, shape: 'chamfer', uid: `home_${m.role}`, alt: `${m.name} ${m.callsign}` })}
+              <div class="sq-name">${esc(m.name)}</div>
+              <div class="sq-call">${esc(m.callsign)}</div>
+              <div class="sq-role">${esc(m.title)}</div>
+            </div>`).join('')}
+        </div>
+      </section>`;
+
     return `
       <section class="launch-bar" aria-label="核心启动栏">
         <button class="launch-btn primary-arcade" data-action="open-arcade" type="button">
           <span class="launch-icon">${icon('rocket', 20)}</span>
           <span class="launch-copy">
-            <strong>2D / 3D 战术街机</strong>
-            <small>Phaser 3 突防雷达 · Three.js 黑洞冲刺</small>
+            <strong>三角洲战术行动</strong>
+            <small>疾速突防 · 防空雷达 · 星门撤离</small>
           </span>
           <span class="launch-arrow">${icon('chevronRight', 16)}</span>
         </button>
         <button class="launch-btn primary-course" data-action="pick-grade" data-grade="1" type="button">
           <span class="launch-icon">${icon('book', 20)}</span>
           <span class="launch-copy">
-            <strong>一年级同步课程</strong>
+            <strong>一年级同步特训</strong>
             <small>39 单元 · 先原理后方法 · 已通 <span class="tabular">${g1Stat.done}/${g1Stat.total}</span></small>
           </span>
           <span class="launch-arrow">${icon('chevronRight', 16)}</span>
@@ -132,16 +149,17 @@ export function createNavViews(ctx) {
       </section>
       ${quickResume}
       ${renderResumeBanner()}
+      ${squadStripHtml}
       ${renderNpcForView(state, 'bar', 'home')}
       <section class="promo-strip" data-action="open-gacha" role="button" tabindex="0">
         <div class="promo-left">
           <span class="promo-icon-box">${icon('package', 20)}</span>
           <div>
-            <strong>全息盲盒补给仓（<span class="tabular">${ownedCardCount(p)}/${DATA.CARDS.length}</span>）</strong>
-            <div class="promo-sub">当前拥有 <b class="tabular">${p.coins}</b> 闯关币 · 强化 12/16 题额外奖励 +15/+35 币</div>
+            <strong>战术档案补给仓（<span class="tabular">${ownedCardCount(p)}/${DATA.CARDS.length}</span>）</strong>
+            <div class="promo-sub">当前拥有 <b class="tabular">${p.coins}</b> 闯关币 · 答对还可爽玩 10 秒赚金币</div>
           </div>
         </div>
-        <span class="promo-btn">${p.coins >= DATA.BALANCE.economy.singlePackCost ? '开启补给' : '浏览卡册'} ${icon('chevronRight', 13)}</span>
+        <span class="promo-btn">${p.coins >= DATA.BALANCE.economy.singlePackCost ? '开启补给' : '浏览档案'} ${icon('chevronRight', 13)}</span>
       </section>
       <div class="step-heading">
         <span class="step-badge">SECTOR 01</span>
@@ -312,9 +330,9 @@ export function createNavViews(ctx) {
             <span class="unit-go">出战 ${icon('chevronRight', 12)}</span>
           </div>
           <div class="unit-arcade-row">
-            <button type="button" class="unit-arcade-btn" data-action="unit-arcade" data-game="eggy_runner" data-unit="${u.id}" data-subj="${u.subject}">${icon('gauge', 12)} 2D突防</button>
-            <button type="button" class="unit-arcade-btn" data-action="unit-arcade" data-game="plant_blaster" data-unit="${u.id}" data-subj="${u.subject}">${icon('radar', 12)} 2D雷达</button>
-            <button type="button" class="unit-arcade-btn is-3d" data-action="unit-arcade" data-game="neon_rush_3d" data-unit="${u.id}" data-subj="${u.subject}">${icon('orbit', 12)} 3D黑洞</button>
+            <button type="button" class="unit-arcade-btn" data-action="unit-arcade" data-game="eggy_runner" data-unit="${u.id}" data-subj="${u.subject}">${icon('gauge', 12)} 疾速突防</button>
+            <button type="button" class="unit-arcade-btn" data-action="unit-arcade" data-game="plant_blaster" data-unit="${u.id}" data-subj="${u.subject}">${icon('radar', 12)} 防空雷达</button>
+            <button type="button" class="unit-arcade-btn is-3d" data-action="unit-arcade" data-game="neon_rush_3d" data-unit="${u.id}" data-subj="${u.subject}">${icon('orbit', 12)} 星门撤离</button>
           </div>
         </div>`;
     }).join('');

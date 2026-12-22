@@ -23,7 +23,8 @@ import {
   setSkin,
   type SkinSlot,
 } from '../storage/skins.ts';
-import { icon, type IconName } from './icons.ts';
+import { renderSquadPortraitHtml } from '../characters/squad.ts';
+import { icon } from './icons.ts';
 import { generateBattleReportPoster, type BattleReportData } from './poster.ts';
 import {
   esc,
@@ -200,7 +201,7 @@ export function bootApp() {
             ? 'encourage'
             : '';
     return NPC_MOD.renderNpcBarHtml({
-      themeId: p.battleTheme || 'titan',
+      themeId: 'delta',
       expr: npcCurrentLine.expr,
       badge: npcCurrentLine.badge,
       badgeCls,
@@ -224,11 +225,11 @@ export function bootApp() {
   battleDock.className = 'battle-dock hidden';
   battleDock.innerHTML = `
     <div class="arena-canvas-wrap">
-      <canvas id="battle-canvas" aria-label="硬表面战术与深空遥测视窗"></canvas>
+      <canvas id="battle-canvas" aria-label="三角洲战术雷达视窗"></canvas>
       <div id="hero-skin-badge" class="hero-skin-badge hidden"></div>
       <div id="danmaku-layer" class="danmaku-layer" aria-hidden="true"></div>
     </div>
-    <div id="battle-theme-bar" class="battle-theme-bar" role="tablist" aria-label="切换设计世界观"></div>
+    <div id="battle-theme-bar" class="delta-mission-strip" aria-label="三角洲特训小队状态"></div>
   `;
   const appBody = document.createElement('div');
   appBody.id = 'app-body';
@@ -247,12 +248,11 @@ export function bootApp() {
   function syncHeroSkinBadge() {
     if (!heroSkinBadgeEl) return;
     const src = getSkin('hero');
+    heroSkinBadgeEl.classList.remove('hidden');
     if (src) {
-      heroSkinBadgeEl.classList.remove('hidden');
-      heroSkinBadgeEl.innerHTML = `<img src="${esc(src)}" alt="自定义大厅徽章" /><span>CUSTOM PATCH</span>`;
+      heroSkinBadgeEl.innerHTML = `<img src="${esc(src)}" alt="自定义先锋队长徽章" /><span>CUSTOM // 苍鹰</span>`;
     } else {
-      heroSkinBadgeEl.classList.add('hidden');
-      heroSkinBadgeEl.innerHTML = '';
+      heroSkinBadgeEl.innerHTML = `${renderSquadPortraitHtml('hero', { size: 30, shape: 'chamfer', uid: 'dock_hero', alt: '苍鹰 KESTREL' })}<span>KESTREL · 苍鹰</span>`;
     }
   }
 
@@ -273,24 +273,28 @@ export function bootApp() {
     }
   }
 
-  function applyThemeVars(themeId: string) {
-    const t = themeById(themeId);
-    if (!t) return;
-    appEl.dataset.theme = t.id;
-    appEl.style.setProperty('--arena-accent', t.accent);
-    appEl.style.setProperty('--arena-accent2', t.accent2);
-    appEl.style.setProperty('--arena-glow', t.glow);
-    if (lastRenderedThemeBar !== t.id) {
-      lastRenderedThemeBar = t.id;
-      battleThemeBarEl.innerHTML = battleThemes
-        .map(
-          (th: any) => `
-        <button type="button" class="arena-pill ${th.id === t.id ? 'active' : ''}" data-action="set-theme" data-theme="${th.id}" role="tab" aria-selected="${th.id === t.id}">
-          <span class="ap-icon">${icon((th.icon as IconName) || 'crosshair', 13)}</span>
-          <span class="ap-name">${esc(th.short)}</span>
-        </button>`
-        )
-        .join('');
+  function applyThemeVars(_themeId?: string) {
+    appEl.dataset.theme = 'delta';
+    appEl.style.setProperty('--arena-accent', '#10B981');
+    appEl.style.setProperty('--arena-accent2', '#F59E0B');
+    appEl.style.setProperty('--arena-glow', 'rgba(16, 185, 129, 0.28)');
+    const p = engine.getState().progress;
+    const stars = p.totalStars || 0;
+    const rank = stars >= 60 ? '金牌指挥官' : stars >= 30 ? '精英突击手' : stars >= 10 ? '先锋特训兵' : '新晋学员';
+    const key = `${rank}_${p.semester}_${p.subject}`;
+    if (lastRenderedThemeBar !== key) {
+      lastRenderedThemeBar = key;
+      const semLabel = p.semester === '1B' ? '一下' : '一上';
+      battleThemeBarEl.innerHTML = `
+        <div class="dms-left">
+          ${renderSquadPortraitHtml('hero', { size: 28, shape: 'circle', uid: 'dms_hero', alt: '苍鹰' })}
+          <span class="dms-tag">DELTA // ${esc(rank)}</span>
+        </div>
+        <div class="dms-mid tabular">战区：一年级${semLabel} · 答对解锁 10 秒爽玩</div>
+        <div class="dms-right">
+          ${renderSquadPortraitHtml('runner', { size: 24, shape: 'circle', uid: 'dms_run', alt: '疾风' })}
+          ${renderSquadPortraitHtml('target', { size: 24, shape: 'circle', uid: 'dms_tgt', alt: '铁隼' })}
+        </div>`;
     }
   }
 
@@ -320,8 +324,7 @@ export function bootApp() {
   });
 
   function syncBattleVisibility(state: any) {
-    const themeId = state.progress.battleTheme || 'titan';
-    applyThemeVars(themeId);
+    applyThemeVars('delta');
     if (arcade.state.open) {
       battleDock.classList.add('hidden');
       return;
@@ -337,10 +340,6 @@ export function bootApp() {
     if (show) {
       const fx = ensureBattleFX();
       if (fx) {
-        if (fx.getState().theme !== themeId) {
-          const t = themeById(themeId);
-          fx.setTheme(themeId, t ? { heroName: t.heroName, bossName: t.bossName } : undefined);
-        }
         fx.resize();
       }
       if (state.phase === 'playing' && state.run) {
@@ -393,19 +392,11 @@ export function bootApp() {
   function showToast(msg: string) {
     toastText = msg;
     if (toastTimer) window.clearTimeout(toastTimer);
-    loadSkinManifest().then((loaded) => {
-    if (loaded && Object.keys(loaded).length > 0) render();
-  });
-
-  render();
+    render();
     toastTimer = window.setTimeout(() => {
       toastText = '';
       toastTimer = null;
-      loadSkinManifest().then((loaded) => {
-    if (loaded && Object.keys(loaded).length > 0) render();
-  });
-
-  render();
+      render();
     }, 2600);
   }
 
@@ -413,22 +404,14 @@ export function bootApp() {
     clearTimers();
     mathAnimStep = 0;
     mathAnimPlaying = true;
-    loadSkinManifest().then((loaded) => {
-    if (loaded && Object.keys(loaded).length > 0) render();
-  });
-
-  render();
+    render();
     mathAnimTimer = window.setInterval(() => {
       mathAnimStep += 1;
       if (mathAnimStep >= 2) {
         mathAnimStep = 2;
         clearTimers();
       }
-      loadSkinManifest().then((loaded) => {
-    if (loaded && Object.keys(loaded).length > 0) render();
-  });
-
-  render();
+      render();
     }, 1100);
   }
 
@@ -579,7 +562,7 @@ export function bootApp() {
             const npcEl = appBody.querySelector('.npc-bar');
             if (npcEl) {
               npcEl.outerHTML = NPC_MOD.renderNpcBarHtml({
-                themeId: stNow.progress.battleTheme || 'titan',
+                themeId: 'delta',
                 expr: line.expr,
                 badge: line.badge,
                 badgeCls: 'hot',
@@ -653,7 +636,7 @@ export function bootApp() {
     const a = engine.getState().progress.audioSettings || {};
     const st = engine.getState();
     const fx = ensureBattleFX();
-    const th = themeById(st.progress.battleTheme || 'titan');
+    const th = themeById('delta');
     if (fb.correct) {
       sfxCorrect(fb.streak);
       launchConfetti(fb.streak >= 5 ? 56 : fb.comboBonus ? 40 : 22);
@@ -693,11 +676,7 @@ export function bootApp() {
         rec.interimResults = false;
         rec.maxAlternatives = 2;
         speakState = { status: 'listening', transcript: '' };
-        loadSkinManifest().then((loaded) => {
-    if (loaded && Object.keys(loaded).length > 0) render();
-  });
-
-  render();
+render();
 
         let settled = false;
         rec.onresult = (ev: any) => {
@@ -710,11 +689,7 @@ export function bootApp() {
           } else {
             speakState = { status: 'retry', transcript: said };
             sfxShieldBlock();
-            loadSkinManifest().then((loaded) => {
-    if (loaded && Object.keys(loaded).length > 0) render();
-  });
-
-  render();
+render();
           }
         };
         rec.onerror = () => {
@@ -745,11 +720,7 @@ export function bootApp() {
     cleanupSpeechRec();
     speakState = { status: 'fallback', transcript: '' };
     sfxTap();
-    loadSkinManifest().then((loaded) => {
-    if (loaded && Object.keys(loaded).length > 0) render();
-  });
-
-  render();
+render();
   }
 
   function completeSpeakPass() {
@@ -757,22 +728,14 @@ export function bootApp() {
     if (drillModal) {
       sfxCorrect(2);
       launchConfetti(22);
-      loadSkinManifest().then((loaded) => {
-    if (loaded && Object.keys(loaded).length > 0) render();
-  });
-
-  render();
+render();
       return;
     }
     const res = engine.submitAnswer('__PASS__');
     if (res.ok) {
       fireAnswerFeedback(res.feedback);
       persist();
-      loadSkinManifest().then((loaded) => {
-    if (loaded && Object.keys(loaded).length > 0) render();
-  });
-
-  render();
+render();
     }
   }
 
@@ -891,8 +854,35 @@ export function bootApp() {
       arcade.reopenBriefing();
       return;
     }
+    if (action === 'start-burst') {
+      const gameId = (t.dataset.game || 'eggy_runner') as any;
+      clearTimers();
+      cleanupSpeechRec();
+      destroyActiveTracer();
+      arcade.startBurst(gameId, {
+        durationSec: 10,
+        onFinish: () => {
+          const s = engine.nextQuestion();
+          if (s.phase === 'settled') {
+            sfxFanfare();
+            launchConfetti(60);
+            const fx = ensureBattleFX();
+            if (fx) fx.trigger('victory', { bossHp: 0 });
+            spawnDanmaku('全场MVP！快领空投档案！', 'ultimate');
+          }
+          persist();
+          render();
+        },
+      });
+      return;
+    }
+    if (action === 'burst-skip') {
+      arcade.finishBurstNow();
+      return;
+    }
     if (action === 'arcade-exit') {
-      arcade.exitGame(true);
+      if (arcade.state.burstMode) arcade.finishBurstNow();
+      else arcade.exitGame(true);
       return;
     }
     if (action === 'arcade-lane') {
@@ -982,7 +972,7 @@ export function bootApp() {
           source: 'quiz',
           themeId: thId,
           title: uMeta ? `${uMeta.code} ${uMeta.title}` : '一年级同步闯关',
-          subtitle: thId === 'titan' ? '星际穿越 · 航行日志' : '三角洲 · 战报档案',
+          subtitle: '三角洲行动 · 战报档案',
           tier: rank.tier,
           tierLabel: rank.label,
           accuracy: s.accuracy,
@@ -995,7 +985,7 @@ export function bootApp() {
         };
       }
       if (report) {
-        posterTitle = thId === 'titan' ? '星际穿越 · 航行日志' : '三角洲 · 战报档案';
+        posterTitle = '三角洲行动 · 战报档案';
         posterDataUrl = generateBattleReportPoster(report);
         render();
       }
@@ -1025,11 +1015,7 @@ export function bootApp() {
       if (st.phase === 'paused' && st.run) { pendingResumeSnapshot = engine.serialize(); writeSave(pendingResumeSnapshot); }
       engine.goHome(); navStep = 'grade';
       if (!pendingResumeSnapshot) persist();
-      loadSkinManifest().then((loaded) => {
-    if (loaded && Object.keys(loaded).length > 0) render();
-  });
-
-  render(); return;
+render(); return;
     }
     if (action === 'nav-to') { sfxTap(); clearToast(); lessonView = null; navStep = t.dataset.step || 'grade'; render(); return; }
     if (action === 'pick-grade') { sfxTap(); clearToast(); engine.setGrade(Number(t.dataset.grade)); navStep = 'semester'; persist(); render(); return; }
@@ -1061,20 +1047,12 @@ export function bootApp() {
       sfxTap(); npcShuffleSeed += 1; npcAnimateNext = true;
       if (drillModal && drillModal.briefingOpen) {
         npcCurrentLine = NPC_MOD.pickLine('briefing', drillModal.type, npcShuffleSeed);
-        loadSkinManifest().then((loaded) => {
-    if (loaded && Object.keys(loaded).length > 0) render();
-  });
-
-  render(); return;
+render(); return;
       }
       if (arcade.state.open) {
         const gameMeta = arcade.state.gameId;
         npcCurrentLine = NPC_MOD.pickLine('briefing', gameMeta, npcShuffleSeed);
-        loadSkinManifest().then((loaded) => {
-    if (loaded && Object.keys(loaded).length > 0) render();
-  });
-
-  render(); return;
+render(); return;
       }
       const stNow = engine.getState();
       const payload = resolveNpcPayload(stNow);
@@ -1084,7 +1062,7 @@ export function bootApp() {
         const npcEl = appBody.querySelector('.npc-bar');
         if (npcEl) {
           npcEl.outerHTML = NPC_MOD.renderNpcBarHtml({
-            themeId: stNow.progress.battleTheme || 'titan',
+            themeId: 'delta',
             expr: npcCurrentLine.expr,
             badge: npcCurrentLine.badge,
             text: npcCurrentLine.text,
@@ -1097,11 +1075,7 @@ export function bootApp() {
           return;
         }
       }
-      loadSkinManifest().then((loaded) => {
-    if (loaded && Object.keys(loaded).length > 0) render();
-  });
-
-  render(); return;
+render(); return;
     }
     if (action === 'npc-speak') {
       const pNow = engine.getState().progress;
@@ -1125,7 +1099,7 @@ export function bootApp() {
         const npcEl = appBody.querySelector('.npc-bar');
         if (npcEl && npcCurrentLine) {
           npcEl.outerHTML = NPC_MOD.renderNpcBarHtml({
-            themeId: stNow.progress.battleTheme || 'titan',
+            themeId: 'delta',
             expr: npcCurrentLine.expr,
             badge: npcCurrentLine.badge,
             text: npcCurrentLine.text,
@@ -1137,11 +1111,7 @@ export function bootApp() {
           return;
         }
       }
-      loadSkinManifest().then((loaded) => {
-    if (loaded && Object.keys(loaded).length > 0) render();
-  });
-
-  render(); return;
+render(); return;
     }
 
     // 专项操练弹窗
@@ -1152,11 +1122,7 @@ export function bootApp() {
       speakState = { status: 'idle', transcript: '' };
       npcAnimateNext = true;
       drillModal = { type: t.dataset.drill, idx: 0, briefingOpen: true };
-      loadSkinManifest().then((loaded) => {
-    if (loaded && Object.keys(loaded).length > 0) render();
-  });
-
-  render(); return;
+render(); return;
     }
     if (action === 'drill-start' || action === 'drill-skip') {
       if (arcade.state.open && arcade.state.phase === 'briefing') {
@@ -1167,22 +1133,14 @@ export function bootApp() {
       if (!drillModal) return;
       sfxSpeedWhoosh();
       drillModal.briefingOpen = false;
-      loadSkinManifest().then((loaded) => {
-    if (loaded && Object.keys(loaded).length > 0) render();
-  });
-
-  render(); return;
+render(); return;
     }
     if (action === 'drill-briefing') {
       if (!drillModal) return;
       sfxTap(); clearTimers(); cleanupSpeechRec(); destroyActiveTracer();
       npcAnimateNext = true;
       drillModal.briefingOpen = true;
-      loadSkinManifest().then((loaded) => {
-    if (loaded && Object.keys(loaded).length > 0) render();
-  });
-
-  render(); return;
+render(); return;
     }
     if (action === 'close-drill') { sfxTap(); clearTimers(); cleanupSpeechRec(); destroyActiveTracer(); drillModal = null; render(); return; }
     if (action === 'drill-prev' || action === 'drill-next') {
@@ -1190,11 +1148,7 @@ export function bootApp() {
       blendState = { tappedInit: false, tappedFinal: false, collided: false };
       mathAnimStep = 0; traceHasInk = false; speakState = { status: 'idle', transcript: '' };
       drillModal.idx += action === 'drill-next' ? 1 : -1;
-      loadSkinManifest().then((loaded) => {
-    if (loaded && Object.keys(loaded).length > 0) render();
-  });
-
-  render(); return;
+render(); return;
     }
     if (action === 'drill-jump') {
       sfxTap(); clearTimers(); mathAnimStep = 0;
@@ -1210,13 +1164,9 @@ export function bootApp() {
       lessonView = { unitId: t.dataset.unit, step: 'principle', methodIdx: 0 };
       const lesson = engine.getLessonFor(t.dataset.unit);
       if (lesson) speak(lesson.principle.speak, 'zh-CN');
-      loadSkinManifest().then((loaded) => {
-    if (loaded && Object.keys(loaded).length > 0) render();
-  });
-
-  render();
+render();
       const fx = ensureBattleFX();
-      if (fx) fx.trigger('charge', { titanHp: 100, callout: '能量充能中!' });
+      if (fx) fx.trigger('charge', { bossHp: 100, callout: '能量充能中!' });
       return;
     }
     if (action === 'lesson-close') { sfxTap(); clearTimers(); lessonView = null; render(); return; }
@@ -1230,11 +1180,7 @@ export function bootApp() {
       lessonView.step = 'method'; lessonView.methodIdx = 0;
       const lesson = engine.getLessonFor(lessonView.unitId);
       if (lesson) speak(lesson.method.speak, 'zh-CN');
-      loadSkinManifest().then((loaded) => {
-    if (loaded && Object.keys(loaded).length > 0) render();
-  });
-
-  render(); return;
+render(); return;
     }
     if (action === 'lesson-back-principle') { sfxTap(); clearTimers(); lessonView.step = 'principle'; render(); return; }
     if (action === 'lesson-method-step') { sfxTap(); lessonView.methodIdx = Number(t.dataset.idx) || 0; render(); return; }
@@ -1246,7 +1192,7 @@ export function bootApp() {
       engine.startRun({ unitId: uid, length: st.progress.practiceLength || 12 });
       persist(); render();
       const fx = ensureBattleFX();
-      if (fx) fx.trigger('charge', { titanHp: 100, callout: '全军出击!' });
+      if (fx) fx.trigger('charge', { bossHp: 100, callout: '全军出击!' });
       return;
     }
 
@@ -1257,7 +1203,7 @@ export function bootApp() {
       engine.startRun({ mode: t.dataset.mode, semester: st.progress.semester, length: st.progress.practiceLength || 12 });
       persist(); render();
       const fx = ensureBattleFX();
-      if (fx) fx.trigger('charge', { titanHp: 100, callout: '全军出击!' });
+      if (fx) fx.trigger('charge', { bossHp: 100, callout: '全军出击!' });
       return;
     }
     if (action === 'replay') {
@@ -1266,7 +1212,7 @@ export function bootApp() {
       engine.startRun({ mode: t.dataset.mode, unitId: t.dataset.unit || null, semester: st.progress.semester, length: st.progress.practiceLength || 12 });
       persist(); render();
       const fx = ensureBattleFX();
-      if (fx) fx.trigger('charge', { titanHp: 100, callout: '再次出击!' });
+      if (fx) fx.trigger('charge', { bossHp: 100, callout: '再次出击!' });
       return;
     }
     if (action === 'resume-saved' && pendingResumeSnapshot) {
@@ -1289,11 +1235,7 @@ export function bootApp() {
       if (t.dataset.part === 'initial') { blendState.tappedInit = true; if (blend) speak(blend.initial, 'zh-CN', true); }
       else if (t.dataset.part === 'medial') { if (blend && blend.medial) speak(blend.medial, 'zh-CN', true); }
       else { blendState.tappedFinal = true; if (blend) speak(blend.toneFinal, 'zh-CN', true); }
-      loadSkinManifest().then((loaded) => {
-    if (loaded && Object.keys(loaded).length > 0) render();
-  });
-
-  render(); return;
+render(); return;
     }
     if (action === 'blend-collide') {
       sfxSpeedWhoosh(); blendState.collided = true;
@@ -1307,11 +1249,7 @@ export function bootApp() {
       } else if (q && q.blend) blend = q.blend;
       if (blend) speak(`${blend.syllable}，${blend.word || blend.char || ''}`, 'zh-CN', true);
       launchConfetti(16, ['#38bdf8', '#fde047', '#ffffff']);
-      loadSkinManifest().then((loaded) => {
-    if (loaded && Object.keys(loaded).length > 0) render();
-  });
-
-  render(); return;
+render(); return;
     }
 
     // 书写画板控制
@@ -1364,21 +1302,13 @@ export function bootApp() {
       const s = Number(t.dataset.step) || 0;
       if (lessonView) lessonAnimStep = s;
       else mathAnimStep = s;
-      loadSkinManifest().then((loaded) => {
-    if (loaded && Object.keys(loaded).length > 0) render();
-  });
-
-  render(); return;
+render(); return;
     }
     if (action === 'anim-next-step') {
       sfxTap(); clearTimers();
       if (lessonView) lessonAnimStep = (lessonAnimStep + 1) % 3;
       else mathAnimStep = (mathAnimStep + 1) % 3;
-      loadSkinManifest().then((loaded) => {
-    if (loaded && Object.keys(loaded).length > 0) render();
-  });
-
-  render(); return;
+render(); return;
     }
     if (action === 'anim-play') {
       sfxLaserCharge();
@@ -1393,11 +1323,7 @@ export function bootApp() {
       if (q && q.visual && q.visual.type === 'make10' && make10Moved < q.visual.need) {
         make10Moved += 1; sfxTap();
         if (make10Moved === q.visual.need) sfxCorrect(2);
-        loadSkinManifest().then((loaded) => {
-    if (loaded && Object.keys(loaded).length > 0) render();
-  });
-
-  render();
+render();
       }
       return;
     }
@@ -1439,11 +1365,7 @@ export function bootApp() {
       if (st.phase === 'paused' && st.run) { pendingResumeSnapshot = engine.serialize(); writeSave(pendingResumeSnapshot); }
       engine.goHome(); overlayPage = null; lessonView = null; navStep = 'grade';
       if (!pendingResumeSnapshot) persist();
-      loadSkinManifest().then((loaded) => {
-    if (loaded && Object.keys(loaded).length > 0) render();
-  });
-
-  render(); return;
+render(); return;
     }
     if (action === 'go-units') { sfxTap(); clearTimers(); cleanupSpeechRec(); destroyActiveTracer(); engine.goHome(); overlayPage = null; lessonView = null; navStep = 'units'; persist(); render(); return; }
 
@@ -1477,11 +1399,7 @@ export function bootApp() {
       if (r.rarity === 'UR') launchConfetti(70, ['#ff6b9d', '#ffd166', '#06d6a0', '#4cc9f0', '#c084fc']);
       else if (r.rarity === 'SSR') launchConfetti(48, ['#fde047', '#f59e0b', '#fff', '#fb923c']);
       else if (r.rarity === 'SR') launchConfetti(28, ['#a855f7', '#d8b4fe', '#fff', '#60a5fa']);
-      loadSkinManifest().then((loaded) => {
-    if (loaded && Object.keys(loaded).length > 0) render();
-  });
-
-  render(); return;
+render(); return;
     }
     if (action === 'flip-all' && packSession && packSession.stage === 'reveal') {
       let bestRank = 0;
@@ -1496,11 +1414,7 @@ export function bootApp() {
       if (bestR === 'UR') launchConfetti(72, ['#ff6b9d', '#ffd166', '#06d6a0', '#4cc9f0', '#c084fc']);
       else if (bestR === 'SSR') launchConfetti(50, ['#fde047', '#f59e0b', '#fff']);
       else if (bestR === 'SR') launchConfetti(30, ['#a855f7', '#d8b4fe', '#fff']);
-      loadSkinManifest().then((loaded) => {
-    if (loaded && Object.keys(loaded).length > 0) render();
-  });
-
-  render(); return;
+render(); return;
     }
     if (action === 'close-pack') { sfxTap(); packSession = null; render(); return; }
     if (action === 'close-pack-to-album') { sfxTap(); packSession = null; overlayPage = 'album'; render(); return; }
@@ -1574,15 +1488,19 @@ export function bootApp() {
       if (e.key === 'Escape') { parentModalOpen = false; render(); }
       return;
     }
-    if (arcade.state.open) {
-      if (e.key === 'Escape') { arcade.exitGame(true); return; }
-      if (arcade.state.phase === 'playing') {
-        if (e.key === '1') arcade.setLane(0);
-        else if (e.key === '2') arcade.setLane(1);
-        else if (e.key === '3') arcade.setLane(2);
+      if (arcade.state.open) {
+        if (e.key === 'Escape') {
+          if (arcade.state.burstMode) arcade.finishBurstNow();
+          else arcade.exitGame(true);
+          return;
+        }
+        if (arcade.state.phase === 'playing') {
+          if (e.key === '1') arcade.setLane(0);
+          else if (e.key === '2') arcade.setLane(1);
+          else if (e.key === '3') arcade.setLane(2);
+        }
+        return;
       }
-      return;
-    }
     if (state.phase === 'paused' && !overlayPage && !lessonView) {
       if (e.key === 'Escape' || e.key.toLowerCase() === 'p') { engine.resume(); persist(); render(); }
       return;
@@ -1618,7 +1536,7 @@ export function bootApp() {
   (window as any).__GA__ = {
     id: 'yangcheng-grade1-game',
     version: '7.0.0',
-    title: '羊城超能特训营 · v7 2D/3D 街机大乱斗',
+    title: '三角洲行动 · 羊城特训营',
     getState: () => engine.getState(),
     getNav: () => ({ navStep, overlayPage, lessonView, drillModal, audioModalOpen, parentModalOpen, arcade: arcade.state }),
     getNpcState: () => ({ collapsed: npcCollapsed, shuffleSeed: npcShuffleSeed, currentLine: npcCurrentLine, enabled: isNpcEnabled() }),
@@ -1651,7 +1569,7 @@ export function bootApp() {
         source: 'quiz',
         themeId: thId,
         title: '一年级同步闯关',
-        subtitle: thId === 'titan' ? '星际穿越 · 航行日志' : '三角洲 · 战报档案',
+        subtitle: '三角洲行动 · 战报档案',
         tier: 'SSS',
         tierLabel: '教科书级封神！',
         accuracy: 100,
@@ -1673,9 +1591,5 @@ export function bootApp() {
     resetProgress: () => { if (arcade.state.open) arcade.closeAll(); pendingResumeSnapshot = null; overlayPage = null; lessonView = null; drillModal = null; navStep = 'grade'; const st = engine.resetProgress(); persist(); render(); return st; },
   };
 
-  loadSkinManifest().then((loaded) => {
-    if (loaded && Object.keys(loaded).length > 0) render();
-  });
-
-  render();
+render();
 }
