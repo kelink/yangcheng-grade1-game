@@ -35,6 +35,7 @@ export interface ArcadeViewState {
 
 export interface ArcadeManagerDeps {
   getProgress: () => SaveDataV7;
+  commitProgress?: (next: SaveDataV7) => void;
   persist: () => void;
   audio: AudioController;
   onRender: () => void;
@@ -307,7 +308,9 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
           onComplete(result) {
             destroyController();
             deps.audio.speakQueued(arcadeResultSpeech(result), 'zh-CN');
-            recordArcadeResult(deps.getProgress(), result);
+            const nextProgress = deps.getProgress();
+            recordArcadeResult(nextProgress, result);
+            deps.commitProgress?.(nextProgress);
             deps.persist();
             state.result = result;
             state.phase = 'result';

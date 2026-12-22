@@ -235,7 +235,7 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
         const c = this.add.container(bx, by);
         const col = POD_COLORS[i];
 
-        const podW = Math.min(112, Math.floor(this.scale.width * 0.27));
+        const podW = Math.min(112, Math.floor(this.scale.width * 0.24));
         const podH = 70;
 
         const body = this.add.graphics();
@@ -585,7 +585,8 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
         if (!this.waveLock) {
           pod.y = Math.min(maxDropY, pod.y + dt * 15);
         }
-        const sway = Math.sin(this.elapsed * 1.9 + pod.phase) * 9;
+        const swayAmp = Math.min(9, Math.max(3, this.scale.width * 0.015));
+        const sway = Math.sin(this.elapsed * 1.9 + pod.phase) * swayAmp;
         pod.container.setPosition(pod.baseX + sway, pod.y);
       }
     }

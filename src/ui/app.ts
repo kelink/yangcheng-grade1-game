@@ -311,6 +311,7 @@ export function bootApp() {
   // Forward-declared arcade manager
   const arcade = createArcadeManager({
     getProgress: () => engine.getState().progress,
+    commitProgress: (next) => engine.commitProgress(next),
     persist,
     audio,
     onRender: () => render(),

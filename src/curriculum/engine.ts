@@ -1638,6 +1638,13 @@ function createGameEngine(data, options) {
     return true;
   }
 
+  function commitProgress(next) {
+    if (next && typeof next === 'object') {
+      progress = migrateProgress(next, data);
+    }
+    return clone(progress);
+  }
+
   return {
     startRun,
     submitAnswer,
@@ -1661,6 +1668,7 @@ function createGameEngine(data, options) {
     resetProgress,
     reseed,
     getState,
+    commitProgress,
     serialize,
     restore,
   };

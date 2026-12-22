@@ -476,7 +476,7 @@ test('v6 all 5 standalone mini-game briefings have principle, 3 method steps, di
     assert.ok(b.principle && b.principle.title.length > 4 && b.principle.summary.length > 10 && b.principle.formula.length > 4);
     assert.ok(b.method && b.method.title.length > 3 && Array.isArray(b.method.steps) && b.method.steps.length === 3 && b.method.mnemonic.length > 4);
     const cardHtml = NPC_MOD.renderBriefingCardHtml(id, { themeId: 'titan', shuffleIdx: 0 });
-    assert.ok(cardHtml.includes('1️⃣ 教学原理') && cardHtml.includes('2️⃣ 解题/练习方法') && cardHtml.includes('drill-start') && cardHtml.includes('drill-skip'));
+    assert.ok(cardHtml.includes('01 · 教学原理') && cardHtml.includes('02 · 解题/练习方法') && cardHtml.includes('drill-start') && cardHtml.includes('drill-skip'));
   }
 });
 
@@ -567,8 +567,8 @@ test('v7 arcade result scoring & tiering handles SSS/SS/S/A/B and aborted runs',
 test('v7 NPC briefings cover all 8 mini-games (5 drills + 3 2D/3D arcade games)', () => {
   for (const id of ['eggy_runner', 'plant_blaster', 'neon_rush_3d']) {
     const html = NPC_MOD.renderBriefingCardHtml(id, { themeId: 'titan', shuffleIdx: 0 });
-    assert.ok(html.includes('1️⃣ 教学原理'), `${id} missing principle section`);
-    assert.ok(html.includes('2️⃣ 解题/练习方法'), `${id} missing method section`);
+    assert.ok(html.includes('01 · 教学原理'), `${id} missing principle section`);
+    assert.ok(html.includes('02 · 解题/练习方法'), `${id} missing method section`);
     assert.ok(html.includes('老手跳过'), `${id} missing skip button`);
     assert.ok(html.includes('brief-diagram-svg'), `${id} missing SVG preview diagram`);
     assert.ok(!html.includes('undefined'), `${id} briefing contains literal undefined`);
@@ -701,12 +701,46 @@ test('spoken intro waits for speech completion, reports the selected Chinese rat
     audio.cancelSpeech();
     await cancelled;
     assert.equal(spoken.length, 2);
+
+    const errored = audio.speakAndWait('语音出错兜底。', 'zh-CN');
+    spoken[2].onerror();
+    await errored;
+    assert.equal(spoken.length, 3);
+
+    const mutedAudio = createAudioController(() => ({
+      speechOn: false,
+      soundOn: true,
+      audioSettings: { speechOn: false, speed: 'normal' },
+    }));
+    await mutedAudio.speakAndWait('静音时立刻开始。', 'zh-CN');
+    assert.equal(spoken.length, 3, 'muted speech must resolve without speaking');
   } finally {
     if (priorWindow === undefined) delete globalThis.window;
     else globalThis.window = priorWindow;
     if (priorUtterance === undefined) delete globalThis.SpeechSynthesisUtterance;
     else globalThis.SpeechSynthesisUtterance = priorUtterance;
   }
+});
+
+test('v7 engine.commitProgress persists arcade rewards without clearing active quiz state', () => {
+  const eng = createGameEngine(DATA, { seed: 42 });
+  eng.startRun({ mode: 'mix', difficulty: 'easy', length: 8 });
+  const before = eng.getState();
+  const startCoins = before.progress.coins;
+  const startStars = before.progress.totalStars;
+  const next = before.progress;
+  next.coins += 16;
+  next.totalStars += 1;
+  next.arcadeStats = {
+    plant_blaster: { runs: 1, bestScore: 290, bestCombo: 1, bestTier: 'B', totalCoins: 16 },
+  };
+  eng.commitProgress(next);
+  const after = eng.getState();
+  assert.equal(after.progress.coins, startCoins + 16);
+  assert.equal(after.progress.totalStars, startStars + 1);
+  assert.equal(after.progress.arcadeStats.plant_blaster.bestScore, 290);
+  assert.equal(after.phase, 'playing');
+  assert.ok(after.run && after.run.total === 8);
 });
 
 test('v7 skins storage & aspect-ratio clamping: <=256px and localStorage CRUD', () => {

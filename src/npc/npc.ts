@@ -789,7 +789,7 @@ function renderBriefingCardHtml(drillType, opts) {
       ${npcBar}
       <div class="brief-section brief-principle">
         <div class="brief-sec-head">
-          <span class="brief-sec-pill p1">1️⃣ 教学原理</span>
+          <span class="brief-sec-pill p1">01 · 教学原理</span>
           <strong>${esc(brief.principle.title)}</strong>
         </div>
         <p class="brief-sec-body">${esc(brief.principle.summary)}</p>
@@ -798,11 +798,11 @@ function renderBriefingCardHtml(drillType, opts) {
       </div>
       <div class="brief-section brief-method">
         <div class="brief-sec-head">
-          <span class="brief-sec-pill p2">2️⃣ 解题/练习方法</span>
+          <span class="brief-sec-pill p2">02 · 解题/练习方法</span>
           <strong>${esc(brief.method.title)}</strong>
         </div>
         <div class="brief-steps-list">${stepsHtml}</div>
-        <div class="brief-mnemonic">💡 ${esc(brief.method.mnemonic)}</div>
+        <div class="brief-mnemonic">口诀：${esc(brief.method.mnemonic)}</div>
       </div>
       <div class="brief-cta-row">
         <button type="button" class="btn-ghost btn-sm brief-skip-btn" data-action="drill-skip">老手跳过</button>
