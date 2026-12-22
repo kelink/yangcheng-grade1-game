@@ -1,10 +1,8 @@
 /**
- * 《羊城超能特训营 · 知识大乱斗》v5 视图与交互层
- * - 全面去低龄化 · 抖音时尚有梗炫酷风 · 拒绝死记硬背，边打边学直接封神
- * - 四大炫酷多宇宙主题剧场实时切换（紫晶灭建国 / 三角洲撤离 / 潮流蛋仔派 / 植物保卫战）
- * - 三阶教学闭环：① 学原理 → ② 学方法 → ③ 闯关练（含「跳过直接练」）
- * - 强化题量切换：8题 速练 / 12题 强化（默认）/ 16题 排位
- * - 弹幕 hype callouts + SSS/SS/S/A/B 结算段位勋章 + 32 张原创全息盲盒卡 + v1~v4 无损存档迁移
+ * 《羊城超能特训营 · 知识大乱斗》v6 视图与交互层
+ * - 新增俏皮可爱/现代抖音风/无厘头搞笑 NPC 任务提示系统（4大主题纯矢量SVG头像 × 5表情 + 绝不剧透提示）
+ * - 全部 5 大专项小游戏前置「① 教学原理 → ② 解题/练习方法 → ③ 开玩！」NPC 课前简报卡
+ * - 完整保留 v5 全部能力：四大主题竞技场、三阶教学剧场、8/12/16题强化、32张全息盲盒卡及 v1~v5 无损迁移
  */
 (function () {
   'use strict';
@@ -14,7 +12,8 @@
   const ENGINE_MOD = window.GZ_GRADE1_ENGINE;
   const PRACTICE_MOD = window.GZ_GRADE1_PRACTICE;
   const BATTLE_MOD = window.GZ_GRADE1_BATTLE;
-  const STORAGE_KEY = 'yangcheng_grade1_save_v5';
+  const NPC_MOD = window.GZ_GRADE1_NPC;
+  const STORAGE_KEY = 'yangcheng_grade1_save_v6';
 
   const MODE_META = {
     mix: { name: '全科巅峰大乱斗', icon: '🔥', sub: '语数英轮流上场，直接冲刺封神' },
@@ -44,6 +43,7 @@
     try {
       const raw =
         window.localStorage.getItem(STORAGE_KEY) ||
+        window.localStorage.getItem('yangcheng_grade1_save_v5') ||
         window.localStorage.getItem('yangcheng_grade1_save_v4') ||
         window.localStorage.getItem('yangcheng_grade1_save_v3') ||
         window.localStorage.getItem('yangcheng_grade1_save_v2') ||
@@ -103,6 +103,97 @@
 
   let toastText = '';
   let toastTimer = null;
+
+  // v6 NPC 任务提示系统状态（默认展开）
+  let npcCollapsed = false;
+  let npcShuffleSeed = 0;
+  let npcLastContextKey = '';
+  let npcCurrentLine = null;
+  let npcAnimateNext = false;
+
+  function isNpcEnabled() {
+    const a = engine.getState().progress.audioSettings || {};
+    return Boolean(NPC_MOD) && a.npcEnabled !== false;
+  }
+
+  function resolveNpcPayload(state) {
+    if (overlayPage === 'gacha') {
+      return { category: 'gachaOpen', subKey: '', contextKey: 'gachaOpen' };
+    }
+    if (lessonView) {
+      const sub = lessonView.step === 'method' ? 'method' : 'principle';
+      return { category: 'lesson', subKey: sub, contextKey: `lesson:${lessonView.unitId}:${sub}` };
+    }
+    if (state.phase === 'ready') {
+      return { category: 'nav', subKey: navStep || 'grade', contextKey: `nav:${navStep || 'grade'}` };
+    }
+    if ((state.phase === 'playing' || state.phase === 'paused') && state.run) {
+      const r = state.run;
+      const q = r.currentQuestion;
+      const fb = r.lastFeedback;
+      if (fb) {
+        if (!fb.correct) {
+          return { category: 'wrong', subKey: '', contextKey: `fb:${q ? q.id : r.index}:wrong` };
+        }
+        if (q && q.kind === 'en_speak') {
+          return { category: 'speakDone', subKey: '', contextKey: `fb:${q.id}:speakDone` };
+        }
+        if (fb.streak >= 2) {
+          return { category: 'combo', subKey: fb.streak, contextKey: `fb:${q ? q.id : r.index}:combo${fb.streak}` };
+        }
+        return { category: 'correct', subKey: '', contextKey: `fb:${q ? q.id : r.index}:ok` };
+      }
+      if (q && (q.kind === 'cn_trace' || q.kind === 'en_trace') && traceHasInk) {
+        return { category: 'traceReady', subKey: '', contextKey: `q:${q.id}:traceReady` };
+      }
+      if (r.total > 1 && r.index + 1 >= r.total) {
+        return { category: 'lastQuestion', subKey: '', contextKey: `q:${q ? q.id : r.index}:last` };
+      }
+      const hintKey = NPC_MOD.mapQuestionToHintKey(q);
+      return { category: 'hint', subKey: hintKey, contextKey: `q:${q ? q.id : r.index}:${hintKey}` };
+    }
+    if (state.phase === 'settled') {
+      return { category: 'victory', subKey: '', contextKey: `settled:${state.run ? state.run.id : '0'}` };
+    }
+    return { category: 'nav', subKey: 'grade', contextKey: 'nav:grade' };
+  }
+
+  function renderNpcForView(state, variant, uid) {
+    if (!isNpcEnabled()) return '';
+    const p = state.progress;
+    const payload = resolveNpcPayload(state);
+    if (payload.contextKey !== npcLastContextKey) {
+      npcLastContextKey = payload.contextKey;
+      npcAnimateNext = true;
+      npcCurrentLine = NPC_MOD.pickLine(payload.category, payload.subKey, npcShuffleSeed);
+    } else if (!npcCurrentLine) {
+      npcCurrentLine = NPC_MOD.pickLine(payload.category, payload.subKey, npcShuffleSeed);
+    }
+    const animate = npcAnimateNext;
+    npcAnimateNext = false;
+    const badgeCls = payload.category === 'lastQuestion'
+      ? 'warn'
+      : payload.category === 'combo' || payload.category === 'correct' || payload.category === 'victory'
+        ? 'hot'
+        : payload.category === 'wrong'
+          ? 'encourage'
+          : '';
+    return NPC_MOD.renderNpcBarHtml({
+      themeId: p.battleTheme || 'titan',
+      expr: npcCurrentLine.expr,
+      badge: npcCurrentLine.badge,
+      badgeCls,
+      text: npcCurrentLine.text,
+      collapsed: npcCollapsed,
+      variant: variant || 'bar',
+      animate,
+      uid: uid || payload.category,
+    });
+  }
+
+  function stripNpcDecor(str) {
+    return String(str || '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim();
+  }
 
   const battleThemes = DATA.BATTLE_THEMES || [];
   const themeById = (id) => battleThemes.find((t) => t.id === id) || battleThemes[0];
@@ -724,7 +815,7 @@
       <section class="hero v5-hero">
         ${svgMascot()}
         <div class="hero-copy">
-          <div class="hero-kicker">v5 多宇宙炫酷升级 · 拒绝死记硬背</div>
+          <div class="hero-kicker">v6 NPC 任务带飞 · 多宇宙竞技场</div>
           <h1>羊城超能特训营 · 知识大乱斗</h1>
           <p>紫晶灭建国 · 三角洲撤离 · 潮流蛋仔派 · 植物保卫战！边打边学直接封神，全场MVP就是你！</p>
           <div class="curriculum-tags">
@@ -736,6 +827,7 @@
         </div>
       </section>
       ${renderResumeBanner()}
+      ${renderNpcForView(state, 'bar', 'home')}
       <div class="step-heading">
         <span class="step-badge">第 1 步</span>
         <h2>选择年级上号</h2>
@@ -789,6 +881,7 @@
         <span class="crumb-cur">一年级</span>
       </nav>
       <div class="step-heading"><span class="step-badge">第 2 步</span><h2>选择上 / 下学期</h2></div>
+      ${renderNpcForView(state, 'compact', 'sem')}
       <div class="semester-grid">${semCards}</div>
       <div class="step-hint-card">
         <span>⚡ 升级玩法：</span>
@@ -835,6 +928,7 @@
         <span class="crumb-cur">${esc(sem.short)}</span>
       </nav>
       <div class="step-heading"><span class="step-badge">第 3 步</span><h2>选择独立科目（${esc(sem.label)}）</h2></div>
+      ${renderNpcForView(state, 'compact', 'subj')}
       <div class="subject-grid">${subjCards}</div>
       <div class="mix-strip">
         <div>
@@ -945,6 +1039,7 @@
         <div class="quick-group">${semSwitch}</div>
       </div>
       ${drillStrip}
+      ${renderNpcForView(state, 'compact', 'units')}
       <div class="diff-row">${lenButtons}</div>
       <div class="unit-grid">${unitCardsHtml}</div>
       ${enNotice}
@@ -1027,6 +1122,7 @@
       return `
           <section class="lesson-card">
           ${renderLessonStepper('principle')}
+          ${renderNpcForView(state, 'compact', 'lesson_p')}
           <div class="lesson-head">
             <div>
               <span class="q-tag ${u.subject}">${esc(u.code)} · ${esc(u.title)}</span>
@@ -1057,6 +1153,7 @@
     return `
       <section class="lesson-card">
         ${renderLessonStepper('method')}
+        ${renderNpcForView(state, 'compact', 'lesson_m')}
         <div class="lesson-head">
           <div>
             <span class="q-tag ${u.subject}">${esc(u.code)} · 核心秘籍</span>
@@ -1254,6 +1351,7 @@
           </div>
           <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
         </div>
+        ${renderNpcForView(state, 'compact', `play_${q.id}`)}
         <div class="question-top">
           <div><span class="q-tag ${q.subject}">${esc(q.tag)}</span>${q.isRetry ? `<span class="q-tag retry">🔁 再战一次</span>` : ''}</div>
           <button class="icon-btn" data-action="speak">🔊 再读</button>
@@ -1312,6 +1410,28 @@
 
   function renderDrillModal() {
     if (!drillModal) return '';
+    const st = engine.getState();
+    const themeId = st.progress.battleTheme || 'titan';
+    const brief = NPC_MOD ? NPC_MOD.getMiniGameBriefing(drillModal.type) : null;
+
+    if (drillModal.briefingOpen && brief && NPC_MOD) {
+      return `
+        <div class="overlay-backdrop" data-action="close-drill-bg">
+          <div class="modal-box drill-modal briefing-mode">
+            <div class="drill-head">
+              <h2>${brief.icon} ${esc(brief.title)} · 课前简报</h2>
+              <button class="icon-btn" data-action="close-drill">✕</button>
+            </div>
+            ${NPC_MOD.renderBriefingCardHtml(drillModal.type, {
+              themeId,
+              shuffleIdx: npcShuffleSeed,
+              animate: npcAnimateNext,
+            })}
+          </div>
+        </div>
+      `;
+    }
+
     const items = getDrillItems(drillModal.type);
     const idx = ((drillModal.idx % items.length) + items.length) % items.length;
     const item = items[idx];
@@ -1341,7 +1461,10 @@
         <div class="modal-box drill-modal">
           <div class="drill-head">
             <h2>${title}</h2>
-            <button class="icon-btn" data-action="close-drill">✕</button>
+            <div class="drill-head-actions">
+              <button type="button" class="btn-revisit-brief" data-action="drill-briefing">📖 再看一遍</button>
+              <button class="icon-btn" data-action="close-drill">✕</button>
+            </div>
           </div>
           ${body}
           <div class="drill-foot">
@@ -1388,7 +1511,8 @@
         </div>
         ${r.unitId ? `<div style="font-size:28px;margin-top:6px;">${starsText(unitStars)}</div>` : ''}
         <h2 style="margin:8px 0 4px;font-size:22px;color:#fef08a;">${victoryLine}</h2>
-        <div style="font-size:12.5px;color:#a8b9d8;margin-bottom:6px;">战果：${th ? esc(th.bossName) : 'BOSS'} 已被拿下！</div>
+        <div style="font-size:12.5px;color:#a8b9d8;margin-bottom:8px;">战果：${th ? esc(th.bossName) : 'BOSS'} 已被拿下！</div>
+        ${renderNpcForView(state, 'compact', 'victory')}
         <div class="coin-reward-banner">
           <div class="coin-reward-big">🪙 +${s.coinsEarned || 0} 闯关币</div>
           <div class="coin-reward-sub">${breakdownParts.join(' · ')}（现有 ${p.coins} 币）</div>
@@ -1512,6 +1636,7 @@
     }).join('');
     return `
       <div class="reward-nav"><button class="btn-secondary btn-sm" data-action="close-overlay">← 返回学习</button><div class="reward-tabs"><button class="rtab active" data-action="open-gacha">🎁 盲盒抽卡</button><button class="rtab" data-action="open-album">🃏 我的卡册 (${owned}/${DATA.CARDS.length})</button></div></div>
+      ${renderNpcForView(state, 'compact', 'gacha')}
       <section class="wallet-bar"><div><div class="wallet-label">我的闯关币余额</div><div class="wallet-coins">🪙 ${p.coins}</div></div><div class="wallet-tips"><span>3★ +60币 · 12题 +15 · 16题 +35 · 首通 +40</span><span>重复返币：R+10 / SR+25 / SSR+60 / UR+120</span></div></section>
       <div class="pack-list">${seriesHtml}</div>`;
   }
@@ -1557,6 +1682,7 @@
         <button class="toggle-row" data-action="toggle-sound"><span>🔔 科幻光束/护盾音效</span><span class="switch ${p.soundOn ? 'on' : ''}">${p.soundOn ? '开' : '关'}</span></button>
         <button class="toggle-row" data-action="toggle-speech"><span>🗣️ 自动朗读题目与单词</span><span class="switch ${p.speechOn ? 'on' : ''}">${p.speechOn ? '开' : '关'}</span></button>
         <button class="toggle-row" data-action="toggle-praise"><span>🎉 答对语音夸奖与鼓励</span><span class="switch ${a.praiseVoiceOn !== false ? 'on' : ''}">${a.praiseVoiceOn !== false ? '开' : '关'}</span></button>
+        <button class="toggle-row" data-action="toggle-npc"><span>🤖 NPC 任务提示</span><span class="switch ${a.npcEnabled !== false ? 'on' : ''}">${a.npcEnabled !== false ? '开' : '关'}</span></button>
         <button class="toggle-row" data-action="toggle-bgm"><span>🎵 轻快背景节奏</span><span class="switch ${a.bgmOn ? 'on' : ''}">${a.bgmOn ? '开' : '关'}</span></button>
       </div>
       <div class="btn-row" style="justify-content:flex-end;margin-top:14px;"><button class="btn-primary btn-sm" data-action="close-audio">完成</button></div>
@@ -1573,7 +1699,7 @@
     const weakHtml = p.weakSpots.length ? p.weakSpots.map((w) => `<span class="weak-chip">${esc(w.topic)} ×${w.count}</span>`).join('') : '<span style="font-size:13px;color:#34d399;font-weight:700;">目前没有薄弱知识点，真棒！</span>';
     const doneUnits = Object.values(p.unitStats || {}).filter((u) => u.stars >= 1).length;
     return `<div class="overlay-backdrop" data-action="close-parent-bg"><div class="modal-box">
-      <h2>👨‍👩‍👧 家长看板（v5 知识大乱斗）</h2>
+      <h2>👨‍👩‍👧 家长看板（v6 知识大乱斗）</h2>
       <div class="parent-stat-row"><span>今日答题</span><span>${p.today.correct} / ${p.today.answered} 题</span></div>
       <div class="parent-stat-row"><span>累计总星星</span><span>⭐ ${p.totalStars}（最高连对 ${p.bestStreak}）</span></div>
       <div class="parent-stat-row"><span>闯关币 / 卡册</span><span>🪙 ${p.coins} · 🃏 ${ownedCardCount(p)}/${DATA.CARDS.length}</span></div>
@@ -1619,12 +1745,37 @@
       showGuide: traceShowGuide,
       lineWidth: mode === 'fourline' ? 6.5 : 10,
       onChange(stats) {
+        const wasReady = traceHasInk;
         traceHasInk = Boolean(stats.hasEnoughInk);
         const btn = appBody.querySelector('.btn-trace-done');
         if (btn) {
           btn.disabled = !traceHasInk;
           btn.classList.toggle('ready', traceHasInk);
           btn.textContent = traceHasInk ? '✨ 写好啦！发射能量！' : '✍️ 请先在格子里写一写';
+        }
+        // Live-update NPC bubble into traceReady reaction without wiping canvas ink!
+        if (!wasReady && traceHasInk && !drillModal && isNpcEnabled()) {
+          const stNow = engine.getState();
+          const qNow = stNow.run && stNow.run.currentQuestion;
+          if (qNow && (qNow.kind === 'cn_trace' || qNow.kind === 'en_trace')) {
+            const line = NPC_MOD.pickLine('traceReady', '', npcShuffleSeed);
+            npcCurrentLine = line;
+            npcLastContextKey = `q:${qNow.id}:traceReady`;
+            const npcEl = appBody.querySelector('.npc-bar');
+            if (npcEl) {
+              npcEl.outerHTML = NPC_MOD.renderNpcBarHtml({
+                themeId: stNow.progress.battleTheme || 'titan',
+                expr: line.expr,
+                badge: line.badge,
+                badgeCls: 'hot',
+                text: line.text,
+                collapsed: npcCollapsed,
+                variant: 'compact',
+                animate: true,
+                uid: `traceReady_${qNow.id}`,
+              });
+            }
+          }
         }
       },
     });
@@ -1845,13 +1996,104 @@
       return;
     }
 
-    // 专项操练弹窗
+    // v6 NPC 任务提示交互
+    if (action === 'npc-shuffle') {
+      if (!NPC_MOD) return;
+      sfxTap();
+      npcShuffleSeed += 1;
+      npcAnimateNext = true;
+      if (drillModal && drillModal.briefingOpen) {
+        npcCurrentLine = NPC_MOD.pickLine('briefing', drillModal.type, npcShuffleSeed);
+        render();
+        return;
+      }
+      const stNow = engine.getState();
+      const payload = resolveNpcPayload(stNow);
+      npcLastContextKey = payload.contextKey;
+      npcCurrentLine = NPC_MOD.pickLine(payload.category, payload.subKey, npcShuffleSeed);
+      // Avoid destroying an active drawing canvas mid-stroke by updating NPC bar inline if tracer exists!
+      if (activeTracer && !drillModal) {
+        const npcEl = appBody.querySelector('.npc-bar');
+        if (npcEl) {
+          npcEl.outerHTML = NPC_MOD.renderNpcBarHtml({
+            themeId: stNow.progress.battleTheme || 'titan',
+            expr: npcCurrentLine.expr,
+            badge: npcCurrentLine.badge,
+            text: npcCurrentLine.text,
+            collapsed: npcCollapsed,
+            variant: 'compact',
+            animate: true,
+            uid: `shuf_${npcShuffleSeed}`,
+          });
+          npcAnimateNext = false;
+          return;
+        }
+      }
+      render();
+      return;
+    }
+    if (action === 'npc-speak') {
+      const pNow = engine.getState().progress;
+      const aNow = pNow.audioSettings || {};
+      if (!pNow.speechOn || aNow.speechOn === false) {
+        showToast('已关闭语音朗读，可在「配音设置」中开启哦～');
+        return;
+      }
+      if (drillModal && drillModal.briefingOpen && NPC_MOD) {
+        const brief = NPC_MOD.getMiniGameBriefing(drillModal.type);
+        if (brief && brief.speakText) speak(stripNpcDecor(brief.speakText), 'zh-CN', true);
+        return;
+      }
+      if (npcCurrentLine && npcCurrentLine.text) {
+        speak(stripNpcDecor(npcCurrentLine.text), 'zh-CN', true);
+      }
+      return;
+    }
+    if (action === 'npc-collapse') {
+      sfxTap();
+      npcCollapsed = !npcCollapsed;
+      if (activeTracer && !drillModal) {
+        const stNow = engine.getState();
+        const npcEl = appBody.querySelector('.npc-bar');
+        if (npcEl && npcCurrentLine) {
+          npcEl.outerHTML = NPC_MOD.renderNpcBarHtml({
+            themeId: stNow.progress.battleTheme || 'titan',
+            expr: npcCurrentLine.expr,
+            badge: npcCurrentLine.badge,
+            text: npcCurrentLine.text,
+            collapsed: npcCollapsed,
+            variant: 'compact',
+            animate: false,
+            uid: `col_${npcCollapsed ? '1' : '0'}`,
+          });
+          return;
+        }
+      }
+      render();
+      return;
+    }
+
+    // 专项操练弹窗（v6：先弹「① 原理 → ② 方法 → ③ 开玩！」NPC 课前简报卡）
     if (action === 'open-drill') {
       sfxTap(); clearTimers(); cleanupSpeechRec();
       blendState = { tappedInit: false, tappedFinal: false, collided: false };
       mathAnimStep = 0; traceHasInk = false; traceShowGuide = true;
       speakState = { status: 'idle', transcript: '' };
-      drillModal = { type: t.dataset.drill, idx: 0 };
+      npcAnimateNext = true;
+      drillModal = { type: t.dataset.drill, idx: 0, briefingOpen: true };
+      render(); return;
+    }
+    if (action === 'drill-start' || action === 'drill-skip') {
+      if (!drillModal) return;
+      sfxSpeedWhoosh();
+      drillModal.briefingOpen = false;
+      render(); return;
+    }
+    if (action === 'drill-briefing') {
+      if (!drillModal) return;
+      sfxTap(); clearTimers(); cleanupSpeechRec(); destroyActiveTracer();
+      npcAnimateNext = true;
+      drillModal.briefingOpen = true;
       render(); return;
     }
     if (action === 'close-drill') { sfxTap(); clearTimers(); cleanupSpeechRec(); destroyActiveTracer(); drillModal = null; render(); return; }
@@ -2153,6 +2395,7 @@
     if (action === 'toggle-sound') { engine.toggleSound(); syncBgm(); persist(); render(); return; }
     if (action === 'toggle-speech') { engine.toggleSpeech(); persist(); render(); return; }
     if (action === 'toggle-praise') { engine.updateAudioSettings({ praiseVoiceOn: !(engine.getState().progress.audioSettings.praiseVoiceOn !== false) }); persist(); render(); return; }
+    if (action === 'toggle-npc') { engine.updateAudioSettings({ npcEnabled: !(engine.getState().progress.audioSettings.npcEnabled !== false) }); persist(); render(); return; }
     if (action === 'toggle-bgm') { engine.updateAudioSettings({ bgmOn: !engine.getState().progress.audioSettings.bgmOn }); syncBgm(); persist(); render(); return; }
     if (action === 'open-parent') { parentModalOpen = true; render(); return; }
     if (action === 'close-parent') { parentModalOpen = false; render(); return; }
@@ -2191,15 +2434,17 @@
 
   window.__GA__ = {
     id: 'yangcheng-grade1-game',
-    version: '5.0.0',
-    title: '羊城超能特训营 · 知识大乱斗 v5',
+    version: '6.0.0',
+    title: '羊城超能特训营 · 知识大乱斗 v6',
     getState: () => engine.getState(),
     getNav: () => ({ navStep, overlayPage, lessonView, drillModal, audioModalOpen, parentModalOpen }),
+    getNpcState: () => ({ collapsed: npcCollapsed, shuffleSeed: npcShuffleSeed, currentLine: npcCurrentLine, enabled: isNpcEnabled() }),
+    toggleNpc: (on) => { engine.updateAudioSettings({ npcEnabled: Boolean(on) }); persist(); render(); return isNpcEnabled(); },
     setNav: (step) => { overlayPage = null; lessonView = null; drillModal = null; navStep = step; render(); },
     setBattleTheme: (themeId) => { engine.setBattleTheme(themeId); const th = themeById(themeId); const fx = ensureBattleFX(); if (fx && th) fx.setTheme(themeId, { heroName: th.heroName, bossName: th.bossName }); persist(); render(); return themeId; },
     setSeed: (s) => engine.reseed(s),
     openLesson: (unitId) => { overlayPage = null; drillModal = null; lessonView = { unitId, step: 'principle', methodIdx: 0 }; render(); },
-    openDrill: (type) => { overlayPage = null; lessonView = null; drillModal = { type, idx: 0 }; render(); },
+    openDrill: (type, skipBriefing) => { overlayPage = null; lessonView = null; npcAnimateNext = true; drillModal = { type, idx: 0, briefingOpen: !skipBriefing }; render(); },
     triggerBattle: (mode, payload) => { const fx = ensureBattleFX(); if (fx) fx.trigger(mode, payload); return fx ? fx.getState() : null; },
     startRun: (arg1, arg2) => { pendingResumeSnapshot = null; overlayPage = null; lessonView = null; drillModal = null; const st = engine.startRun(arg1, arg2); persist(); render(); return st; },
     submitAnswer: (v) => { const r = engine.submitAnswer(v); if (r.ok) fireAnswerFeedback(r.feedback); persist(); render(); return r; },

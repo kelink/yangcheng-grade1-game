@@ -21,6 +21,7 @@ const cardsJs = fs.readFileSync(path.join(gameDir, 'cards.js'), 'utf8');
 const engineJs = fs.readFileSync(path.join(gameDir, 'engine.js'), 'utf8');
 const practiceJs = fs.readFileSync(path.join(gameDir, 'practice.js'), 'utf8');
 const battleFxJs = fs.readFileSync(path.join(gameDir, 'battle-fx.js'), 'utf8');
+const npcJs = fs.readFileSync(path.join(gameDir, 'npc.js'), 'utf8');
 const appJs = fs.readFileSync(path.join(gameDir, 'app.js'), 'utf8');
 
 // Safely inline CSS and scripts (prevent accidental </script> termination)
@@ -50,6 +51,10 @@ html = html
   .replace(
     /<script\s+src="\.\/battle-fx\.js"><\/script>/i,
     () => `<script>\n${safeJs(battleFxJs)}\n</script>`
+  )
+  .replace(
+    /<script\s+src="\.\/npc\.js"><\/script>/i,
+    () => `<script>\n${safeJs(npcJs)}\n</script>`
   )
   .replace(
     /<script\s+src="\.\/app\.js"><\/script>/i,

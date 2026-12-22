@@ -11,7 +11,7 @@
   'use strict';
 
   const BALANCE = {
-    version: 5,
+    version: 6,
     defaultPracticeLength: 12,
     defaultBattleTheme: 'titan',
     practiceLengths: [

@@ -60,6 +60,7 @@
       speechOn: true,
       bgmOn: false,
       praiseVoiceOn: true,
+      npcEnabled: true,
     };
   }
 
@@ -143,6 +144,7 @@
       });
     }
     if (!['slow', 'normal', 'brisk'].includes(p.audioSettings.speed)) p.audioSettings.speed = 'normal';
+    p.audioSettings.npcEnabled = p.audioSettings.npcEnabled !== false;
     p.soundOn = Boolean(p.audioSettings.sfxOn);
     p.speechOn = Boolean(p.audioSettings.speechOn);
     return p;
@@ -1615,7 +1617,7 @@
     }
     function serialize() {
       return {
-        version: 5,
+        version: 6,
         seed,
         phase: phase === 'settled' ? 'ready' : phase,
         progress: clone(progress),

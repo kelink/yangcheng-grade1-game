@@ -7,6 +7,7 @@ const DATA = require('../game/data.js');
 const CARDS_MOD = require('../game/cards.js');
 const PRACTICE_MOD = require('../game/practice.js');
 const BATTLE_MOD = require('../game/battle-fx.js');
+const NPC_MOD = require('../game/npc.js');
 const { createGameEngine } = require('../game/engine.js');
 
 test('v4 data bank integrity: every CN unit has >= 10 items, blends, traces, and valid unique options', () => {
@@ -294,7 +295,8 @@ test('v5 save migration from v3/v4 preserves progress and adds battleTheme=titan
   assert.equal(p.battleTheme, 'titan');
   engine.setBattleTheme('pvz');
   assert.equal(engine.getState().progress.battleTheme, 'pvz');
-  assert.equal(engine.serialize().version, 5);
+  assert.equal(engine.getState().progress.audioSettings.npcEnabled, true);
+  assert.equal(engine.serialize().version, 6);
 });
 
 test('v5 academic integrity: pinyin tone rules, blend match, mathAnim invariants & 4 battle themes', () => {
@@ -385,4 +387,110 @@ test('v5 academic integrity: pinyin tone rules, blend match, mathAnim invariants
   assert.equal(eng.getRankForAccuracy(80).tier, 'S');
   assert.equal(eng.getRankForAccuracy(65).tier, 'A');
   assert.equal(eng.getRankForAccuracy(40).tier, 'B');
+});
+
+test('v6 NPC system: 4 pure-SVG avatars x 5 expressions, zero emojis, unique SVG IDs', () => {
+  const themes = ['titan', 'delta', 'eggy', 'pvz'];
+  const exprs = ['idle', 'hype', 'shock', 'laugh', 'proud'];
+  assert.deepEqual(NPC_MOD.EXPRESSIONS, exprs);
+  const seenIds = new Map();
+  for (const th of themes) {
+    const profile = NPC_MOD.getNpcProfile(th);
+    assert.ok(profile && profile.name && profile.shortName && profile.role);
+    for (const ex of exprs) {
+      const svg = NPC_MOD.renderNpcAvatar(th, ex, 'sheet');
+      assert.ok(svg.includes('<svg') && svg.includes('</svg>'), `invalid SVG for ${th}/${ex}`);
+      assert.equal(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(svg), false, `emoji found in NPC SVG ${th}/${ex}`);
+      for (const m of svg.matchAll(/\bid="([^"]+)"/g)) {
+        assert.ok(!seenIds.has(m[1]), `dup SVG id ${m[1]} in ${th}/${ex} and ${seenIds.get(m[1])}`);
+        seenIds.set(m[1], `${th}/${ex}`);
+      }
+    }
+  }
+});
+
+test('v6 NPC dialogues cover every context with non-empty lines and zero answer leakage', () => {
+  // Check nav, lesson, briefing, hint, reactions
+  for (const step of ['grade', 'semester', 'subject', 'units']) {
+    const l = NPC_MOD.pickLine('nav', step, 0);
+    assert.ok(l.text.length > 8 && l.badge.length > 0 && NPC_MOD.EXPRESSIONS.includes(l.expr));
+  }
+  for (const step of ['principle', 'method']) {
+    const l = NPC_MOD.pickLine('lesson', step, 1);
+    assert.ok(l.text.length > 8 && l.badge.length > 0);
+  }
+  for (const d of ['cn_blend', 'cn_trace', 'math_lab', 'en_speak', 'en_trace']) {
+    const l = NPC_MOD.pickLine('briefing', d, 0);
+    assert.ok(l.text.length > 8 && l.badge.length > 0);
+  }
+  for (const cat of ['correct', 'wrong', 'lastQuestion', 'traceReady', 'speakDone', 'victory', 'gachaOpen']) {
+    const l = NPC_MOD.pickLine(cat, '', 0);
+    assert.ok(l.text.length > 8 && l.badge.length > 0 && NPC_MOD.EXPRESSIONS.includes(l.expr));
+  }
+  for (const streak of [2, 3, 5]) {
+    const l = NPC_MOD.pickLine('combo', streak, 0);
+    assert.ok(l.text.length > 8 && l.badge.length > 0);
+  }
+
+  // Every generated question maps to a valid hint bucket and hint never leaks exact multi-char answer text!
+  const engine = createGameEngine(DATA, { seed: 321 });
+  for (const u of DATA.UNITS) {
+    engine.startRun({ unitId: u.id, length: 8 });
+    while (engine.getState().phase === 'playing') {
+      const q = engine.getState().run.currentQuestion;
+      const hintKey = NPC_MOD.mapQuestionToHintKey(q);
+      assert.ok(NPC_MOD.NPC_DIALOGUES.hint[hintKey], `missing hint pool for ${q.kind} -> ${hintKey}`);
+      const hPool = NPC_MOD.NPC_DIALOGUES.hint[hintKey];
+      for (const h of hPool) {
+        assert.ok(h.text.length > 8 && h.badge.length > 0);
+        // Check no obvious multi-character exact answer leaked (exclude generic single chars & teaching keywords like "on"/"in"/"under")
+        const ans = String(q.answer || '').trim();
+        if (!q.interactive && ans.length >= 4 && !/^(this|that|what|have|want|like)/i.test(ans)) {
+          assert.equal(h.text.includes(ans), false, `hint leaked answer "${ans}" in ${hintKey}: ${h.text}`);
+        }
+      }
+      engine.submitAnswer(q.answer);
+      engine.nextQuestion();
+    }
+  }
+});
+
+test('v6 all 5 standalone mini-game briefings have principle, 3 method steps, diagram & NPC intro', () => {
+  const drills = ['cn_blend', 'cn_trace', 'math_lab', 'en_speak', 'en_trace'];
+  for (const id of drills) {
+    const b = NPC_MOD.getMiniGameBriefing(id);
+    assert.ok(b, `missing briefing for ${id}`);
+    assert.ok(b.title && b.icon && b.questBadge && b.ctaText && b.speakText);
+    assert.ok(b.principle && b.principle.title.length > 4 && b.principle.summary.length > 10 && b.principle.formula.length > 4);
+    assert.ok(b.method && b.method.title.length > 3 && Array.isArray(b.method.steps) && b.method.steps.length === 3 && b.method.mnemonic.length > 4);
+    const cardHtml = NPC_MOD.renderBriefingCardHtml(id, { themeId: 'titan', shuffleIdx: 0 });
+    assert.ok(cardHtml.includes('1️⃣ 教学原理') && cardHtml.includes('2️⃣ 解题/练习方法') && cardHtml.includes('drill-start') && cardHtml.includes('drill-skip'));
+  }
+});
+
+test('v6 save migration from v5 preserves stars/coins/cards/theme and enables npcEnabled', () => {
+  const v5Save = {
+    version: 5,
+    seed: 999,
+    progress: {
+      totalStars: 120,
+      coins: 340,
+      cards: { egg_ur1: 1, plant_ssr1: 2 },
+      battleTheme: 'eggy',
+      practiceLength: 16,
+      semester: '1A',
+      subject: 'en',
+      audioSettings: { zhVoiceURI: '', enVoiceURI: '', speed: 'normal', sfxOn: true, speechOn: true, bgmOn: false, praiseVoiceOn: true },
+    },
+  };
+  const eng = createGameEngine(DATA, { progress: v5Save.progress, seed: v5Save.seed });
+  const p = eng.getState().progress;
+  assert.equal(p.totalStars, 120);
+  assert.equal(p.coins, 340);
+  assert.deepEqual(p.cards, { egg_ur1: 1, plant_ssr1: 2 });
+  assert.equal(p.battleTheme, 'eggy');
+  assert.equal(p.audioSettings.npcEnabled, true);
+  eng.updateAudioSettings({ npcEnabled: false });
+  assert.equal(eng.getState().progress.audioSettings.npcEnabled, false);
+  assert.equal(eng.serialize().version, 6);
 });
