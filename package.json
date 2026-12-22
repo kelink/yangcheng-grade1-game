@@ -1,11 +1,25 @@
 {
   "name": "yangcheng-grade1-game",
-  "version": "1.0.0",
+  "version": "7.0.0",
   "private": true,
-  "description": "《羊城小状元：早茶闯关记》广州小学一年级语数英互动学习网页游戏（inspired by HKUDS/Game-Anything）",
+  "type": "module",
+  "description": "《羊城超能特训营 · 知识大乱斗》v7 广州小学一年级语数英互动学习游戏（Vite + TS + Phaser 3 + Three.js）",
   "scripts": {
-    "build": "node scripts/build.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
     "test": "node --test tests/engine.test.mjs"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "phaser": "^3.90.0",
+    "three": "^0.184.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/three": "^0.184.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  }
 }

@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
 
-const require = createRequire(import.meta.url);
-const DATA = require('../game/data.js');
-const CARDS_MOD = require('../game/cards.js');
-const PRACTICE_MOD = require('../game/practice.js');
-const BATTLE_MOD = require('../game/battle-fx.js');
-const NPC_MOD = require('../game/npc.js');
-const { createGameEngine } = require('../game/engine.js');
+import { DATA } from '../src/curriculum/data.ts';
+import { CARDS_API as CARDS_MOD } from '../src/cards/cards.ts';
+import { PRACTICE_API as PRACTICE_MOD } from '../src/practice/practice.ts';
+import { BATTLE_FX_API as BATTLE_MOD } from '../src/arena/battleFx.ts';
+import { NPC_API as NPC_MOD } from '../src/npc/npc.ts';
+import { createGameEngine } from '../src/curriculum/engine.ts';
+import { buildArcadeDeck, computeArcadeResult } from '../src/games/adapter.ts';
+import { createJuice } from '../src/arena/juice.ts';
 
 test('v4 data bank integrity: every CN unit has >= 10 items, blends, traces, and valid unique options', () => {
   const cnUnits = DATA.UNITS.filter((u) => u.subject === 'cn');
@@ -296,7 +296,7 @@ test('v5 save migration from v3/v4 preserves progress and adds battleTheme=titan
   engine.setBattleTheme('pvz');
   assert.equal(engine.getState().progress.battleTheme, 'pvz');
   assert.equal(engine.getState().progress.audioSettings.npcEnabled, true);
-  assert.equal(engine.serialize().version, 6);
+  assert.equal(engine.serialize().version, 7);
 });
 
 test('v5 academic integrity: pinyin tone rules, blend match, mathAnim invariants & 4 battle themes', () => {
@@ -492,5 +492,126 @@ test('v6 save migration from v5 preserves stars/coins/cards/theme and enables np
   assert.equal(p.audioSettings.npcEnabled, true);
   eng.updateAudioSettings({ npcEnabled: false });
   assert.equal(eng.getState().progress.audioSettings.npcEnabled, false);
-  assert.equal(eng.serialize().version, 6);
+  assert.equal(eng.serialize().version, 7);
+});
+
+test('v7 arcade question adapter builds valid self-contained 3-choice decks across mix/cn/math/en', () => {
+  for (const subject of ['mix', 'cn', 'math', 'en']) {
+    const { questions, unitLabel } = buildArcadeDeck({ subject, count: 8, seed: 2026 });
+    assert.ok(unitLabel.length > 0);
+    assert.equal(questions.length, 8, `subject ${subject} expected 8 questions, got ${questions.length}`);
+    for (const q of questions) {
+      assert.equal(q.choices.length, 3, `expected 3 choices for ${q.prompt}`);
+      assert.equal(new Set(q.choices).size, 3, `duplicate choices in ${q.prompt}: ${JSON.stringify(q.choices)}`);
+      assert.equal(q.choices[q.correctIndex], q.answer, `correctIndex mismatch in ${q.prompt}`);
+      assert.ok(!q.choices.some((c) => c.includes('[object Object]')), `object leaked into choice: ${JSON.stringify(q.choices)}`);
+      assert.ok(!/这个图形|下图|图中|钟面|指针/.test(q.prompt), `missing-picture prompt leaked: ${q.prompt}`);
+      if (q.answer.length >= 2) {
+        assert.ok(!q.hint.includes(q.answer), `answer "${q.answer}" leaked in hint "${q.hint}"`);
+      }
+      if (q.kind === 'en_listen_pick') {
+        assert.ok(!q.prompt.includes(q.answer), `answer leaked in listen prompt: ${q.prompt}`);
+      }
+    }
+  }
+});
+
+test('v7 arcade unit-specific decks work cleanly for Grade 1 units', () => {
+  const sampleUnits = ['cn_1a_u1', 'math_1a_u5', 'en_1a_u1', 'en_1b_u3'];
+  for (const unitId of sampleUnits) {
+    const { questions } = buildArcadeDeck({ subject: 'mix', unitId, count: 8, seed: 777 });
+    assert.equal(questions.length, 8, `unit ${unitId} should produce 8 arcade questions`);
+    for (const q of questions) {
+      assert.equal(new Set(q.choices).size, 3);
+      assert.equal(q.choices[q.correctIndex], q.answer);
+    }
+  }
+});
+
+test('v7 arcade result scoring & tiering handles SSS/SS/S/A/B and aborted runs', () => {
+  const sss = computeArcadeResult({
+    gameId: 'neon_rush_3d', score: 1800, correct: 8, wrong: 0, total: 8, maxCombo: 8,
+    durationSec: 40, subject: 'mix', unitId: null, unitLabel: '全科',
+  });
+  assert.equal(sss.tier, 'SSS');
+  assert.equal(sss.starsEarned, 3);
+  assert.ok(sss.coinsEarned >= 80);
+
+  const b = computeArcadeResult({
+    gameId: 'eggy_runner', score: 120, correct: 1, wrong: 7, total: 8, maxCombo: 1,
+    durationSec: 35, subject: 'cn', unitId: null, unitLabel: '语文',
+  });
+  assert.equal(b.tier, 'B');
+  assert.equal(b.starsEarned, 1);
+
+  const aborted = computeArcadeResult({
+    gameId: 'plant_blaster', score: 300, correct: 2, wrong: 0, total: 8, maxCombo: 2,
+    durationSec: 12, aborted: true, subject: 'math', unitId: null, unitLabel: '数学',
+  });
+  assert.equal(aborted.starsEarned, 0);
+  assert.equal(aborted.coinsEarned, 0);
+});
+
+test('v7 NPC briefings cover all 8 mini-games (5 drills + 3 2D/3D arcade games)', () => {
+  for (const id of ['eggy_runner', 'plant_blaster', 'neon_rush_3d']) {
+    const html = NPC_MOD.renderBriefingCardHtml(id, { themeId: 'titan', shuffleIdx: 0 });
+    assert.ok(html.includes('1️⃣ 教学原理'), `${id} missing principle section`);
+    assert.ok(html.includes('2️⃣ 解题/练习方法'), `${id} missing method section`);
+    assert.ok(html.includes('老手跳过'), `${id} missing skip button`);
+    assert.ok(html.includes('brief-diagram-svg'), `${id} missing SVG preview diagram`);
+    assert.ok(!html.includes('undefined'), `${id} briefing contains literal undefined`);
+  }
+});
+
+test('v7 save migration from v6 preserves everything and initializes arcadeStats + accessibility', () => {
+  const v6Save = {
+    version: 6,
+    seed: 1234,
+    progress: {
+      totalStars: 88,
+      coins: 215,
+      cards: { hero_ssr1: 1 },
+      battleTheme: 'delta',
+      practiceLength: 12,
+      semester: '1B',
+      subject: 'math',
+      audioSettings: { zhVoiceURI: '', enVoiceURI: '', speed: 'normal', sfxOn: true, speechOn: true, bgmOn: false, praiseVoiceOn: true, npcEnabled: true },
+    },
+  };
+  const eng = createGameEngine(DATA, { progress: v6Save.progress, seed: v6Save.seed });
+  const p = eng.getState().progress;
+  assert.equal(p.totalStars, 88);
+  assert.equal(p.coins, 215);
+  assert.deepEqual(p.cards, { hero_ssr1: 1 });
+  assert.equal(p.battleTheme, 'delta');
+  assert.deepEqual(p.arcadeStats, {});
+  assert.equal(p.audioSettings.reduceMotion, false);
+  assert.equal(p.audioSettings.shakeStrength, 1);
+  assert.equal(p.audioSettings.reduceFlash, false);
+  assert.equal(eng.serialize().version, 7);
+});
+
+test('v7 juice helper: trauma decays, hit-stop never traps time, WCAG flash cap, reduceMotion disables shake', () => {
+  const j = createJuice({ reduceMotion: false, shakeStrength: 1, reduceFlash: false });
+  const first = j.trigger('large', 1000);
+  assert.equal(first.allowFlash, true);
+  assert.equal(j.isFrozen(1050), true);
+  assert.equal(j.isFrozen(1150), false);
+  // Flash rate cap: < 3 flashes/sec (>= 420ms cooldown)
+  const second = j.trigger('medium', 1100);
+  assert.equal(second.allowFlash, false);
+  const third = j.trigger('small', 1500);
+  assert.equal(third.allowFlash, true);
+  const shakeA = j.step(0.016, 10, 0.02);
+  assert.ok(Math.abs(shakeA.x) > 0 || Math.abs(shakeA.y) > 0);
+  for (let i = 0; i < 60; i++) j.step(0.016, 10, 0.02);
+  assert.equal(j.getTrauma(), 0);
+
+  const reduced = createJuice({ reduceMotion: true, shakeStrength: 1, reduceFlash: true });
+  const r = reduced.trigger('large', 2000);
+  assert.equal(r.allowFlash, false);
+  assert.equal(reduced.isFrozen(2010), false);
+  const off = reduced.step(0.016, 10, 0.02);
+  assert.equal(off.x, 0);
+  assert.equal(off.y, 0);
 });

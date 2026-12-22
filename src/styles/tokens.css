@@ -1,0 +1,49 @@
+/* 《羊城小状元：早茶闯关记》绘本暖色主题（无外部字体/图片依赖，手机竖屏与平板通用） */
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  background: var(--background, #fdf4e7);
+  color: var(--foreground, #2b2118);
+  line-height: 1.45;
+  overflow-x: hidden;
+}
+
+.app-shell {
+  --gz-cream: #fff9f0;
+  --gz-paper: #fef0da;
+  --gz-kapok: #e5534b;
+  --gz-kapok-dark: #c53b34;
+  --gz-gold: #f5a623;
+  --gz-gold-soft: #fff2cc;
+  --gz-jade: #1e9e75;
+  --gz-jade-soft: #e2f6ef;
+  --gz-river: #2c7be5;
+  --gz-river-soft: #e6f0ff;
+  --gz-ink: #2b2118;
+  --gz-sub: #6f5b49;
+  --gz-line: #ead7bc;
+  --gz-radius: 22px;
+  --gz-shadow: 0 8px 24px rgba(133, 86, 36, 0.12);
+
+  max-width: 720px;
+  margin: 0 auto;
+  padding: max(14px, env(safe-area-inset-top, 14px)) max(14px, env(safe-area-inset-right, 14px)) max(28px, env(safe-area-inset-bottom, 28px)) max(14px, env(safe-area-inset-left, 14px));
+  position: relative;
+  z-index: 1;
+}
+
+#confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 50;
+}
+
