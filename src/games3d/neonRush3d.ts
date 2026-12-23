@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createJuice } from '../arena/juice.ts';
 import { computeArcadeResult } from '../games/adapter.ts';
+import { CORRECT_HOLD_MS, teachHoldMs } from '../games/teach.ts';
 import type {
   ArcadeController,
   ArcadeLaunchOptions,
@@ -635,9 +636,13 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
   const gatesGroup = new THREE.Group();
   scene.add(gatesGroup);
   const activeGateTextures: THREE.CanvasTexture[] = [];
+  const gateMats: Array<{ curtain: THREE.MeshBasicMaterial; rail: THREE.MeshBasicMaterial }> = [];
+  let teachLane: 0 | 1 | 2 | -1 = -1;
   const shards: ShardParticle[] = [];
 
   function clearGates() {
+    teachLane = -1;
+    gateMats.length = 0;
     while (gatesGroup.children.length > 0) {
       const child = gatesGroup.children[0];
       gatesGroup.remove(child);
@@ -787,16 +792,15 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
       const topBar = new THREE.Mesh(new THREE.BoxGeometry(2.92, 0.24, 0.36), railMat);
       topBar.position.set(0, 3.25, 0);
 
-      const curtain = new THREE.Mesh(
-        new THREE.PlaneGeometry(2.4, 3.0),
-        new THREE.MeshBasicMaterial({
-          color: hex,
-          transparent: true,
-          opacity: 0.1,
-          side: THREE.DoubleSide,
-        })
-      );
+      const curtainMat = new THREE.MeshBasicMaterial({
+        color: hex,
+        transparent: true,
+        opacity: 0.1,
+        side: THREE.DoubleSide,
+      });
+      const curtain = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 3.0), curtainMat);
       curtain.position.set(0, 1.55, 0.05);
+      gateMats.push({ curtain: curtainMat, rail: railMat });
 
       const labelTex = makeGateLabelTexture(q.choices[i] || '', i);
       activeGateTextures.push(labelTex);
@@ -856,6 +860,7 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
     if (!q) return;
 
     const hitX = LANE_X[lane];
+    let holdSec = CORRECT_HOLD_MS / 1000;
     if (lane === q.correctIndex) {
       correct += 1;
       combo += 1;
@@ -880,14 +885,26 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
         combo >= 3 ? `${combo}连击引力弹弓加速！+${pts}` : `星门突破成功！+${pts}`,
         combo >= 3 ? 'hype' : 'good'
       );
+      clearGates();
     } else {
       wrong += 1;
       combo = 0;
       shield = Math.max(1, shield - 1);
       const fx = juice.trigger('medium');
       shieldFlash = fx.allowFlash ? 0.45 : 0;
+      holdSec = teachHoldMs(q) / 1000;
 
       spawnPrismBurst(hitX, 1.4, 2.2, 0xef4444, 14);
+      // The gate plates are the only place the three choices are written down, so the wave
+      // stays parked in front of the ship with the right one lit instead of vanishing.
+      teachLane = q.correctIndex;
+      for (let i = 0; i < gateMats.length; i++) {
+        const isRight = i === q.correctIndex;
+        gateMats[i].curtain.color.setHex(isRight ? 0x10b981 : 0x7f1d1d);
+        gateMats[i].curtain.opacity = isRight ? 0.34 : 0.05;
+        gateMats[i].rail.color.setHex(isRight ? 0x6ee7b7 : 0x4b5563);
+      }
+      spawnPrismBurst(LANE_X[q.correctIndex], 1.8, -2, 0x10b981, 12);
       callbacks.onSfx('gate_bad');
       callbacks.onNpcReact(
         'shock',
@@ -897,8 +914,7 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
       emitHud(`护盾偏转 · 正确答案是「${q.answer}」`, 'bad');
     }
 
-    clearGates();
-    nextWaveTimer = 0.65;
+    nextWaveTimer = holdSec;
   }
 
   function finishGame() {
@@ -958,14 +974,17 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
     pointerStartX = e.clientX;
   };
   const onPointerUp = (e: PointerEvent) => {
+    const rect = renderer.domElement.getBoundingClientRect();
+    const third = rect.width / 3;
     const dx = e.clientX - pointerStartX;
     if (Math.abs(dx) > 28) {
-      moveLane(dx > 0 ? 1 : -1);
+      // A swipe over two lanes of paint should land two lanes over, not one flick per lane.
+      const lanes = Math.min(2, 1 + Math.floor(Math.abs(dx) / third));
+      setLane(Math.max(0, Math.min(2, lane + (dx > 0 ? lanes : -lanes))) as 0 | 1 | 2);
       return;
     }
-    const rect = renderer.domElement.getBoundingClientRect();
     const relX = e.clientX - rect.left;
-    const target = relX < rect.width / 3 ? 0 : relX > (rect.width * 2) / 3 ? 2 : 1;
+    const target = relX < third ? 0 : relX > third * 2 ? 2 : 1;
     setLane(target as 0 | 1 | 2);
   };
   renderer.domElement.addEventListener('pointerdown', onPointerDown);
@@ -998,7 +1017,9 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
   function animate(ts: number) {
     if (destroyed) return;
     rafId = window.requestAnimationFrame(animate);
-    const dt = Math.min(0.05, Math.max(0.001, (ts - prevTs) / 1000));
+    // 100 ms floor: at the old 50 ms the runway crawled in slow motion below 20 fps on a
+    // software-WebGL phone while the teaching pause still counted real seconds.
+    const dt = Math.min(0.1, Math.max(0.001, (ts - prevTs) / 1000));
     prevTs = ts;
     if (paused) {
       renderer.render(scene, camera);
@@ -1127,6 +1148,15 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
         resolveGate();
       }
     } else if (nextWaveTimer > 0 && !finishing) {
+      if (teachLane >= 0) {
+        // At the collision distance the side plates are outside the portrait frustum, so the
+        // wall eases back down the runway until all three choices are readable again.
+        gateZ = THREE.MathUtils.lerp(gateZ, -11, Math.min(1, dt * 4));
+        gatesGroup.position.z = gateZ;
+        if (gatesGroup.children[teachLane]) {
+          gatesGroup.children[teachLane].scale.setScalar(1 + Math.sin(ts * 0.009) * 0.06);
+        }
+      }
       nextWaveTimer -= dt;
       if (nextWaveTimer <= 0) {
         qIndex += 1;

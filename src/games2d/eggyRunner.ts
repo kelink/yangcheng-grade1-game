@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { createJuice } from '../arena/juice.ts';
 import { computeArcadeResult } from '../games/adapter.ts';
+import { CORRECT_HOLD_MS, teachHoldMs, teachLabel } from '../games/teach.ts';
 import type {
   ArcadeController,
   ArcadeLaunchOptions,
@@ -148,6 +149,8 @@ export function mountEggyRunner(options: ArcadeLaunchOptions): ArcadeController 
     private overdrivePulse = 0;
     private waveLock = false;
     private finishing = false;
+    private teachLane: 0 | 1 | 2 | -1 = -1;
+    private teachUntil = 0;
 
     private roadProgress = 0;
     private dustTimer = 0;
@@ -284,12 +287,15 @@ export function mountEggyRunner(options: ArcadeLaunchOptions): ArcadeController 
         this.swipeStartX = pointer.x;
       });
       this.input.on('pointerup', (pointer: Phaser.Input.Pointer) => {
+        const third = this.scale.width / 3;
         const dx = pointer.x - this.swipeStartX;
         if (Math.abs(dx) > 28) {
-          this.moveLane(dx > 0 ? 1 : -1);
+          // A swipe that crosses lane paint means "all the way over there", not one flick per lane.
+          const lanes = Math.min(2, 1 + Math.floor(Math.abs(dx) / third));
+          const next = Phaser.Math.Clamp(this.lane + (dx > 0 ? lanes : -lanes), 0, 2) as 0 | 1 | 2;
+          this.setLane(next);
           return;
         }
-        const third = this.scale.width / 3;
         const target = pointer.x < third ? 0 : pointer.x > third * 2 ? 2 : 1;
         this.setLane(target as 0 | 1 | 2);
       });
@@ -758,6 +764,7 @@ export function mountEggyRunner(options: ArcadeLaunchOptions): ArcadeController 
       this.gateProgress = 0.04;
       this.gateResolved = false;
       this.waveLock = false;
+      this.teachLane = -1;
 
       const cont = this.add.container(0, 0).setDepth(16);
       this.gateGantryBar = this.add.graphics();
@@ -855,7 +862,7 @@ export function mountEggyRunner(options: ArcadeLaunchOptions): ArcadeController 
       });
     }
 
-    private floatText(x: number, y: number, msg: string, color: string) {
+    private floatText(x: number, y: number, msg: string, color: string, holdMs = 700) {
       const t = this.add
         .text(x, y, msg, {
           fontFamily: FONT_STACK,
@@ -872,10 +879,14 @@ export function mountEggyRunner(options: ArcadeLaunchOptions): ArcadeController 
         y: y - 58,
         alpha: 0,
         scale: 1.18,
-        duration: 700,
+        duration: holdMs,
         ease: 'Cubic.easeOut',
         onComplete: () => t.destroy(),
       });
+    }
+
+    private laneEdges(idx: number): [number, number] {
+      return idx === 0 ? [-1, -0.33] : idx === 1 ? [-0.33, 0.33] : [0.33, 1];
     }
 
     private resolveGateCollision() {
@@ -888,6 +899,7 @@ export function mountEggyRunner(options: ArcadeLaunchOptions): ArcadeController 
 
       const hitX = this.laneXAt(this.lane, 0.85);
       const hitY = this.roadYAt(0.82);
+      let holdMs = CORRECT_HOLD_MS;
 
       if (this.lane === q.correctIndex) {
         this.correct += 1;
@@ -919,9 +931,20 @@ export function mountEggyRunner(options: ArcadeLaunchOptions): ArcadeController 
         this.combo = 0;
         this.shield = Math.max(1, this.shield - 1);
         this.hitFlashTimer = 0.45;
+        holdMs = teachHoldMs(q);
 
         this.spawnBurst(hitX, hitY, 0xef4444, 14);
-        this.floatText(hitX, hitY - 30, `正解: ${q.answer}`, '#FCA5A5');
+        // The gate is already behind the bike when it bursts, so the road itself has to
+        // point at the lane that carried the right answer while the child reads/hears it.
+        this.teachLane = q.correctIndex;
+        this.teachUntil = this.time.now + holdMs;
+        this.floatText(
+          this.laneXAt(q.correctIndex, 0.66),
+          this.roadYAt(0.66) - 30,
+          `正解 ${teachLabel(q)}`,
+          '#6EE7B7',
+          holdMs
+        );
         juice.trigger('medium');
         this.tweens.add({ targets: this.playerBody, scaleX: 0.86, scaleY: 1.12, duration: 110, yoyo: true, ease: 'Back.easeOut' });
         callbacks.onSfx('gate_bad');
@@ -934,7 +957,7 @@ export function mountEggyRunner(options: ArcadeLaunchOptions): ArcadeController 
         this.gateContainer = null;
       }
 
-      this.time.delayedCall(620, () => {
+      this.time.delayedCall(holdMs, () => {
         if (destroyed || this.finishing) return;
         this.qIndex += 1;
         if (this.qIndex >= questions.length) {
@@ -1063,8 +1086,7 @@ export function mountEggyRunner(options: ArcadeLaunchOptions): ArcadeController 
       // Active lane highlight & tactical forward chevrons
       const hlTop = this.roadHalfTop();
       const hlBot = this.roadHalfBot();
-      const lnL = this.lane === 0 ? -1 : this.lane === 1 ? -0.33 : 0.33;
-      const lnR = this.lane === 0 ? -0.33 : this.lane === 1 ? 0.33 : 1;
+      const [lnL, lnR] = this.laneEdges(this.lane);
       g.fillStyle(LANE_COLORS[this.lane], this.boostTimer > 0 ? 0.14 : 0.085);
       g.beginPath();
       g.moveTo(w * 0.5 + hlTop * lnL, hy);
@@ -1073,6 +1095,34 @@ export function mountEggyRunner(options: ArcadeLaunchOptions): ArcadeController 
       g.lineTo(w * 0.5 + hlBot * lnL, h);
       g.closePath();
       g.fillPath();
+
+      // Teaching beat after a miss: pulse the lane that held the right gate, with chevrons
+      // walking up it, so a child who cannot read fast still sees where the bike belonged.
+      if (this.teachLane >= 0 && this.time.now < this.teachUntil) {
+        const [tl, tr] = this.laneEdges(this.teachLane);
+        const pulse = 0.5 + 0.5 * Math.sin(this.time.now * 0.011);
+        g.fillStyle(0x10b981, 0.16 + pulse * 0.16);
+        g.beginPath();
+        g.moveTo(w * 0.5 + hlTop * tl, hy);
+        g.lineTo(w * 0.5 + hlTop * tr, hy);
+        g.lineTo(w * 0.5 + hlBot * tr, h);
+        g.lineTo(w * 0.5 + hlBot * tl, h);
+        g.closePath();
+        g.fillPath();
+        for (let i = 0; i < 3; i++) {
+          const cp = Math.min(0.94, 0.42 + i * 0.2 + pulse * 0.06);
+          const cy = this.roadYAt(cp);
+          const half = Phaser.Math.Linear(hlTop, hlBot, Math.pow(cp, 1.15));
+          const cl = w * 0.5 + half * tl;
+          const cr = w * 0.5 + half * tr;
+          g.lineStyle(3 + cp * 5, 0x6ee7b7, 0.5 + pulse * 0.45);
+          g.beginPath();
+          g.moveTo(cl + 6, cy + 12 + cp * 10);
+          g.lineTo((cl + cr) / 2, cy - 6 - cp * 6);
+          g.lineTo(cr - 6, cy + 12 + cp * 10);
+          g.strokePath();
+        }
+      }
 
       // Weathered amber/white dashed lane dividers
       const dashes = 9;
@@ -1147,7 +1197,9 @@ export function mountEggyRunner(options: ArcadeLaunchOptions): ArcadeController 
 
     update(_time: number, deltaMs: number) {
       if (paused || destroyed) return;
-      const dtReal = Math.min(0.05, deltaMs / 1000);
+      // 100 ms keeps the road in real time down to ~10 fps; at 50 ms a weak phone ran the
+      // whole approach in slow motion while the HUD clock still ticked at wall speed.
+      const dtReal = Math.min(0.1, deltaMs / 1000);
       const off = juice.step(dtReal, 9, 0.014);
       this.cameras.main.setScroll(off.x, off.y);
       this.cameras.main.setRotation(off.rot);

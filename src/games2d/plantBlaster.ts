@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { createJuice } from '../arena/juice.ts';
 import { computeArcadeResult } from '../games/adapter.ts';
+import { CORRECT_HOLD_MS, teachHoldMs, teachLabel } from '../games/teach.ts';
 import type {
   ArcadeController,
   ArcadeLaunchOptions,
@@ -256,24 +257,21 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
           this.spawnWave();
         }
       };
+      firstSpawn();
       const customTarget = getSkin('target');
-      if (customTarget && customTarget.startsWith('data:image/')) {
-        firstSpawn();
-        return;
-      }
-      // Hold the first wave until the baked 3D actors are ready so targets never flash as flat cards
-      const waitTimeout = new Promise<null>((r) => this.time.delayedCall(1500, () => r(null)));
-      Promise.race([
-        Promise.all([getActorFrames('drone'), getActorFrames('boss'), getActorFrames('airdrop')]),
-        waitTimeout,
-      ]).then((vals) => {
-        if (Array.isArray(vals)) {
+      if (customTarget && customTarget.startsWith('data:image/')) return;
+      // Baking the 3D actors took ~5 s on a software-WebGL probe, so waiting for them left
+      // an empty radar for the whole first question. Show the pods now and redraw this same
+      // wave once the frames land, as long as the shot has not been taken yet.
+      Promise.all([getActorFrames('drone'), getActorFrames('boss'), getActorFrames('airdrop')]).then(
+        (vals) => {
+          if (destroyed) return;
           this.registerActorFrames('drone', vals[0]);
           this.registerActorFrames('boss', vals[1]);
           this.registerActorFrames('airdrop', vals[2]);
+          if (!isBurst && !this.waveLock && !this.finishing) this.spawnWave();
         }
-        firstSpawn();
-      });
+      );
     }
 
     private registerActorFrames(kind: 'drone' | 'boss' | 'airdrop', frames: HTMLCanvasElement[] | null) {
@@ -797,7 +795,7 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
         );
         this.emitHud(this.combo >= 3 ? `${this.combo}连击拦截！+${pts}` : `精准拦截！+${pts}`, this.combo >= 3 ? 'hype' : 'good');
 
-        this.time.delayedCall(620, () => {
+        this.time.delayedCall(CORRECT_HOLD_MS, () => {
           if (destroyed || this.finishing) return;
           this.qIndex += 1;
           if (this.qIndex >= questions.length) this.finishGame();
@@ -809,20 +807,60 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
         this.shield = Math.max(1, this.shield - 1);
         const fx = juice.trigger('small');
         this.shieldFlash = fx.allowFlash ? 0.42 : 0;
+        const holdMs = teachHoldMs(q);
         this.spawnBurst(x, y, 0xef4444, 12);
-        this.floatText(x, y - 20, `正解: ${q.answer}`, '#FCA5A5');
+        this.floatText(x, y - 20, '偏转!', '#FCA5A5');
         this.tweens.add({ targets: pod.container, x: pod.container.x + 12, yoyo: true, repeat: 3, duration: 48 });
+        this.markCorrectPod(q, holdMs);
         callbacks.onSfx('gate_bad');
         callbacks.onNpcReact('shock', `护甲偏转！正确拦截靶标是「${q.answer}」！`, '重新锁定');
         this.emitHud(`偏转 · 正确靶标是「${q.answer}」`, 'bad');
 
-        this.time.delayedCall(820, () => {
+        this.time.delayedCall(holdMs, () => {
           if (destroyed || this.finishing) return;
           this.qIndex += 1;
           if (this.qIndex >= questions.length) this.finishGame();
           else this.spawnWave();
         });
       }
+    }
+
+    // The shot drone blows up where it stood, so a label floating there reads as belonging to
+    // the wrong answer. Ring the pod that actually carried it and keep the ring for the hold.
+    private markCorrectPod(q: ArcadeQuestion, holdMs: number) {
+      const right = this.pods.find((p) => p.lane === q.correctIndex && !p.hit);
+      if (!right) return;
+      const ring = this.add
+        .circle(0, 6, Math.max(48, right.container.height * 0.48), 0x10b981, 0.14)
+        .setStrokeStyle(5, 0x6ee7b7, 0.95);
+      // Under the plate, not above the pod: the centre pod sits high enough that a label
+      // over its head lands behind the HTML status toast.
+      const tag = this.add
+        .text(0, right.container.height / 2 + 14, `正解 ${teachLabel(q)}`, {
+          fontFamily: FONT_STACK,
+          fontSize: '17px',
+          fontStyle: 'bold',
+          color: '#6EE7B7',
+          backgroundColor: '#052E22',
+          padding: { x: 7, y: 3 },
+        })
+        .setOrigin(0.5);
+      right.container.add([ring, tag]);
+      this.tweens.add({
+        targets: ring,
+        scale: 1.3,
+        alpha: 0,
+        duration: 460,
+        repeat: Math.max(1, Math.round(holdMs / 460)) - 1,
+        ease: 'Sine.easeOut',
+      });
+      this.tweens.add({
+        targets: tag,
+        alpha: 0.4,
+        duration: 420,
+        yoyo: true,
+        repeat: Math.max(1, Math.round(holdMs / 840)) - 1,
+      });
     }
 
     public finishGame() {
@@ -957,7 +995,8 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
 
     update(_time: number, deltaMs: number) {
       if (paused || destroyed) return;
-      const dtReal = Math.min(0.05, deltaMs / 1000);
+      // 100 ms floor: below ~10 fps the drones and radar sweep used to crawl in slow motion.
+      const dtReal = Math.min(0.1, deltaMs / 1000);
       const off = juice.step(dtReal, 9, 0.012);
       this.cameras.main.setScroll(off.x, off.y);
       this.cameras.main.setRotation(off.rot);
