@@ -220,6 +220,7 @@ function createGameEngine(data, options) {
       speakText: item.speak || item.prompt,
       speakLang: 'zh-CN',
       hint: item.hint,
+      explain: item.explain,
       options: shuffle(item.opts, rng).map((o) => ({ value: o, label: o })),
       answer: item.ans,
       topicLabel: `语文·${item.tag}`,
@@ -951,6 +952,7 @@ function createGameEngine(data, options) {
         speakText: item.en,
         speakLang: 'en-US',
         hint: `刚读出的单词是 "${item.en}"（${item.zh}）`,
+        explain: `刚才听到的是 "${item.en}"，它的意思是「${item.zh}」${item.emoji || ''}`,
         options: choices.map((c) => ({ value: c.zh, label: `${c.emoji} ${c.zh}`, swatch: c.color || null })),
         answer: item.zh,
         topicLabel: `英语·${unitMeta.code} 听力`,
@@ -971,6 +973,7 @@ function createGameEngine(data, options) {
         speakText: item.en,
         speakLang: 'en-US',
         hint: `点小喇叭再听一遍 "${item.en}" 的发音哦`,
+        explain: `"${item.en}" 就是「${item.zh}」${item.emoji || ''}，听发音认准它`,
         options: choices.map((c) => ({ value: c.zh, label: `${c.emoji} ${c.zh}`, swatch: c.color || null })),
         answer: item.zh,
         topicLabel: `英语·${unitMeta.code}「${item.en}」`,
@@ -990,6 +993,7 @@ function createGameEngine(data, options) {
       speakText: item.en,
       speakLang: 'en-US',
       hint: '听小喇叭发音，选出正确英语单词！',
+      explain: `「${item.zh}」用英语说 "${item.en}"，${item.emoji || ''}先读准发音再认字母`,
       options: choices.map((c) => ({ value: c.en, label: c.en, swatch: null })), // 防剧透
       answer: item.en,
       topicLabel: `英语·${unitMeta.code}「${item.en}」`,
@@ -1192,8 +1196,9 @@ function createGameEngine(data, options) {
     return makeEnForUnit(unitId, usedKeys, idx);
   }
 
-  // 主线/支线考核答错后：同知识点（同单元、语文优先同 tag）换一道新题，紧跟着重考
-  function makeMissionRetryQuestion(q) {
+  // 答错后：同知识点（同单元、语文优先同 tag）换一道新题插入 deck 指定位置。
+  // 返回 null 表示无法出同类题（调用方自行兜底）。
+  function buildRetryVariant(q, insertAt, idPrefix) {
     const usedKeys = activeRun.usedKeys instanceof Set ? activeRun.usedKeys : (activeRun.usedKeys = new Set());
     const mission = activeRun.mission;
     let unitId = q.unitId || null;
@@ -1213,16 +1218,22 @@ function createGameEngine(data, options) {
         ? makeEnWordBalloon(unitId, enPack, meta, usedKeys, rng() < 0.5 ? 'zh' : 'en')
         : makeEnForUnit(unitId, usedKeys, activeRun.index);
     }
-    if (!variant || !Array.isArray(variant.options)) return null;
+    // 必须是可点选的选择题（≥2 个选项）才作为重考题，保证与 UI「同类暗号」承诺一致
+    if (!variant || !Array.isArray(variant.options) || variant.options.length < 2) return null;
     const retryQ = Object.assign({}, clone(variant), {
-      id: nextId('mretry'),
+      id: nextId(idPrefix),
       isRetry: true,
       beatId: q.beatId,
       slotId: q.slotId,
       options: shuffle(variant.options, rng),
     });
-    activeRun.deck.splice(activeRun.index + 1, 0, retryQ);
+    activeRun.deck.splice(Math.min(activeRun.deck.length, insertAt), 0, retryQ);
     return retryQ;
+  }
+
+  // 主线/支线考核答错后：同知识点换一道新题，紧跟着重考直到答对
+  function makeMissionRetryQuestion(q) {
+    return buildRetryVariant(q, activeRun.index + 1, 'mretry');
   }
 
   function buildDeck(mode, semester, unitId, length, allowCustomLength = false, mission = null, usedKeysArg = null) {
@@ -1595,13 +1606,17 @@ function createGameEngine(data, options) {
       if (q.slotId) activeRun.slotAttempts[q.slotId] = (activeRun.slotAttempts[q.slotId] || 0) + 1;
       let retryQueued = false;
       if (!isRetry && !activeRun.mission) {
-        const retryQ = Object.assign({}, clone(q), {
-          id: nextId('retry'),
-          isRetry: true,
-          options: shuffle(q.options, rng),
-        });
         const insertAt = Math.min(activeRun.deck.length, activeRun.index + 1 + data.BALANCE.retryDelayQuestions);
-        activeRun.deck.splice(insertAt, 0, retryQ);
+        // 优先换一道同类新题（语文同 tag），练的是规律而不是同一道题的选项位置；出不了同类题才退回原题
+        const variant = buildRetryVariant(q, insertAt, 'retry');
+        if (!variant) {
+          const retryQ = Object.assign({}, clone(q), {
+            id: nextId('retry'),
+            isRetry: true,
+            options: shuffle(q.options, rng),
+          });
+          activeRun.deck.splice(insertAt, 0, retryQ);
+        }
         retryQueued = true;
       } else if (activeRun.mission && activeRun.mission.type !== 'chapter_boss') {
         // 主线章考/支线考：答错零惩罚，同知识点换一道新题紧跟重考，直到答对
@@ -1620,11 +1635,12 @@ function createGameEngine(data, options) {
         ? data.ENCOURAGE_WORDS
         : ['护盾稳稳挡住了！'];
       const attemptCount = (q.slotId && activeRun.slotAttempts[q.slotId]) || 1;
-      const baseExplain = q.explain || q.hint || '';
-      // shortcut: 题库暂无分级讲解素材，第二错起用「答案+口诀复述」兜底加强；接入 explain 字段后可删
+      // 分级讲解：首错直接讲「为什么」（q.explain 真实规律，缺则退回 hint）；同一知识点再错，
+      // 在规律后面追加一句「再记一遍 + 答案」的加强复述，讲解只增不减。
+      const why = q.explain || q.hint || '';
       const explain = attemptCount >= 2
-        ? `${baseExplain} 再记一遍：答案是「${q.answer}」，碰到同类暗号就选它！`
-        : baseExplain;
+        ? `${why} 再记一遍：答案是「${q.answer}」，看清这条规律，下次同类暗号就选它！`
+        : why;
       activeRun.lastFeedback = {
         correct: false,
         chosen: String(value),

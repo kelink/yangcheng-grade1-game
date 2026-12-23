@@ -280,7 +280,7 @@ const CN_BANK = [
   { unit: 'cn_1a_u2', tag: '声母 dtnl', prompt: '「你」的声母是？', big: 'nǐ → 声母？', emoji: '🧒', ans: 'n', opts: ['n', 'l', 'm', 't'], hint: '鼻音 n，捏鼻子气流受阻', speak: '你的声母是什么' },
   { unit: 'cn_1a_u2', tag: '声母 dtnl', prompt: '「路」的声母是？', big: 'lù → 声母？', emoji: '🛣️', ans: 'l', opts: ['l', 'n', 'd', 't'], hint: '边音 l，小路弯弯', speak: '路的声母是什么' },
   { unit: 'cn_1a_u2', tag: '声母 bpmf', prompt: '「佛」和「父」相同的声母是？', big: 'fú / fù', emoji: '✨', ans: 'f', opts: ['f', 'b', 'p', 'm'], hint: '上牙轻咬下唇发 f', speak: 'fú 和 fù 相同的声母' },
-  { unit: 'cn_1a_u2', tag: '声母辨析', prompt: '「右下半圆」像哪个声母？', big: 'b 还是 d？', emoji: '🔤', ans: 'b', opts: ['b', 'd', 'p', 'q'], hint: '右下半圆 b b b，左下半圆 d d d', speak: '右下半圆像哪个声母' },
+  { unit: 'cn_1a_u2', tag: '声母辨析', prompt: '「右下半圆」像哪个声母？', big: 'b 还是 d？', emoji: '🔤', ans: 'b', opts: ['b', 'd', 'p', 'q'], hint: '右下半圆 b b b，左下半圆 d d d', explain: '“右下半圆 b b b”，半圆在右边就是 b；d 是半圆在左边，正好相反。', speak: '右下半圆像哪个声母' },
   { unit: 'cn_1a_u2', tag: '声母辨析', prompt: '「土」的正确拼音是？', big: '土', emoji: '🏜️', ans: 'tǔ', opts: ['tǔ', 'dǔ', 'tū', 'tù'], hint: '送气音 t，第三声', speak: '土' },
   { unit: 'cn_1a_u2', tag: '声调规律', prompt: '标声调时，排在最前面的老大是谁？', big: '标调歌', emoji: '🎵', ans: 'a', opts: ['a', 'e', 'i', 'u'], hint: '有 a 不放过，没 a 找 o e', speak: '标声调最先标哪个韵母' },
 
@@ -294,7 +294,7 @@ const CN_BANK = [
   { unit: 'cn_1a_u3', tag: '整体认读', prompt: '「雨」的正确拼音是？', big: '雨', emoji: '🌧️', ans: 'yǔ', opts: ['yǔ', 'yǚ', 'yú', 'yù'], hint: '整体认读音节 yu，第三声', speak: '雨' },
   { unit: 'cn_1a_u3', tag: '声母 jqx', prompt: '「q + ü → ?」去掉两点是？', big: 'q + ü = ?', emoji: '🎶', ans: 'qu', opts: ['qu', 'qü', 'ju', 'pu'], hint: 'j q x 见 ü 都要去掉两点', speak: 'q 和 ü 拼成什么' },
   { unit: 'cn_1a_u3', tag: '声母 gkh', prompt: '「瓜」是三拼音节，正确的拼音是？', big: '瓜', emoji: '🍉', ans: 'guā', opts: ['guā', 'gā', 'kuā', 'guà'], hint: 'g-u-ā，第一声', speak: '瓜' },
-  { unit: 'cn_1a_u3', tag: '平翘舌', prompt: '「四」是平舌音，拼音是？', big: '四', emoji: '4️⃣', ans: 'sì', opts: ['sì', 'shì', 'sí', 'sǐ'], hint: '平舌 s，整体认读 si', speak: '四' },
+  { unit: 'cn_1a_u3', tag: '平翘舌', prompt: '「四」是平舌音，拼音是？', big: '四', emoji: '4️⃣', ans: 'sì', opts: ['sì', 'shì', 'sí', 'sǐ'], hint: '平舌 s，整体认读 si', explain: '“四”是平舌音，舌尖平平地对着牙齿读 sì；翘舌的 shì 是“是”。', speak: '四' },
 
   // cn_1a_u4 拼音三
   { unit: 'cn_1a_u4', tag: '复韵母', prompt: '「鸟」的正确拼音是？', big: '鸟', emoji: '🐦', ans: 'niǎo', opts: ['niǎo', 'liǎo', 'nǎo', 'niào'], hint: '声母 n + 介母 i + 韵母 ao', speak: '鸟' },
@@ -357,11 +357,11 @@ const CN_BANK = [
   { unit: 'cn_1a_u8', tag: '多音字', prompt: '「长」在「长大」里读什么？', big: '长大', emoji: '🌱', ans: 'zhǎng', opts: ['zhǎng', 'cháng', 'chǎng', 'zhàng'], hint: '生长、长大读 zhǎng', speak: '长大的长怎么读' },
 
   // cn_1b_u1 下册 识字一（青字族重点强化！）
-  { unit: 'cn_1b_u1', tag: '青字族', prompt: '河水 ___ ___ 天气晴。', big: '河水（  ）（  ）', emoji: '💧', ans: '清清', opts: ['清清', '晴晴', '情情', '请请'], hint: '三点水氵跟水有关，是“清”', speak: '河水什么清，用哪个字' },
-  { unit: 'cn_1b_u1', tag: '青字族', prompt: '今天太阳出来了，天气真 ___！', big: '天气（  ）', emoji: '☀️', ans: '晴', opts: ['晴', '清', '情', '请'], hint: '日字旁跟太阳有关，是“晴”', speak: '天气晴朗用哪个晴' },
-  { unit: 'cn_1b_u1', tag: '青字族', prompt: '___ 问去珠江边怎么走？', big: '（  ）问', emoji: '🙋', ans: '请', opts: ['请', '清', '晴', '情'], hint: '言字旁讠跟说话有关，是“请”', speak: '请问用哪个请' },
-  { unit: 'cn_1b_u1', tag: '青字族', prompt: '做好事，好心 ___。', big: '好心（  ）', emoji: '❤️', ans: '情', opts: ['情', '请', '清', '晴'], hint: '竖心旁忄跟心情有关，是“情”', speak: '好心情用哪个情' },
-  { unit: 'cn_1b_u1', tag: '青字族', prompt: '保护小青蛙，大眼 ___。', big: '大眼（  ）', emoji: '👀', ans: '睛', opts: ['睛', '清', '晴', '请'], hint: '目字旁跟眼睛有关，是“睛”', speak: '眼睛用哪个睛' },
+  { unit: 'cn_1b_u1', tag: '青字族', prompt: '河水 ___ ___ 天气晴。', big: '河水（  ）（  ）', emoji: '💧', ans: '清清', opts: ['清清', '晴晴', '情情', '请请'], hint: '三点水氵跟水有关，是“清”', explain: '河水有水，就用三点水的“清清”；晴晴是日字旁（太阳），情情是竖心旁（心情），请请是言字旁（说话）。', speak: '河水什么清，用哪个字' },
+  { unit: 'cn_1b_u1', tag: '青字族', prompt: '今天太阳出来了，天气真 ___！', big: '天气（  ）', emoji: '☀️', ans: '晴', opts: ['晴', '清', '情', '请'], hint: '日字旁跟太阳有关，是“晴”', explain: '天气和太阳有关，用日字旁的“晴”；三点水是清、竖心旁是情、言字旁是请。', speak: '天气晴朗用哪个晴' },
+  { unit: 'cn_1b_u1', tag: '青字族', prompt: '___ 问去珠江边怎么走？', big: '（  ）问', emoji: '🙋', ans: '请', opts: ['请', '清', '晴', '情'], hint: '言字旁讠跟说话有关，是“请”', explain: '“问”要开口说话，用言字旁的“请”；三点水清、日字旁晴、竖心旁情都不是。', speak: '请问用哪个请' },
+  { unit: 'cn_1b_u1', tag: '青字族', prompt: '做好事，好心 ___。', big: '好心（  ）', emoji: '❤️', ans: '情', opts: ['情', '请', '清', '晴'], hint: '竖心旁忄跟心情有关，是“情”', explain: '心情和心有关，用竖心旁的“情”；言字旁请、三点水清、日字旁晴都跟心无关。', speak: '好心情用哪个情' },
+  { unit: 'cn_1b_u1', tag: '青字族', prompt: '保护小青蛙，大眼 ___。', big: '大眼（  ）', emoji: '👀', ans: '睛', opts: ['睛', '清', '晴', '请'], hint: '目字旁跟眼睛有关，是“睛”', explain: '眼睛和“目”有关，用目字旁的“睛”；三点水清、日字旁晴、言字旁请都跟眼睛无关。', speak: '眼睛用哪个睛' },
   { unit: 'cn_1b_u1', tag: '《猜字谜》', prompt: '左边绿，右边红，左右相遇起凉风。（打一字）', big: '禾 + 火 = ?', emoji: '🍂', ans: '秋', opts: ['秋', '春', '夏', '冬'], hint: '禾苗绿、火是红，合起来是“秋”', speak: '禾加火是什么字' },
   { unit: 'cn_1b_u1', tag: '《春夏秋冬》', prompt: '池草青，山花红，鱼出 ___，鸟入林。', big: '鱼出（  ）', emoji: '🐟', ans: '水', opts: ['水', '山', '风', '雨'], hint: '小鱼儿在水里游出来', speak: '鱼出什么，鸟入林' },
   { unit: 'cn_1b_u1', tag: '《姓氏歌》', prompt: '「木子李，弓长 ___」', big: '弓 + 长 = ?', emoji: '📛', ans: '张', opts: ['张', '章', '王', '胡'], hint: '弓和长合起来是“张”', speak: '弓长什么' },
