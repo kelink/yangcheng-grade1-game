@@ -442,6 +442,11 @@ export function bootApp() {
     const show = isHomePreview || isBattleActive;
     battleDock.classList.toggle('hidden', !show);
     battleDock.classList.toggle('is-preview', isHomePreview);
+    // 窄屏答题中折叠战斗视窗（CSS 控制），让首个选项落在 390x844 首屏内；出反馈后恢复
+    battleDock.classList.toggle(
+      'is-answering',
+      show && !isHomePreview && state.phase === 'playing' && !state.run?.lastFeedback
+    );
     if (show) {
       const fx = ensureBattleFX();
       if (fx) {

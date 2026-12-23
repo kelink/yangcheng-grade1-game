@@ -380,6 +380,14 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
       if (ctrl0) ctrl0.textContent = `01 · ${h.question.choices[0]}`;
       if (ctrl1) ctrl1.textContent = `02 · ${h.question.choices[1]}`;
       if (ctrl2) ctrl2.textContent = `03 · ${h.question.choices[2]}`;
+      const bad = h.statusTone === 'bad';
+      const ci = h.question.correctIndex;
+      ctrl0?.classList.toggle('is-correct', bad && ci === 0);
+      ctrl0?.classList.toggle('is-wrong', bad && h.pickedIndex === 0);
+      ctrl1?.classList.toggle('is-correct', bad && ci === 1);
+      ctrl1?.classList.toggle('is-wrong', bad && h.pickedIndex === 1);
+      ctrl2?.classList.toggle('is-correct', bad && ci === 2);
+      ctrl2?.classList.toggle('is-wrong', bad && h.pickedIndex === 2);
     }
 
     if (statusEl) {
@@ -787,6 +795,15 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
     const c0 = h?.question?.choices[0] ?? '左道';
     const c1 = h?.question?.choices[1] ?? '中道';
     const c2 = h?.question?.choices[2] ?? '右道';
+    // 答错讲解期内重渲染也要保留红/绿答题卡状态
+    const ctrlMark = (i: number) =>
+      h && h.question && h.statusTone === 'bad'
+        ? i === h.question.correctIndex
+          ? ' is-correct'
+          : i === h.pickedIndex
+            ? ' is-wrong'
+            : ''
+        : '';
 
     return `
       <section class="arcade-stage-shell" data-arcade-game="${meta.id}">
@@ -823,9 +840,9 @@ export function createArcadeManager(deps: ArcadeManagerDeps): ArcadeManager {
         </div>
 
         <div class="arcade-controls-bar" role="group" aria-label="车道与开火控制">
-          <button type="button" class="arcade-ctrl-btn lane-0" id="arcade-ctrl-0" data-action="arcade-lane" data-lane="0">01 · ${esc(c0)}</button>
-          <button type="button" class="arcade-ctrl-btn lane-1 lane-center" id="arcade-ctrl-1" data-action="arcade-lane" data-lane="1">02 · ${esc(c1)}</button>
-          <button type="button" class="arcade-ctrl-btn lane-2" id="arcade-ctrl-2" data-action="arcade-lane" data-lane="2">03 · ${esc(c2)}</button>
+          <button type="button" class="arcade-ctrl-btn lane-0${ctrlMark(0)}" id="arcade-ctrl-0" data-action="arcade-lane" data-lane="0">01 · ${esc(c0)}</button>
+          <button type="button" class="arcade-ctrl-btn lane-1 lane-center${ctrlMark(1)}" id="arcade-ctrl-1" data-action="arcade-lane" data-lane="1">02 · ${esc(c1)}</button>
+          <button type="button" class="arcade-ctrl-btn lane-2${ctrlMark(2)}" id="arcade-ctrl-2" data-action="arcade-lane" data-lane="2">03 · ${esc(c2)}</button>
         </div>
 
         <div id="arcade-npc-live">

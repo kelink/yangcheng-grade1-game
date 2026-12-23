@@ -413,6 +413,19 @@ html, body {
   }
 }
 
+/* 答题进行中（窄屏）：战斗视窗整块折叠、物资条压成按钮行，保证 390x844 首屏
+   完整露出第一个选项（实测首选项底边：语文 984→750、数学图形题 902→830）；出反馈后自动恢复全高，
+   命中/护盾特效都在反馈阶段播放，不受折叠影响（battleFx resize 有 280x150 下限兜底） */
+@media (max-width: 480px) {
+  .battle-dock.is-answering {
+    margin-bottom: 6px;
+  }
+  .battle-dock.is-answering .arena-canvas-wrap,
+  .battle-dock.is-answering .delta-mission-strip {
+    display: none;
+  }
+}
+
 /* Danmaku Telemetry Callouts */
 .danmaku-layer {
   position: absolute;

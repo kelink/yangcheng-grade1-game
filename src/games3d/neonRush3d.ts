@@ -663,7 +663,7 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
     return questions[qIndex] || null;
   }
 
-  function emitHud(statusText: string, statusTone: 'neutral' | 'good' | 'bad' | 'hype') {
+  function emitHud(statusText: string, statusTone: 'neutral' | 'good' | 'bad' | 'hype', pickedIndex?: 0 | 1 | 2) {
     callbacks.onHudUpdate({
       mode: isBurst ? 'burst' : 'quiz',
       timeLeftSec: isBurst ? Math.max(0, durationSec - burstElapsed) : undefined,
@@ -679,6 +679,7 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
       shield,
       maxShield,
       question: isBurst ? null : currentQuestion(),
+      pickedIndex,
       statusText,
       statusTone,
       speedLabel: boostTimer > 0 ? 'WARP ×2' : `${340 + combo * 45} km/h`,
@@ -911,7 +912,7 @@ export function mountNeonRush3D(options: ArcadeLaunchOptions): ArcadeController 
         `隔热护盾已偏转！正确星门坐标是「${q.answer}」！`,
         '护盾偏转'
       );
-      emitHud(`护盾偏转 · 正确答案是「${q.answer}」`, 'bad');
+      emitHud(`护盾偏转 · 正确答案是「${q.answer}」`, 'bad', lane);
     }
 
     nextWaveTimer = holdSec;

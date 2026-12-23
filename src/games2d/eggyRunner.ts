@@ -584,7 +584,8 @@ export function mountEggyRunner(options: ArcadeLaunchOptions): ArcadeController 
 
     private emitHud(
       statusText: string,
-      statusTone: 'neutral' | 'good' | 'bad' | 'hype'
+      statusTone: 'neutral' | 'good' | 'bad' | 'hype',
+      pickedIndex?: 0 | 1 | 2
     ) {
       const timeLeftSec = isBurst ? Math.max(0, durationSec - this.burstElapsed) : undefined;
       callbacks.onHudUpdate({
@@ -602,6 +603,7 @@ export function mountEggyRunner(options: ArcadeLaunchOptions): ArcadeController 
         shield: this.shield,
         maxShield: this.maxShield,
         question: isBurst ? null : this.currentQuestion(),
+        pickedIndex,
         statusText,
         statusTone,
         speedLabel: this.boostTimer > 0 ? 'OVERDRIVE ×2' : `${180 + this.combo * 24} km/h`,
@@ -949,7 +951,7 @@ export function mountEggyRunner(options: ArcadeLaunchOptions): ArcadeController 
         this.tweens.add({ targets: this.playerBody, scaleX: 0.86, scaleY: 1.12, duration: 110, yoyo: true, ease: 'Back.easeOut' });
         callbacks.onSfx('gate_bad');
         callbacks.onNpcReact('shock', `装甲弹开！记住目标答案是「${q.answer}」！`, '护盾格挡');
-        this.emitHud(`已格挡 · 正确答案是「${q.answer}」`, 'bad');
+        this.emitHud(`已格挡 · 正确答案是「${q.answer}」`, 'bad', this.lane);
       }
 
       if (this.gateContainer) {

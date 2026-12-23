@@ -1593,6 +1593,8 @@ function createGameEngine(data, options) {
         praise: pick(praisePool, rng),
         reward,
         hint: q.hint,
+        // 答对也带上词义对照/规律讲解，界面在合适情况下用它替代泛泛提示
+        explain: q.explain,
         isRetry,
         newBadges: newlyUnlocked,
         shotDamage: shot.damage,

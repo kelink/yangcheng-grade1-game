@@ -50,6 +50,8 @@ export interface ArcadeHudSnapshot {
   shield: number;
   maxShield: number;
   question: ArcadeQuestion | null;
+  // 本局判定为答错时孩子实际选中的卡片序号，供答题卡红/绿高亮使用
+  pickedIndex?: 0 | 1 | 2;
   statusText: string;
   statusTone: 'neutral' | 'good' | 'bad' | 'hype';
   speedLabel?: string;

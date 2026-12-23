@@ -363,7 +363,8 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
 
     private emitHud(
       statusText: string,
-      statusTone: 'neutral' | 'good' | 'bad' | 'hype'
+      statusTone: 'neutral' | 'good' | 'bad' | 'hype',
+      pickedIndex?: 0 | 1 | 2
     ) {
       callbacks.onHudUpdate({
         mode: isBurst ? 'burst' : 'quiz',
@@ -380,6 +381,7 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
         shield: this.shield,
         maxShield: this.maxShield,
         question: isBurst ? null : this.currentQuestion(),
+        pickedIndex,
         statusText,
         statusTone,
         speedLabel: this.combo >= 3 ? 'LOCK ×2' : 'TRACKING',
@@ -814,7 +816,7 @@ export function mountPlantBlaster(options: ArcadeLaunchOptions): ArcadeControlle
         this.markCorrectPod(q, holdMs);
         callbacks.onSfx('gate_bad');
         callbacks.onNpcReact('shock', `护甲偏转！正确拦截靶标是「${q.answer}」！`, '重新锁定');
-        this.emitHud(`偏转 · 正确靶标是「${q.answer}」`, 'bad');
+        this.emitHud(`偏转 · 正确靶标是「${q.answer}」`, 'bad', pod.lane);
 
         this.time.delayedCall(holdMs, () => {
           if (destroyed || this.finishing) return;

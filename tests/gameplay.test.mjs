@@ -31,6 +31,29 @@ test('english balloon wrong answer explains the word↔meaning, not just "listen
   assert.ok(checked >= 3, `未能覆盖到足够的英语气球题（checked=${checked}）`);
 });
 
+test('english balloon correct answer also carries the word↔meaning explain', () => {
+  let checked = 0;
+  for (let seed = 1; seed <= 40 && checked < 3; seed++) {
+    const eng = createGameEngine(DATA, { seed });
+    eng.startRun({ unitId: 'en_1a_u4', length: 16 });
+    while (eng.getState().phase === 'playing') {
+      const q = eng.getState().run.currentQuestion;
+      if (q && String(q.kind).startsWith('en_balloon')) {
+        const fb = eng.submitAnswer(q.answer).feedback;
+        assert.equal(fb.correct, true);
+        // 答对反馈也要带词义对照（界面用它替代泛泛的 hint）
+        assert.ok(fb.explain && fb.explain.length > 0, `答对未带 explain: ${q.prompt}`);
+        assert.match(fb.explain, /"[A-Za-z]/, `explain 未给出英文拼写: "${fb.explain}"`);
+        checked += 1;
+        break;
+      }
+      eng.submitAnswer(q.answer);
+      eng.nextQuestion();
+    }
+  }
+  assert.ok(checked >= 3, `未能覆盖到足够的英语气球题（checked=${checked}）`);
+});
+
 test('regular-practice wrong answer re-queues a same-type variant, not the identical question', () => {
   let verified = 0;
   for (let seed = 51; seed <= 90 && verified < 4; seed++) {

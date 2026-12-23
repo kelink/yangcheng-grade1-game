@@ -1048,3 +1048,15 @@
     justify-content: center;
   }
 }
+
+/* 答题进行中（窄屏）：补给条只留四个补给按钮行，状态芯片与血条在反馈阶段恢复；
+   为 390x844 首屏让出约 39px 选项可视空间 */
+@media (max-width: 480px) {
+  .combat-supply-dock.is-answering .csd-status,
+  .combat-supply-dock.is-answering .csd-hp-bar {
+    display: none;
+  }
+  .combat-supply-dock.is-answering {
+    margin-bottom: 6px;
+  }
+}

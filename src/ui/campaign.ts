@@ -285,14 +285,14 @@ export function renderOperatorPickerModal(campaign: CampaignState, draftOp: Oper
 /**
  * 战斗界面下方实时物资操作条（干粮 / 水壶 / 医药箱 / 呼唤救援）
  */
-export function renderCombatSupplyBar(campaign: CampaignState, mission: ActiveMission | null, canEliminate: boolean, flareHint: string): string {
+export function renderCombatSupplyBar(campaign: CampaignState, mission: ActiveMission | null, canEliminate: boolean, flareHint: string, answering = false): string {
   const hpPct = Math.round((campaign.hp / Math.max(1, campaign.maxHp)) * 100);
   const ammoLabel = campaign.ammo > 0 ? `弹匣 ×${campaign.ammo}` : '备用手枪';
   const isBoss = mission?.type === 'chapter_boss';
   const isP2 = isBoss && mission?.bossPhase === 2 && (mission.bossHp ?? 0) > 0;
 
   return `
-    <div class="combat-supply-dock" role="region" aria-label="实时战术补给栏">
+    <div class="combat-supply-dock${answering ? ' is-answering' : ''}" role="region" aria-label="实时战术补给栏">
       <div class="csd-row">
         <div class="csd-status tabular">
           <span class="csd-chip is-hp">HP <b>${campaign.hp}</b></span>
