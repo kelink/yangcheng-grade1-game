@@ -12,6 +12,8 @@ html, body {
   color: #F1F5F9;
   line-height: 1.45;
   overflow-x: hidden;
+  /* 原生控件（select 下拉、滚动条）跟随深色界面，避免系统白底闪现 */
+  color-scheme: dark;
 }
 
 .app-shell {
@@ -36,6 +38,8 @@ html, body {
   --gz-line: rgba(148, 163, 184, 0.24);
   --gz-radius: 6px;
   --gz-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+  /* 6-7 岁儿童最小可点击边长，所有可交互控件按此对齐 */
+  --gz-tap: 48px;
 
   max-width: 780px;
   margin: 0 auto;

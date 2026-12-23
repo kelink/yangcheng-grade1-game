@@ -59,7 +59,7 @@
   font-weight: 900;
   font-size: 14.5px;
   padding: 9px 20px;
-  min-height: 44px;
+  min-height: var(--gz-tap);
   border-radius: 4px;
   cursor: pointer;
 }
@@ -123,6 +123,7 @@
   color: #e0f2fe;
   border-radius: 999px;
   padding: 6px 11px;
+  min-height: var(--gz-tap);
   font-size: 12px;
   font-weight: 800;
   cursor: pointer;
@@ -151,7 +152,7 @@
   font-size: 13px;
   font-weight: 800;
   padding: 7px 16px;
-  min-height: 44px;
+  min-height: var(--gz-tap);
   border-radius: 4px;
   cursor: pointer;
 }
@@ -277,7 +278,7 @@
 .speak-zh { font-size: 14px; color: #CBD5E1; margin-bottom: 12px; }
 .speak-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .btn-speak-listen, .btn-speak-mic, .btn-speak-done {
-  border-radius: 4px; padding: 8px 15px; min-height: 44px; font-size: 13.5px; font-weight: 800; cursor: pointer;
+  border-radius: 4px; padding: 8px 15px; min-height: var(--gz-tap); font-size: 13.5px; font-weight: 800; cursor: pointer;
 }
 .btn-speak-listen { background: var(--surface-2); border: 1px solid #10B981; color: #F1F5F9; }
 .btn-speak-listen.slow { border-color: #F59E0B; color: #FDE68A; }
@@ -312,7 +313,7 @@
 .lab-tab {
   border: 1px solid var(--border-crisp);
   background: var(--surface-2); color: #CBD5E1;
-  border-radius: 3px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+  border-radius: 3px; padding: 5px 10px; min-height: var(--gz-tap); font-size: 12px; font-weight: 700; cursor: pointer;
 }
 .lab-tab.active { background: #F59E0B; border-color: #FDE68A; color: #080B0F; }
 

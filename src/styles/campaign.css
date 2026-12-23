@@ -165,6 +165,7 @@
   color: #FDE68A;
   border-radius: 4px;
   padding: 6px 10px;
+  min-height: var(--gz-tap);
   font-size: 11.5px;
   font-weight: 700;
   display: inline-flex;
@@ -456,7 +457,7 @@
 .btn-ch-action,
 .btn-ch-locked {
   width: 100%;
-  min-height: 36px;
+  min-height: var(--gz-tap);
   border-radius: 4px;
   font-size: 11.5px;
   font-weight: 800;
@@ -583,7 +584,7 @@
 .smc-btn {
   margin-top: auto;
   width: 100%;
-  min-height: 32px;
+  min-height: var(--gz-tap);
   border-radius: 4px;
   border: 1px solid rgba(245, 158, 11, 0.45);
   background: rgba(245, 158, 11, 0.14);
@@ -815,7 +816,7 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  min-height: 32px;
+  min-height: var(--gz-tap);
   padding: 3px 6px;
   border-radius: 4px;
   border: 1px solid rgba(148, 163, 184, 0.28);
@@ -1033,6 +1034,10 @@
   }
   .op-pick-card {
     aspect-ratio: 16 / 10;
+  }
+  /* 补给三选一只有图+名，压扁让三张卡全部落在弹窗可视区内（实测第三张底边 793 > 767） */
+  .op-pick-card.is-starter {
+    aspect-ratio: 5 / 2;
   }
   .loadout-top {
     flex-direction: column;

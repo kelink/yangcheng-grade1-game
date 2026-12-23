@@ -30,6 +30,11 @@
   cursor: pointer;
   border-radius: 50%;
   line-height: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--gz-tap);
+  min-height: var(--gz-tap);
 }
 .npc-avatar-svg { display: block; }
 .npc-portrait-frame.expr-hype { border-color: #F59E0B; box-shadow: 0 0 14px rgba(245, 158, 11, 0.45); }
@@ -56,6 +61,13 @@
   text-overflow: ellipsis;
   min-width: 0;
 }
+/* 360px 屏上一行放不下「名字+徽标+3 个工具钮」，名字会被截成「云雀 · LA…」，改为工具钮换行 */
+@media (max-width: 380px) {
+  .npc-meta-row {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+}
 .npc-badge {
   flex: 0 0 auto;
   font-size: 10px;
@@ -79,8 +91,9 @@
   flex: 0 0 auto;
 }
 .npc-tool-btn {
-  width: 28px;
-  height: 28px;
+  /* shortcut: 紧凑通信栏一行放不下 3 个 48px 工具钮（360px 实测名称会被截成「云雀 · LA…」），先给到 36px；等 NPC 栏改成工具钮换行后再统一到 --gz-tap */
+  width: 36px;
+  height: 36px;
   border-radius: 3px;
   border: 1px solid var(--border-crisp);
   background: var(--surface-2);
@@ -119,7 +132,7 @@
 }
 .npc-mini-expand {
   width: 100%;
-  min-height: 36px;
+  min-height: var(--gz-tap);
   border: none;
   background: transparent;
   padding: 0;
