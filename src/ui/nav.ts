@@ -151,7 +151,7 @@ export function createNavViews(ctx) {
           <span class="launch-icon">${icon('book', 20)}</span>
           <span class="launch-copy">
             <strong>一年级同步特训</strong>
-            <small>39 单元 · 先原理后方法 · 已通 <span class="tabular">${g1Stat.done}/${g1Stat.total}</span></small>
+            <small>${g1Stat.total} 单元 · 先原理后方法 · 已通 <span class="tabular">${g1Stat.done}/${g1Stat.total}</span></small>
           </span>
           <span class="launch-arrow">${icon('chevronRight', 16)}</span>
         </button>
@@ -234,7 +234,7 @@ export function createNavViews(ctx) {
       const pct = st.total ? Math.round((st.done / st.total) * 100) : 0;
       const extraCount = units.filter((u) => u.isExtra).length;
       const note =
-        sub.id === 'en' && sem.id === '1B' ? '已核实核心 U3–U6（U1–U2 待补）'
+        sub.id === 'en' && sem.id === '1B' ? 'U1–U6 目录已联网核实'
           : extraCount > 0 ? `含 ${extraCount} 个拓展单元` : `${st.total} 个教材同步单元`;
 
       return `
@@ -348,7 +348,7 @@ export function createNavViews(ctx) {
     }).join('');
 
     const enNotice = subj.id === 'en' && sem.id === '1B'
-      ? `<div class="step-hint-card" style="margin-top:12px;"><strong>说明：</strong><span>广州出版社《英语口语》下册 Unit 1–2 公开目录暂未核实到精确标题，未作编造；当前收录已核实核心单元 U3–U6。</span></div>`
+      ? `<div class="step-hint-card" style="margin-top:12px;"><strong>说明：</strong><span>广州出版社《英语口语》下册 Unit 1–6 目录已于 2026-12-23 联网核实（来源见 design/curriculum-v2.md）。</span></div>`
       : '';
 
     return `

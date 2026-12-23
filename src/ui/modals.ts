@@ -321,7 +321,7 @@ export function createModalViews(ctx) {
       <div class="parent-stat-row tabular"><span>英语（广州口语）</span><span>${rate('en')}</span></div>
       <div class="section-label" style="margin:12px 0 4px;">待巩固知识点</div>
       <div style="margin-bottom:12px;">${weakHtml}</div>
-      <div style="font-size:12px;color:var(--gz-sub);margin-bottom:12px;">注：英语下册 U1–U2 公开目录暂未核实到原文，未作编造。</div>
+      <div style="font-size:12px;color:var(--gz-sub);margin-bottom:12px;">注：英语下册 Unit 1–6 目录已于 2026-12-23 联网核实（见 design/curriculum-v2.md）。</div>
       <div class="btn-row" style="justify-content:space-between;"><button class="btn-secondary" style="color:#FCA5A5;border-color:#EF4444;" data-action="reset-all">清空全部进度</button><button class="btn-primary btn-sm" data-action="close-parent">关闭</button></div>
     </div></div>`;
   }

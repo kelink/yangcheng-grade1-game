@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /**
  * 《羊城超能特训营 · 知识大乱斗》v7 广州新教材全单元强化题库与三阶教学配置
- * 100% 完整迁移自 v6.0.0（39 个单元 + 拼音/拼读/田字格/7大数学动画/英语10单元）。
- * 注：英语下册 Unit 1–2 公开目录暂未核实到精确标题，未作编造。
+ * 100% 完整迁移自 v6.0.0（41 个单元 + 拼音/拼读/田字格/7大数学动画/英语12单元）。
+ * 注：英语下册 Unit 1–6 目录已于 2026-12-23 联网核实，来源见 design/curriculum-v2.md。
  */
 const BALANCE = {
   version: 7,
@@ -68,7 +68,7 @@ const BALANCE = {
 
 // ==================== 四级课程导航元数据 ====================
 const GRADES = [
-  { id: 1, label: '一年级', sub: '广州新教材 · 39 个单元', icon: '🌱', unlocked: true, accent: '#38bdf8' },
+  { id: 1, label: '一年级', sub: '广州新教材 · 41 个单元', icon: '🌱', unlocked: true, accent: '#38bdf8' },
   { id: 2, label: '二年级', sub: '即将上线', icon: '🌿', unlocked: false, accent: '#1e9e75' },
   { id: 3, label: '三年级', sub: '即将上线', icon: '🌻', unlocked: false, accent: '#f5a623' },
   { id: 4, label: '四年级', sub: '即将上线', icon: '🚀', unlocked: false, accent: '#2c7be5' },
@@ -206,7 +206,7 @@ const CARDS = [
   { id: 'plant_ur1', series: 'plant', rarity: 'UR', name: '天眼主控阵列', title: '传说级防空主宰', flavor: '执掌全城雷达网的终极指挥核心，全场 MVP 非它莫属！' },
 ];
 
-// ==================== 单元地图清单（一年级共 39 个单元） ====================
+// ==================== 单元地图清单（一年级共 41 个单元） ====================
 const UNITS = [
   // 语文 1A（新统编版）
   { id: 'cn_1a_u1', subject: 'cn', semester: '1A', code: '识字一', title: '天地人·日月山川', icon: '⛰️', desc: '天地人、金木水火土、口耳目手足、日月山川、田字格书写' },
@@ -251,7 +251,9 @@ const UNITS = [
   { id: 'en_1a_u4', subject: 'en', semester: '1A', code: 'Unit 4', title: 'I Like Green', icon: '🎨', desc: '颜色单词、听力气球、喜好对话与书写' },
   { id: 'en_1a_u5', subject: 'en', semester: '1A', code: 'Unit 5', title: "Here's My Scooter", icon: '🛴', desc: '玩具词汇、分享对话、口语与四线三格' },
   { id: 'en_1a_u6', subject: 'en', semester: '1A', code: 'Unit 6', title: 'I Can Jump', icon: '🤸', desc: '动作词汇、I can... 句型跟读与拼写' },
-  // 英语 1B（广州出版社《英语口语》已核实核心单元 U3–U6）
+  // 英语 1B（广州出版社《英语口语》U1–U6 目录已联网核实，来源见 design/curriculum-v2.md）
+  { id: 'en_1b_u1', subject: 'en', semester: '1B', code: 'Unit 1', title: 'I Love My Family', icon: '👨‍👩‍👧‍👦', desc: '家庭成员称谓、tall/short·big/small、Who\'s this? 问答与跟读' },
+  { id: 'en_1b_u2', subject: 'en', semester: '1B', code: 'Unit 2', title: 'Come To My House', icon: '🏡', desc: '房间与活动词汇、Come to.../Let\'s... 与 Where is...? 问答' },
   { id: 'en_1b_u3', subject: 'en', semester: '1B', code: 'Unit 3', title: 'This Is My Room', icon: '🛏️', desc: '房间家具 + in/on/under/behind 捉迷藏与跟读' },
   { id: 'en_1b_u4', subject: 'en', semester: '1B', code: 'Unit 4', title: 'What Do You See?', icon: '🐸', desc: '动物观察、形容词特征、口语对话与书写' },
   { id: 'en_1b_u5', subject: 'en', semester: '1B', code: 'Unit 5', title: 'I Want a Pet', icon: '🐱', desc: '宠物单词、愿望句型跟读与缺字母拼写' },
@@ -782,6 +784,58 @@ const EN_UNIT_DATA = {
     ],
     trace: ['run', 'fly', 'jump', 'sing', 'read', 'Hh'],
   },
+  en_1b_u1: {
+    words: [
+      { en: 'grandpa', zh: '（外）祖父', emoji: '👴' },
+      { en: 'grandma', zh: '（外）祖母', emoji: '👵' },
+      { en: 'father', zh: '父亲', emoji: '👨' },
+      { en: 'mother', zh: '母亲', emoji: '👩' },
+      { en: 'brother', zh: '兄；弟', emoji: '👦' },
+      { en: 'sister', zh: '姐；妹', emoji: '👧' },
+      { en: 'baby', zh: '婴孩；宝贝', emoji: '👶' },
+      { en: 'tall', zh: '高的', emoji: '🦒' },
+      { en: 'short', zh: '矮的', emoji: '🐤' },
+      { en: 'big', zh: '大的', emoji: '🐘' },
+      { en: 'small', zh: '小的', emoji: '🐜' },
+    ],
+    phrases: [
+      { sit: '指着全家福介绍“这是我爷爷”，用哪句？', en: 'This is my grandpa.', ans: 'This is my grandpa.', opts: ['This is my grandpa.', 'I can jump!', 'Under the bed.', 'Thank you!'], emoji: '👴', hint: 'This is my ... 介绍“这是我的……”' },
+      { sit: '想说“我爸爸很高”，用哪句？', en: 'My father is tall.', ans: 'My father is tall.', opts: ['My father is tall.', 'My father is small.', 'I love my school.', 'Here I am!'], emoji: '👨', hint: '高的用 tall，它的反义词是矮的 short' },
+      { sit: '向家人表达“我爱我家！”，说哪句？', en: 'I love my family!', ans: 'I love my family!', opts: ['I love my family!', 'Come to my house!', 'Good night!', 'I want a dog.'], emoji: '💖', hint: 'Unit 1 标题句：I love my family!' },
+    ],
+    dialogues: [
+      { prompt: '手指家庭歌里问 "Where are you?" 你就在跟前，回答：', ans: 'Here I am!', opts: ['Here I am!', "I'm six.", 'Goodbye!', 'Yes, I can.'], emoji: '🙋', hint: '问“你在哪里”，答 Here I am!（我在这儿）', speak: 'Where are you? Here I am!' },
+      { prompt: '朋友看照片问 "Who\'s this?" 那是你的妈妈：', ans: 'My mother.', opts: ['My mother.', 'Here I am.', 'Seven!', 'Under the chair.'], emoji: '👩', hint: 'Who\'s this? 问“这是谁”，答 My + 家人', speak: "Who's this? My mother." },
+      { prompt: '第一次见到同学的家长，课本教的礼貌问候是：', ans: 'How do you do?', opts: ['How do you do?', 'Good night!', 'Count to ten!', 'I want milk.'], emoji: '🤝', hint: '正式初见的问候语：How do you do?' },
+    ],
+    trace: ['tall', 'big', 'small', 'mother', 'father', 'baby'],
+  },
+  en_1b_u2: {
+    words: [
+      { en: 'house', zh: '房子', emoji: '🏠' },
+      { en: 'bedroom', zh: '卧室', emoji: '🛏️' },
+      { en: 'kitchen', zh: '厨房', emoji: '🍳' },
+      { en: 'living room', zh: '客厅', emoji: '🛋️' },
+      { en: 'washroom', zh: '洗手间', emoji: '🚿' },
+      { en: 'sleep', zh: '睡觉', emoji: '😴' },
+      { en: 'eat', zh: '吃', emoji: '🍚' },
+      { en: 'cook', zh: '做饭', emoji: '🍲' },
+      { en: 'play', zh: '玩', emoji: '🧸' },
+      { en: 'wash', zh: '洗', emoji: '🧼' },
+      { en: 'watch TV', zh: '看电视', emoji: '📺' },
+    ],
+    phrases: [
+      { sit: '邀请朋友来你家玩，用哪句？', en: 'Come to my house!', ans: 'Come to my house!', opts: ['Come to my house!', 'Good night!', 'Count to ten!', 'I can fly.'], emoji: '🏡', hint: 'come to ... 是“来……”的邀请句', speak: 'Come to my house!' },
+      { sit: '课本里招呼朋友“到我家来喝点茶吧”，怎么说？', en: 'Come to my house and have some tea!', ans: 'Come to my house and have some tea!', opts: ['Come to my house and have some tea!', 'This is my family.', 'Let\'s wash the dog!', 'Where is grandpa?'], emoji: '🍵', hint: '用 and 把两件事连起来：来我家 + 喝茶' },
+      { sit: '想提议“我们一起做饭吧！”，用哪句？', en: "Let's cook!", ans: "Let's cook!", opts: ["Let's cook!", "It's a kitchen.", 'I can swim!', 'Sleep, please!'], emoji: '🍲', hint: "Let's + 动作原形，表示“我们一起……吧”" },
+      { sit: '儿歌里唱“我在卧室睡觉”，用哪句？', en: 'I sleep in the bedroom.', ans: 'I sleep in the bedroom.', opts: ['I sleep in the bedroom.', 'I eat in the washroom.', "Let's play outside!", 'This is my bedroom.'], emoji: '😴', hint: 'bedroom 卧室是用来 sleep 睡觉的' },
+    ],
+    dialogues: [
+      { prompt: '捉迷藏时问 "Where is Sammy?" 他其实藏在卧室：', ans: 'He is in the bedroom.', opts: ['He is in the bedroom.', 'He is tall.', 'I love my family.', 'Thank you!'], emoji: '🙈', hint: '在某个房间里用 in the + 房间名', speak: 'Where is Sammy? He is in the bedroom.' },
+      { prompt: '你想邀请朋友一起看电视，说：', ans: "Let's watch TV!", opts: ["Let's watch TV!", 'Come in, grandpa!', 'Big and small!', 'Yes, I do.'], emoji: '📺', hint: '建议一起做某事：Let\'s + 动作', speak: "Let's watch TV!" },
+    ],
+    trace: ['house', 'sleep', 'cook', 'eat', 'play', 'wash'],
+  },
   en_1b_u3: {
     words: [
       { en: 'room', zh: '房间', emoji: '🏠' },
@@ -1018,6 +1072,14 @@ const LESSON_BLUEPRINTS = {
   en_1a_u6: {
     principle: { title: '能力核心句型 “I can...”', visual: 'en_fourline', summary: 'can 像超级英雄的能力开关，后面直接接动词原形（jump / run / swim / fly）就能表达“我会……”！', speak: 'I can 是超级能力开关，后面直接加动作单词！' },
     method: { rule: '听词做动作 + 肯定回答', steps: ['① 边喊边跳：jump! run! swim! fly!', '② 别人问 Can you...? 会就答 Yes, I can!', '③ 大声跟读句子，解锁口语星星！'], speak: '边喊边做动作，被问Can you时回答Yes I can！' },
+  },
+  en_1b_u1: {
+    principle: { title: '全家福称谓 + 高矮大小反义词', visual: 'en_fourline', summary: 'grandpa grandma father mother brother sister baby 把全家福挨个点名！tall/short、big/small 是成对的反义开关，说出外貌特征就能分清谁高谁小。', speak: '介绍家人说 This is my...，高的是 tall 矮的是 short，大小反义词成对记！' },
+    method: { rule: 'Who\'s this? 回答 My + 家人', steps: ['① 看图问答：Who\'s this? → My mother.', '② 歌谣接龙：Where are you? → Here I am!', '③ 加特征夸家人：My father is tall. I love my family!'], speak: 'Who\'s this 问是谁，Here I am 说我在这，tall 和 short 夸一夸家人！' },
+  },
+  en_1b_u2: {
+    principle: { title: '房间配活动 + Let\'s 提议开关', visual: 'en_fourline', summary: '房子像功能分区地图：bedroom 睡觉、kitchen 做饭吃饭、living room 玩耍看电视！Let\'s 是 let us 的收缩，后面直接带动词原形，邀请一气呵成。', speak: '卧室 sleep 厨房 cook，客厅 play，邀请朋友一起就喊 Let\'s...！' },
+    method: { rule: 'Come to... 邀请 + in the + 房间', steps: ['① 开门迎客：Come to my house and have some tea!', '② 提议活动：Let\'s cook! Let\'s play!', '③ 猜位置：Where is Sammy? → He is in the bedroom.'], speak: 'Come to my house 来我家，Let\'s cook 一起做饭，藏在卧室 He is in the bedroom！' },
   },
   en_1b_u3: {
     principle: { title: '空间介词捉迷藏（in/on/under/behind）', visual: 'en_prep_demo', summary: '介词决定物品在空间里的坐标：in 在里面、on 贴在上面、under 在下面、behind 躲在后面！', speak: '四个方位小精灵：in在里面，on在上面，under在下面，behind在后面！' },
