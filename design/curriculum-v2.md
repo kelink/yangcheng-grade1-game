@@ -48,9 +48,16 @@
   - `en_1a_u4` Unit 4: I Like Green（颜色与喜好）
   - `en_1a_u5` Unit 5: Here's My Scooter（玩具与分享）
   - `en_1a_u6` Unit 6: I Can Jump（动作能力）
-- **下册 (1B · 已核实核心单元)**
+- **下册 (1B · Unit 1–6 全部已核实)**
+  - `en_1b_u1` Unit 1: I Love My Family（家庭成员称谓 grandpa/grandma/father/mother/brother/sister/baby + tall·short·big·small；`Who's this? / This is my... / I love my family!`）
+  - `en_1b_u2` Unit 2: Come To My House（house/bedroom/kitchen/living room/washroom + sleep/eat/cook/play/wash/watch TV；`Come to my house... / Let's... / Where is...? He is in the...`）
   - `en_1b_u3` Unit 3: This Is My Room（房间物品 + `in / on / under / behind` 互动方位）
   - `en_1b_u4` Unit 4: What Do You See?（观察动物与特征）
   - `en_1b_u5` Unit 5: I Want a Pet（宠物与愿望表达）
   - `en_1b_u6` Unit 6: I Want an Ice-cream!（食物饮料与点单）
-  > 注：下册 Unit 1–2 公开资料暂未核实到精确标题，未做编造；后续如拿到课本目录可随时补入。
+  > 核实记录（2026-12-23，联网核对）：书名册次为**广州出版社《英语口语》（教科版·广州，一年级起点）一年级下册（1B）**，Unit 1–6 目录（含 Revision Ⅰ/Ⅱ、Vocabulary、A House、Cut-out Page 收尾页）在以下来源相互一致：
+  > - 100e 点读电子课本（完整目录）：<https://phone.100e.com/book/822/index.aspx>
+  > - 教习网朗读音频 + 分单元单词表（每单元 11 词）：<https://yyld.51jiaoxi.com/yixia/gzb/> 、<https://yyld.51jiaoxi.com/yixia/gzb_danci.html> 、<https://yyld.51jiaoxi.com/yixia/gzb_danyuan01.html> 、<https://yyld.51jiaoxi.com/yixia/gzb_danyuan02.html>
+  > - 苏杨同步点读（课文双语对照 + 单词表）：<https://yy.suyang123.com/xiaoxue/yinianji/gzb_xiace.html>（Unit 1/2 见 gzb_xiace_words1/2、gzb_xiace_listen1/2）
+  > - 百度文库《广州版小学英语1-6年级课文目录》：<https://wenku.baidu.com/view/c42f5de94afe04a1b071de6c.html>
+  > U1–U2 的单元标题与核心词汇均有 ≥2 个独立来源一致；句型取自教习网与苏杨两站课文页且内容吻合（如 U1 `Who's this? / Where are you? → Here I am!`，U2 `Come to my house and have some tea! / Let's...`）。

@@ -85,6 +85,61 @@ test('tiered explanation only grows: 2nd miss keeps the 1st-miss rule text and a
   assert.ok(fb2.explain.length > retryBase.length, '二错讲解不得比首错更简略');
 });
 
+test('verified english 1B U1–U2: units exist, words match textbook lists, questions and answers stay consistent', () => {
+  const u1 = DATA.UNITS.find((u) => u.id === 'en_1b_u1');
+  const u2 = DATA.UNITS.find((u) => u.id === 'en_1b_u2');
+  assert.ok(u1 && u2, 'en_1b_u1 / en_1b_u2 应已录入 UNITS（2026-12-23 联网核实，见 design/curriculum-v2.md）');
+  assert.equal(u1.title, 'I Love My Family');
+  assert.equal(u2.title, 'Come To My House');
+
+  const sorted = (a) => [...a].sort();
+  assert.deepEqual(sorted(DATA.EN_UNIT_DATA.en_1b_u1.words.map((w) => w.en)),
+    sorted(['grandpa', 'grandma', 'father', 'mother', 'brother', 'sister', 'baby', 'tall', 'short', 'big', 'small']));
+  assert.deepEqual(sorted(DATA.EN_UNIT_DATA.en_1b_u2.words.map((w) => w.en)),
+    sorted(['house', 'bedroom', 'kitchen', 'living room', 'washroom', 'sleep', 'eat', 'cook', 'play', 'wash', 'watch TV']));
+
+  for (const id of ['en_1b_u1', 'en_1b_u2']) {
+    const pack = DATA.EN_UNIT_DATA[id];
+    for (const q of [...pack.phrases, ...pack.dialogues]) {
+      assert.ok(q.opts.includes(q.ans), `${id} 自造题答案不在选项: ${q.ans}`);
+    }
+    const eng = createGameEngine(DATA, { seed: 77 });
+    eng.startRun({ unitId: id, length: 12 });
+    let answered = 0;
+    let wrongChecked = 0;
+    while (eng.getState().phase === 'playing') {
+      const q = eng.getState().run.currentQuestion;
+      let submission = q.answer;
+      if (!q.interactive) {
+        const vals = q.options.map((o) => String(o.value));
+        assert.ok(vals.includes(String(q.answer)), `${id} 生成题答案不在选项: ${q.prompt}`);
+        if (wrongChecked < 1) {
+          const wrong = q.options.find((o) => String(o.value) !== String(q.answer));
+          const fb = eng.submitAnswer(wrong.value).feedback;
+          assert.equal(fb.correct, false);
+          assert.ok(fb.explain && fb.explain.length > 0, `${id} 答错必须带讲解: ${q.prompt}`);
+          wrongChecked += 1;
+          answered += 1;
+          eng.nextQuestion();
+          continue;
+        }
+      } else if (wrongChecked < 1) {
+        // 先攒够一道可判错的题再走讲解分支
+        eng.submitAnswer(q.answer);
+        answered += 1;
+        eng.nextQuestion();
+        continue;
+      }
+      const res = eng.submitAnswer(submission);
+      assert.equal(res.ok, true, `${id} 正确答案应判对: ${q.prompt}`);
+      answered += 1;
+      eng.nextQuestion();
+    }
+    assert.ok(wrongChecked === 1, `${id} 未覆盖到答错讲解分支`);
+    assert.ok(answered >= 12, `${id} 应至少生成 12 题（实际 ${answered}）`);
+  }
+});
+
 test('every curated CN explain agrees with its own answer (no fabricated mismatches)', () => {
   const withExplain = DATA.CN_BANK.filter((x) => x.explain);
   assert.ok(withExplain.length >= 7, `应至少为常见易错题型补 7 条讲解（实际 ${withExplain.length}）`);

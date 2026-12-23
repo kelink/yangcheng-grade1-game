@@ -69,9 +69,9 @@ test('v4 data bank integrity: every CN unit has >= 10 items, blends, traces, and
   assert.equal(DATA.BALANCE.badges.length, 12);
 });
 
-test('v4 lesson blueprints cover all 39 Grade 1 units accurately (① 学原理 → ② 学方法)', () => {
+test('v4 lesson blueprints cover all 41 Grade 1 units accurately (① 学原理 → ② 学方法)', () => {
   const engine = createGameEngine(DATA, { seed: 123 });
-  assert.equal(DATA.UNITS.length, 39);
+  assert.equal(DATA.UNITS.length, 41);
   for (const u of DATA.UNITS) {
     const lesson = engine.getLessonFor(u.id);
     assert.ok(lesson, `missing lesson for ${u.id}`);
@@ -80,7 +80,7 @@ test('v4 lesson blueprints cover all 39 Grade 1 units accurately (① 学原理 
   }
 });
 
-test('all 39 textbook units are playable end-to-end across 8 / 12 / 16 question lengths with valid invariants', () => {
+test('all 41 textbook units are playable end-to-end across 8 / 12 / 16 question lengths with valid invariants', () => {
   const validMathAnims = new Set(['make10', 'break10', 'bonds', 'frog_line', 'abacus_carry', 'shape_demo', 'shop_change']);
   const seenKinds = new Set();
   const seenMathAnims = new Set();
@@ -201,7 +201,7 @@ test('english fuzzy speaking matcher works for Grade 1 kids', () => {
 });
 
 test('v4 curriculum tree: strict separation, zero cross-subject leakage, Grades 2-6 empty', () => {
-  assert.equal(DATA.UNITS.length, 39);
+  assert.equal(DATA.UNITS.length, 41);
   assert.equal(DATA.GRADES.length, 6);
   assert.equal(DATA.GRADES[0].unlocked, true);
   for (let g = 2; g <= 6; g++) assert.equal(DATA.GRADES[g - 1].unlocked, false);
@@ -220,11 +220,11 @@ test('v4 curriculum tree: strict separation, zero cross-subject leakage, Grades 
       seen += list.length;
     }
   }
-  assert.equal(seen, 39);
-  // Ensure unverified 1B English U1-U2 were NOT fabricated
+  assert.equal(seen, 41);
+  // 1B English must be exactly the six units verified online on 2026-12-23 (see design/curriculum-v2.md)
   const en1B = engine.getUnitsFor(1, '1B', 'en');
-  assert.equal(en1B.length, 4);
-  assert.deepEqual(en1B.map((u) => u.id), ['en_1b_u3', 'en_1b_u4', 'en_1b_u5', 'en_1b_u6']);
+  assert.equal(en1B.length, 6);
+  assert.deepEqual(en1B.map((u) => u.id), ['en_1b_u1', 'en_1b_u2', 'en_1b_u3', 'en_1b_u4', 'en_1b_u5', 'en_1b_u6']);
 });
 
 test('v5 card bank integrity: 4 series x 8 cards = 32 (3 R, 3 SR, 1 SSR, 1 UR each, unique SVG IDs)', () => {
